@@ -1,5 +1,9 @@
-#+title: Automated theorem proving for propositional logic (part 1)
+#+title: Automated theorem proving for propositional logic
+#+subtitle: Part 1: syntax, parsing and pretty-printing
 #+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+# worktree until lib/syntax/ is committed; then a branch name.
+#+SNIPPET_BRANCH: worktree
 
 This is the first part of a series covering automated theorem proving techniques
 for propositional logic. The series aims at being a foundational and practical
@@ -18,15 +22,16 @@ Let's start by giving a mathematical definition of the syntax of propositional
 logic. It is an /inductive/ definition where the base element is the /atom/ and
 the logical connectors $\neg, \vee, \land, \implies, \iff$:
 
-\[
-  prop ::=
-       | atom 
-       | \neg\; prop
-       | prop \vee prop
-       | prop \land prop 
-       | prop \implies prop
-       | prop \iff prop
-\]
+\begin{equation*}
+\begin{array}{rcl}
+  \mathit{prop} & ::=  & \mathit{atom} \\
+                & \mid & \neg\, \mathit{prop} \\
+                & \mid & \mathit{prop} \vee \mathit{prop} \\
+                & \mid & \mathit{prop} \land \mathit{prop} \\
+                & \mid & \mathit{prop} \implies \mathit{prop} \\
+                & \mid & \mathit{prop} \iff \mathit{prop}
+\end{array}
+\end{equation*}
 
 This is a maximal view of the type definition. You might indeed know that:
 - $P \implies Q \equiv \neg P \vee Q$;
@@ -51,7 +56,7 @@ The so-called /abstract/ syntax is the way we internally represent logical
 formulas. It follows closely the inductive definition above, but removes the
 implication and the biconditional. 
 
-# insert Formula
+#+SNIPPET: :file lib/syntax/ast.rs :title "Formula"
 
 
 * Concrete syntax
@@ -64,6 +69,7 @@ implication and the biconditional.
 
   In the end, we have the following equivalence table:
 
+  #+attr_html: :class syntax-table
   |----------------+----------+---------------------------------------------------------------------|
   | Mathematical   | Concrete | Abstract                                                            |
   |----------------+----------+---------------------------------------------------------------------|
@@ -114,18 +120,19 @@ implication and the biconditional.
   The lexer cuts the input into the words of the sentence and categorizes
   each one as a /token/. It skips whitespace, then reads the longest token
   that starts at the current position: an operator such as =<=>= or =/\=, a
-  parenthesis, or an identifier made of letters and digits[fn:5]. It repeats
+  parenthesis, or an identifier, a letter or underscore followed by letters, digits
+  or underscores[fn:5]. It repeats
   this until the end of the stream. Whitespace is therefore optional between
   tokens: =~P= and =(P /\ Q)= lex as expected.
 
-  # insert lexer.rs 
+  #+SNIPPET: :file lib/syntax/lexer.rs :folded t
 
 *** Parser 
 
   Now that we have a lexer, we can go on implementing our recursive descent
-  parser following our semi formal specification [[semi_formal_parser]].
+  parser following our [[semi_formal_parser][semi-formal specification]] above.
 
-  # insert parser.rs
+  #+SNIPPET: :file lib/syntax/parser.rs :folded t
 
   The simplification to a more reduced logical core is done through construction
   functions[fn:2].[fn:3]
@@ -137,7 +144,7 @@ implication and the biconditional.
   produce too many parentheses by checking precedences.
 
 
-  # insert impl Display  
+  #+SNIPPET: :file lib/syntax/display.rs :title "impl Display"
 
 ** What goes around comes around
 

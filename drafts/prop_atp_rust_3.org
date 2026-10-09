@@ -1,0 +1,6 @@
+#+title: Automated theorem proving for propositional logic
+#+subtitle: Part 3: truth tables and SAT
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+# worktree until lib/syntax/ is committed; then a branch name.
+#+SNIPPET_BRANCH: worktree
