@@ -1,6 +1,23 @@
 #+title: Automated theorem proving for propositional logic
-#+subtitle: Part 2: normal forms
+#+subtitle: Part 2: truth tables and SAT
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # worktree until lib/syntax/ is committed; then a branch name.
 #+SNIPPET_BRANCH: worktree
+
+
+This is the second part of a blog series about automated theorem proving for
+propositional logic. In the [[file:prop_atp_rust_1.org][first]] installment, we covered the syntax: we can now
+write, parse and print formulas. Now, let's give them meaning, and use it to
+talk about satisfiability and tautologies.
+
+
+* 
+
+* A simple satisfiability or tautology checker
+
+The most basic checker relies on enumerating the possible valuations for the
+combination of atoms in our proposition. 
+
+
+

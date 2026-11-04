@@ -1,6 +1,77 @@
 #+title: Automated theorem proving for propositional logic
-#+subtitle: Part 3: truth tables and SAT
+#+subtitle: Part 3: normal forms
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # worktree until lib/syntax/ is committed; then a branch name.
 #+SNIPPET_BRANCH: worktree
+
+
+This is the third part of a blog series about automated theorem proving for
+propositional logic. The first two installments covered [[file:prop_atp_rust_1.org][syntax]] and [[file:prop_atp_rust_2.org][truth tables
+and satisfiability]]. In this
+article, we will delve into very specific syntactic representations of formulas
+which are the basis of the theorem proving techniques we will cover. This
+specific reprenstations are call /normal forms/.
+
+We will show 3 such normal forms:
+- the negation normal form;
+- the disjunctive normal form; and
+- the conjunctive normal form.
+
+We'll start with the simplest, the /negation/ normal form. But before that,
+let's define what a normal form.
+
+* Normal form
+
+A normal form is a transformation of an initial proposition into a canonical
+shape by applying recurring transformations until none can be applied anymore.
+
+This definition is the one coming from [[https://en.wikipedia.org/wiki/Normal_form_(abstract_rewriting)][rewriting theories.]]
+
+* Negation Normal Form (NNF)
+
+The negation normal form of a proposition is the equivalent proposition where
+negations ($\neg$) are only present on literals. How do we get there? Basically,
+from an initial proposition, we push the negations down until we cannot anymore. 
+
+We apply the following rules on the simple propositional language allowing
+connectives $\neg, \land, \lor$. 
+
+$$
+\neg\neg P \rightarrow P \\
+\neg (P \land Q) \rightarrow \neg P \lor \neg Q \\
+\neg (P \lor Q)  \rightarrow \neg P \land \neg Q
+$$
+
+
+
+* Disjunctive Normal Form (DNF)
+
+The /disjunctive/ normal form of a proposition is the equivalent proposition of
+the form $\bigvee{i}\bigwedge{j} P_{ij}$, that is, a disjunction of
+conjunctions.
+
+$$
+\neg\neg P \rightarrow P \\
+\neg (P \land Q) \rightarrow \neg P \lor \neg Q \\
+\neg (P \lor Q)  \rightarrow \neg P \land \neg Q \\
+P \land (Q \lor R) \rightarrow P \land Q \or P \land R \\
+(P \lor Q) \land R \rightarrow P \land R \lor Q \land R
+$$
+
+As you can see above this is the negation normal form where we distribute
+disjunction over conjunction.
+
+
+
+* Conjunctive Normal Form (CNF)
+
+The /conjunctive/ normal form of a
+proposition is the equivalent proposition of the form $\bigwedge{i}\bigvee{j}
+P_{ij}$, that is, a conjunction of disjunctions.
+
+The /clausal/ normal form is actually very similiar if one considers the inner
+disjunctions as proposition sets: in that case, these sets are called /clauses/.
+
+This is very similar in spirit to DNF, but here we distribute conjunction over
+disjunction. 
