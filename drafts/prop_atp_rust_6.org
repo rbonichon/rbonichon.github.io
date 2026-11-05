@@ -1,0 +1,73 @@
+#+title: Automated theorem proving for propositional logic
+#+subtitle: Part 6: DPLL
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+# worktree until lib/syntax/ is committed; then a branch name.
+#+SNIPPET_BRANCH: worktree
+
+#+begin_comment
+NOTE: what goes in.
+
+- DPLL as the truth-table enumeration of part 2 made smart: still a search
+  over valuations, but on partial ones, pruned by the clauses.
+- The rules: unit propagation, pure literal elimination, splitting
+  (decision + backtracking).
+- Works on the CNF of part 3, like resolution in part 5; compare the two:
+  resolution derives clauses, DPLL searches for a model.
+- In ~/code/prop: lib/dpll.rs is a template (SatStatus::Timeout); the code
+  has to be written before the article.
+- SAT-MICRO (Conchon, Kanig, Lescuyer) as the reference implementation;
+  OCamlPro's Rust port: https://github.com/OCamlPro/sat_micro_rust
+- Same corpus and cross-check; first prover able to handle the Sudoku of
+  part 7.
+
+Open questions.
+
+- Recursive DPLL (SAT-MICRO style, close to the definition) or iterative
+  with an explicit trail (closer to real solvers, leads to CDCL)?
+- Pure literal elimination: real solvers drop it; keep it for completeness
+  of the textbook presentation?
+- Branching heuristic: first unassigned atom, or something like most
+  occurrences? One paragraph, or a measured comparison?
+- Go as far as CDCL (conflict analysis, clause learning, backjumping), or
+  stop at DPLL and point to CDCL as future work?
+- Benchmark tableaux / resolution / DPLL / truth tables on the same corpus
+  here, or in a closing comparison article (the comparison is the stated
+  goal of prop's announcement)?
+
+Harrison (Handbook, from memory, check numbers).
+
+- §2.9: DP (one-literal, affirmative-negative, resolution rules), then DPLL
+  (splitting instead of resolution), then iterative DPLL with backjumping
+  and clause learning.
+- Following him: end at "DPLL + learning", enough to point at CDCL without
+  building a full solver.
+#+end_comment
+
+This is the sixth part of a blog series about automated theorem proving for
+propositional logic. The previous installments covered [[file:prop_atp_rust_1.org][syntax]], [[file:prop_atp_rust_2.org][truth tables and
+satisfiability]], [[file:prop_atp_rust_3.org][normal forms]], [[file:prop_atp_rust_4.org][tableaux]] and [[file:prop_atp_rust_5.org][resolution]].
+
+* From truth tables to DPLL
+
+* The rules
+
+** Unit propagation
+
+** Pure literals
+
+** Splitting
+
+* Implementation
+
+** Partial valuations
+
+** Propagation
+
+** Search and backtracking
+
+* Running the prover
+
+* Comparing the provers
+
+* Footnotes

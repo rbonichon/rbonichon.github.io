@@ -1,0 +1,72 @@
+#+title: Automated theorem proving for propositional logic
+#+subtitle: Part 5: resolution
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+# worktree until lib/syntax/ is committed; then a branch name.
+#+SNIPPET_BRANCH: worktree
+
+#+begin_comment
+NOTE: what goes in.
+
+- The dual of part 4: tableaux work on the DNF, resolution on the CNF
+  (clausal form of part 3). To prove F, put ¬F in CNF and derive the empty
+  clause.
+- The resolution rule: from C ∨ P and D ∨ ¬P, derive C ∨ D.
+- Saturation loop: resolve every pair of clauses until the empty clause
+  appears (unsat, F is a theorem) or no new clause is produced (sat).
+- Subsumption and tautological clauses: the simplifications that keep the
+  clause set from exploding.
+- In ~/code/prop: lib/resolution.rs is a stub (ProofStatus::Unknown) on top
+  of lib/cnf.rs; the code has to be written before the article.
+- Same corpus, same cross-check against the truth tables, Prover trait.
+
+Open questions.
+
+- Davis-Putnam (1960): introduce it here as resolution by variable
+  elimination, as a bridge to DPLL in part 6? Or keep it for part 6?
+- Clause representation: Set<Literal> (shared with lib/logic.rs) vs a
+  dedicated Clause type; is a sorted Vec worth it?
+- Given-clause loop (Otter style) or naive all-pairs saturation? The naive
+  one is clearer, the given-clause one terminates usefully on more examples.
+- Show a resolution proof as a derivation tree / DAG? Same drawing question
+  as part 4.
+- Extract a counter-model when saturation ends without the empty clause?
+- Tseitin transformation: needed so that CNF does not blow up; here, or in
+  part 3, or in part 6 (DPLL needs it as much)?
+
+Harrison (Handbook, from memory, check numbers).
+
+- Propositional resolution only appears as DP's elimination rule (§2.9);
+  full resolution, subsumption and refinements are first-order (§3.11-3.13).
+- Argues for introducing Davis-Putnam here, as resolution by variable
+  elimination; part 6 then drops that rule for splitting: Harrison's own
+  route from DP to DPLL.
+- Tseitin: defcnf is §2.8, after normal forms and before DP; so end of part 3
+  or start of this article, not part 6.
+#+end_comment
+
+This is the fifth part of a blog series about automated theorem proving for
+propositional logic. The previous installments covered [[file:prop_atp_rust_1.org][syntax]], [[file:prop_atp_rust_2.org][truth tables and
+satisfiability]], [[file:prop_atp_rust_3.org][normal forms]] and [[file:prop_atp_rust_4.org][tableaux]].
+
+* From tableaux to resolution
+
+* Clauses
+
+* The resolution rule
+
+* Saturation
+
+** Subsumption
+
+** Tautological clauses
+
+* Implementation
+
+** Clauses and clause sets
+
+** The saturation loop
+
+* Running the prover
+
+* Footnotes

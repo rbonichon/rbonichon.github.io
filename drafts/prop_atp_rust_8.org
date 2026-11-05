@@ -1,0 +1,81 @@
+#+title: Automated theorem proving for propositional logic
+#+subtitle: Part 8: binary decision diagrams
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+# worktree until lib/syntax/ is committed; then a branch name.
+#+SNIPPET_BRANCH: worktree
+
+#+begin_comment
+NOTE: what goes in.
+
+- Back to the truth tables of part 2: a truth table is a full binary
+  decision tree (Shannon expansion, one level per atom). BDDs are that tree
+  with its redundancy removed.
+- Reduced ordered BDDs: fixed atom order; merge identical subgraphs
+  (sharing), drop nodes whose two children are equal.
+- Canonicity: for a fixed order, equivalent formulas get the same BDD. So
+  tautology = the True node, satisfiable = not the False node, equivalence =
+  pointer equality. A satisfying valuation is any path to True.
+- Building them: the unique table (hash-consing) and the apply / ite
+  operation with memoisation, for not, and, or.
+- Variable order matters: same formula, linear vs exponential BDD
+  (classic example: (x1 ∧ y1) ∨ (x2 ∧ y2) ∨ … with interleaved vs separated
+  orders).
+- Compare with DPLL (part 6): search for one model vs a compiled
+  representation of all of them.
+- In ~/code/prop: nothing yet (roadmap item); lib/bdd.rs to write, with a
+  Prover implementation for the cross-check.
+
+Open questions.
+
+- Hash-consing in Rust: arena of nodes with u32 indices + HashMap unique
+  table (simple, no Rc), or Rc with interning? Arena reads best on a blog.
+- Represent False / True as fixed indices 0 / 1 in the arena?
+- Complement edges: mention as the standard optimisation, or skip?
+- Order heuristic: sorted atoms (as the Set of part 2 gives), or the order of
+  first occurrence? Show the ordering example with measured node counts?
+- Draw BDDs: same drawing question as parts 4 and 5 (graphviz via babel?).
+- Solve the part 7 Sudoku with BDDs, or show where it blows up?
+- Stålmarck's method (Harrison §2.10): its own part, a remark here, or out?
+
+Harrison (Handbook, from memory, check numbers).
+
+- §2.11: BDDs, with the unique table and the computed table (memoised
+  apply), and the effect of variable ordering. §2.10 Stålmarck just before.
+#+end_comment
+
+This is the eighth part of a blog series about automated theorem proving for
+propositional logic. The previous installments covered [[file:prop_atp_rust_1.org][syntax]], [[file:prop_atp_rust_2.org][truth tables and
+satisfiability]], [[file:prop_atp_rust_3.org][normal forms]], [[file:prop_atp_rust_4.org][tableaux]], [[file:prop_atp_rust_5.org][resolution]], [[file:prop_atp_rust_6.org][DPLL]] and [[file:prop_atp_rust_7.org][Sudoku]].
+
+* From truth tables to decision trees
+
+* Reduced ordered BDDs
+
+** Sharing
+
+** Redundant tests
+
+** Canonicity
+
+* Building BDDs
+
+** The unique table
+
+** Apply
+
+* Variable ordering
+
+* Implementation
+
+** Nodes in an arena
+
+** Logical operations
+
+** The =Prover= instance
+
+* Running the prover
+
+* BDDs and DPLL
+
+* Footnotes

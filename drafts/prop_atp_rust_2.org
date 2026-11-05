@@ -26,6 +26,10 @@ Plan: put 1-3 in a new lib/truth_table.rs with // snippet: markers for this
 article, add examples/truth_table.rs (4), and proptest checks such as
 is_tautology(f) == !is_satisfiable(¬f).
 
+Harrison (Handbook, from memory, check numbers): §2.2-2.3 is this article:
+eval, atoms, onallvaluations, print_truthtable, tautology, satisfiable.
+print_truthtable is the counterpart of the org-table generator (4): cite it.
+
 1. Atoms and evaluation. Use Set (BTreeSet) rather than a HashSet so the atom
    order, and therefore the column and row order, is deterministic.
 

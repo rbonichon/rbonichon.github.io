@@ -5,6 +5,19 @@
 # worktree until lib/syntax/ is committed; then a branch name.
 #+SNIPPET_BRANCH: worktree
 
+#+begin_comment
+NOTE: Harrison (Handbook, from memory, check numbers).
+
+- §2.4: De Morgan laws, adequacy and duality; CNF by duality from DNF.
+- §2.5: simplification and NNF.
+- §2.6: DNF read off the truth table first (the rows that evaluate to true,
+  allsatvaluations), then by rewriting (purednf, simpdnf). Follow that order:
+  part 2's truth tables make DNF obvious before the rewriting rules.
+- simpdnf drops conjunctions containing complementary literals: exactly
+  Branch::close in ~/code/prop, i.e. the tableaux of part 4.
+- §2.8: definitional CNF (Tseitin, defcnf), right after normal forms and
+  before DP. Open question: end of this article, or start of part 5?
+#+end_comment
 
 This is the third part of a blog series about automated theorem proving for
 propositional logic. The first two installments covered [[file:prop_atp_rust_1.org][syntax]] and [[file:prop_atp_rust_2.org][truth tables

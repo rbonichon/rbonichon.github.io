@@ -1,0 +1,58 @@
+#+title: Automated theorem proving for propositional logic
+#+subtitle: Part 7: solving Sudoku with SAT
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+# worktree until lib/syntax/ is committed; then a branch name.
+#+SNIPPET_BRANCH: worktree
+
+#+begin_comment
+NOTE: what goes in.
+
+- The application promised by prop's README: encode a Sudoku grid as a
+  propositional formula, solve it with the DPLL of part 6, decode the model
+  back into a grid.
+- The encoding: one atom per (row, column, digit), 729 atoms; constraints
+  for cells, rows, columns and boxes; the givens as unit clauses.
+- At-least-one / at-most-one constraints: the pairwise encoding.
+- Why the truth tables of part 2 are hopeless here (2^729 rows) and how DPLL
+  copes: mostly unit propagation.
+- In ~/code/prop: no Sudoku example yet; examples/sudoku.rs to write.
+
+Open questions.
+
+- Build the encoding as a PropFormula and go through CNF, or emit clauses
+  directly? Direct clauses avoid the CNF blow-up, but skip the pipeline the
+  series built.
+- Atom names: strings like "x_1_2_3" (Var = String) or a numeric atom type?
+  Does the String-based Var cost too much here?
+- Input format for grids: the 81-character line used by Sudoku collections?
+- Which grids: one easy, one "hardest Sudoku" for the comparison?
+- Run tableaux and resolution on it too, to show where they give up?
+- BDDs follow in part 8; first-order logic (prop's roadmap): further parts?
+- Solve the Sudoku with the BDDs of part 8 as well, or is the BDD too big?
+
+Harrison (Handbook, from memory, check numbers).
+
+- §2.7 applications are Ramsey numbers, adders, multipliers, primality: no
+  Sudoku. This article is not a rehash of the book.
+#+end_comment
+
+This is the seventh part of a blog series about automated theorem proving for
+propositional logic. The previous installments covered [[file:prop_atp_rust_1.org][syntax]], [[file:prop_atp_rust_2.org][truth tables and
+satisfiability]], [[file:prop_atp_rust_3.org][normal forms]], [[file:prop_atp_rust_4.org][tableaux]], [[file:prop_atp_rust_5.org][resolution]] and [[file:prop_atp_rust_6.org][DPLL]].
+
+* Sudoku as a satisfiability problem
+
+* Encoding
+
+** Atoms
+
+** Cells, rows, columns and boxes
+
+** The givens
+
+* Solving
+
+* Decoding the model
+
+* Footnotes

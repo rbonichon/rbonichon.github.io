@@ -1,0 +1,68 @@
+#+title: Automated theorem proving for propositional logic
+#+subtitle: Part 4: tableaux
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+# worktree until lib/syntax/ is committed; then a branch name.
+#+SNIPPET_BRANCH: worktree
+
+#+begin_comment
+NOTE: what goes in.
+
+- First real prover of the series: refutation. To prove F, show that ¬F has
+  no model; a counter-model is an open branch.
+- Tableaux as a tree of branches; a branch is a set of literals, closed when
+  it contains a literal and its opposite (Literal::opposite).
+- In ~/code/prop the tableaux are computed through the DNF of part 3: each
+  conjunction of the DNF is a branch (lib/dnf.rs: Branch, BranchStatus,
+  Branch::close), lib/tableaux.rs closes them.
+- The Prover trait (lib/logic.rs): sat / prove, SatStatus, ProofStatus.
+  Introduce it here, it is reused by every later prover.
+- Run on the corpus of examples/tautologies.rs; cross-check against the
+  truth-table checker of part 2.
+
+Open questions.
+
+- Present tableaux as the classic tree expansion (α/β rules) first, then
+  show the code is a DNF in disguise? Or start from DNF directly, since part 3
+  just built it?
+- The code materialises the whole DNF before closing branches: exponential
+  even when a branch closes early. Show a lazy, depth-first version that
+  closes as it expands, or keep it as a remark?
+- Introduce the Prover trait here or at the end of part 2 (TruthTable as the
+  first Prover)?
+- Draw trees: which tool fits the site (org table? SVG? graphviz via babel)?
+- How much proof theory: soundness / completeness stated, proved, or linked?
+
+Harrison (Handbook, from memory, check numbers).
+
+- No propositional tableaux chapter: tableaux are first-order, §3.10.
+- But simpdnf (§2.6) drops conjunctions with complementary literals, which is
+  Branch::close: the DNF view the code uses is Harrison's propositional
+  version. Cite §2.6 for the DNF view, §3.10 for the tree presentation.
+#+end_comment
+
+This is the fourth part of a blog series about automated theorem proving for
+propositional logic. The previous installments covered [[file:prop_atp_rust_1.org][syntax]], [[file:prop_atp_rust_2.org][truth tables and
+satisfiability]] and [[file:prop_atp_rust_3.org][normal forms]].
+
+* Proving by refutation
+
+* Tableaux
+
+** Expansion rules
+
+** Closed and open branches
+
+* Tableaux as disjunctive normal forms
+
+* Implementation
+
+** Branches
+
+** Closing the tableau
+
+** The =Prover= trait
+
+* Running the prover
+
+* Footnotes
