@@ -327,7 +327,25 @@ abbr {
   white-space: nowrap;
 }
 
-/* ─── Content: code ───────────────────────────────────────────
+/* #+attr_html: :class truth-table — narrow, centred 0/1 cells, and a rule
+ * between the atom columns and the formula columns (org's `/ < >` column
+ * groups, exported as <colgroup>). */
+#content table.truth-table {
+  width: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+#content table.truth-table th,
+#content table.truth-table td {
+  padding: 0.2rem 0.8rem;
+  text-align: center;
+}
+
+#content table.truth-table colgroup + colgroup {
+  border-left: 1px solid var(--text);
+}
+
+/* ─── Content: code───────────────────────────────────────────
  * Blocks (.org-src-container > pre.src) get a left rail instead of a
  * full border. */
 

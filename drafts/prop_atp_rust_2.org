@@ -17,7 +17,20 @@ talk about satisfiability and tautologies.
 * A simple satisfiability or tautology checker
 
 The most basic checker relies on enumerating the possible valuations for the
-combination of atoms in our proposition. 
+combination of atoms in our proposition.
+
+# TODO: have the Rust valuation enumerator print truth tables as org tables
+# (marker row, $atom$ / $formula$ header, 0/1 rows), and paste or babel-include
+# its output here: the article then shows its own code at work. Keep small
+# (2-3 atom) tables hand-written; generate the larger ones.
+#+attr_html: :class truth-table
+| /   | >   | <           |                      |
+| $P$ | $Q$ | $P \land Q$ | $P \land Q \implies P$ |
+|-----+-----+-------------+----------------------|
+| 0   | 0   | 0           | 1                    |
+| 0   | 1   | 0           | 1                    |
+| 1   | 0   | 0           | 1                    |
+| 1   | 1   | 1           | 1                    |
 
 
 
