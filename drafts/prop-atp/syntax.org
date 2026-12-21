@@ -10,7 +10,7 @@
 This is the first part of a series covering automated theorem proving techniques
 for propositional logic. The series aims to be a foundational and practical
 guide to this subject. The practical aspect means we will implement
-everything, and I chose =rust= to do that[fn:1]. This series assumes basic Rust; it
+everything, and I chose Rust to do that[fn:1]. This series assumes basic Rust; it
 needs no background in logic.
 
 This part covers the abstract syntax of propositional logic,
@@ -259,6 +259,6 @@ node of its own also keeps chains of it small. Rewritten as
 $(p \implies q) \land (q \implies p)$, each $\iff$ would mention both its
 operands twice, and a chain of $n$ of them would copy some operands $2^n$
 times.
-[fn:1] In all honesty, I'd have chosen =ocaml= out of pure bias, but John Harrison
+[fn:1] In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
 has this more than covered in his [[https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning][Handbook of Practical Logic and Automated
 Reasoning]].
