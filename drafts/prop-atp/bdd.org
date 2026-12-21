@@ -56,9 +56,8 @@ Decided (Richard, 2026-12-21).
     or eliminate", after DP and DPLL;
   - n-saturation; an n-easy formula with p connectives is decided in
     O(|p|^(2n+1)) (Harrison citing Stålmarck 1994a). Confirmed in the book;
-  - "patented for commercial use (Stålmarck 1994b)" is the book's wording.
-    That the patent has expired, and that industrial formulas are mostly
-    1- or 2-easy, are not in the book: find a source or drop;
+  - "patented for commercial use (Stålmarck 1994b)" is the book's wording;
+    say no more than that about the patent;
   - Harrison: "for non-tautologies, DPLL seems more effective". No model
     comes out naturally, unlike every Prover of the series.
 - Measured by the prop session, uncommitted, unmemoised Bdd, sorted order,
