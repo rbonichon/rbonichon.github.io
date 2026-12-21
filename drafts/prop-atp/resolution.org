@@ -68,9 +68,9 @@ satisfiability]], [[file:normal-forms.org][normal forms]] and [[file:tableaux.or
 
 The tableaux of part 4 search the disjunctive normal form of a formula. This
 part builds their dual, [[https://en.wikipedia.org/wiki/Resolution_(logic)][/resolution/]], which works on the [[file:normal-forms.org::#cnf][conjunctive
-normal form]]. Resolution does not search for a model. It derives new clauses from old
-ones, until it derives the empty clause, which is false, or runs out of new
-clauses.
+normal form]]. Resolution does not search for a model. It never guesses
+either. It derives new clauses from old ones, until it derives the empty
+clause, which is false, or runs out of new clauses.
 
 We need two things for that: a way to put any formula in clause form without
 the exponential blow-up of [[file:normal-forms.org::#distribution][distribution]], and the prover itself. As in
@@ -126,7 +126,8 @@ most three atoms, so its clauses are few and short:
 |------------------------------------------+-------------------+-------------------------------------------------------------------------------------------------|
 
 The clause form of $f$ is the definitions of all its subformulas, plus the
-unit clause $x_f$, which asserts the formula itself. It has at most four
+unit clause $x_f$, which asserts the formula itself. (When $f$ is an atom or
+a negated one, its own literal does the job.) It has at most four
 clauses per binary connective, so its size grows linearly with $f$. On the
 $n$ pairs above, it has $6n - 2$ clauses instead of $2^n$: three for each of
 the $n$ conjunctions and $n - 1$ disjunctions, and the unit clause. A
@@ -141,7 +142,8 @@ John Harrison presents it as /definitional CNF/, in §2.8 of his
 ** Equisatisfiable, not equivalent
 
 The clause form mentions atoms that $f$ does not, so it cannot be equivalent
-to $f$. It is [[https://en.wikipedia.org/wiki/Equisatisfiability][/equisatisfiable/]] instead, which is all a refutation needs.
+to $f$. It is [[https://en.wikipedia.org/wiki/Equisatisfiability][/equisatisfiable/]] instead, which is all a refutation needs: a
+refutation is not picky about atoms.
 Every model of $f$ extends to a model of its clause form: give each $x_g$
 the value of $g$. And every model of the clause form, restricted to the
 atoms of $f$, is a model of $f$: the definitions force each $x_g$ to the
@@ -161,14 +163,15 @@ atom of the formula, then a number.
 #+SNIPPET: :file lib/syntax/fresh.rs :title "FreshAtoms"
 
 On $p \land q$, the names are =_0=, =_1=, and so on. A formula with an atom
-=_x= gets =__0=, =__1=, … They are identifiers of the [[file:syntax.org][concrete syntax]], so a
+=_x= gets =__0=, =__1=, …[fn:2] They are identifiers of the [[file:syntax.org][concrete syntax]], so a
 formula that uses them still prints and parses back.
 
 #+begin_rust
 =FreshAtoms= implements [[https://doc.rust-lang.org/std/iter/trait.Iterator.html][=Iterator=]], so a conversion takes names with =next=
 as it meets subformulas, and a test takes them with =take=. The iterator
-never runs out in practice. Its counter is a =usize=, and [[https://doc.rust-lang.org/std/primitive.usize.html#method.checked_add][=checked_add=]] ends
-it rather than wrapping back to =_0= after $2^{64}$ names. [[https://doc.rust-lang.org/std/iter/trait.FusedIterator.html][=FusedIterator=]]
+never runs out in practice[fn:1]. Its counter is a =usize=, and
+[[https://doc.rust-lang.org/std/primitive.usize.html#method.checked_add][=checked_add=]] ends it rather than wrapping back to =_0= after $2^{64}$
+names, on a 64-bit machine. [[https://doc.rust-lang.org/std/iter/trait.FusedIterator.html][=FusedIterator=]]
 then promises that it stays ended.
 #+end_rust
 
@@ -217,7 +220,8 @@ where a name is a string to compare character by character.
 
 * The resolution rule
 
-Resolution has a single rule. From two clauses that hold an atom with
+Resolution has a single rule, which keeps the rulebook short and the proofs
+long. From two clauses that hold an atom with
 opposite signs, it derives the clause of everything else they hold:
 
 $$\frac{C \lor p \qquad D \lor \neg p}{C \lor D}$$
@@ -234,8 +238,8 @@ on $p$ into the empty clause, so the negation has no model, and the law is
 valid.
 
 Conversely, when a set of clauses has no model, resolution derives the
-empty clause from it. The rule is /refutation complete/, a result of the paper that introduced it, John
-Alan Robinson's
+empty clause from it. The rule is /refutation complete/, a result of the
+paper that introduced it, John Alan Robinson's
 [[https://doi.org/10.1145/321250.321253][/A Machine-Oriented Logic Based on the Resolution Principle/]] (1965).
 
 * A slow prover: saturation
@@ -246,7 +250,9 @@ $3^n$ clauses without an atom and its opposite, each atom being in a clause
 positively, negatively or not at all. So adding resolvents until nothing new
 comes always ends, either with the empty clause, and the set has no model,
 or with a saturated set without it, and the set has one. With refutation
-completeness, this makes resolution a decision procedure.
+completeness, this makes resolution a decision procedure. "Always ends" is
+doing some heavy lifting here: $3^n$ is finite, and that is about all one
+can say for it.
 
 ** The given-clause loop
 
@@ -262,8 +268,9 @@ Each turn takes the first clause of the queue, the /given/ clause. If it is
 empty, the loop stops: the clauses have no model. Otherwise it resolves the
 given clause with every kept clause, puts the resolvents in the queue, and
 keeps the given clause. The loop also stops when the queue is empty, and
-the kept clauses are then saturated. Short clauses go first: their
-resolvents are short too, and the empty clause is the shortest of all.
+the kept clauses are then saturated. Short clauses go first: two clauses of
+$a$ and $b$ literals resolve into at most $a + b - 2$, and the empty clause
+is the shortest of all.
 
 Two checks hold down the number of kept clauses, and with it the pairs each
 given clause meets.
@@ -271,7 +278,8 @@ given clause meets.
 ** Tautological clauses
 
 A clause holding an atom and its opposite, $p \lor \neg p \lor C$, is true
-under every valuation. It cannot help derive the empty clause, so the loop
+under every valuation. It agrees with everything and helps derive nothing,
+least of all the empty clause, so the loop
 drops it when its turn comes, as the [[file:normal-forms.org::#simplification][simplification]] of part 3 drops it
 from a CNF.
 
@@ -288,7 +296,9 @@ of Harrison's §3.12. The loop uses it both ways when it takes a given clause:
 ** Models from a saturated set
 
 When the loop ends without the empty clause, the kept clauses have a model,
-and the prover builds one, as the tableaux read one off an open branch. The
+and the prover builds one, as the tableaux read one off an open branch. It
+is a model of the input too: every clause the loop dropped is a tautology,
+or holds a kept clause. The
 construction is due to Leo Bachmair and Harald Ganzinger, in their chapter
 [[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]] of the /Handbook of Automated Reasoning/. It decides the
 atoms one at a time, in increasing order of =AtomId=. An atom becomes true
@@ -456,3 +466,10 @@ TODO (prop-tzq): the same tests for ordered resolution.
 #+end_comment
 
 * Footnotes
+
+[fn:1] Running out takes $2^{64}$ names. At a billion names per second,
+that is the 585 years of [[file:truth-tables.org][part 2]] again, and the formula would need as many
+connectives.
+
+[fn:2] Underscores, because nobody names an atom =___x=. Anybody who does
+gets =____0=, one underscore more, and no collision.
