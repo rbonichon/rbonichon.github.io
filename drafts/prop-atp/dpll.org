@@ -4,8 +4,7 @@
 #+series_part: 6
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-# worktree until lib/syntax/ is committed; then a branch name.
-#+SNIPPET_BRANCH: worktree
+#+SNIPPET_BRANCH: part-6-dpll
 
 #+begin_comment
 NOTE: what goes in.
@@ -18,10 +17,32 @@ NOTE: what goes in.
   the elimination rule for splitting.
 - The rules: unit propagation, pure literal elimination, splitting
   (decision + backtracking).
-- Works on the CNF of part 3, like resolution in part 5; compare the two:
-  resolution derives clauses, DPLL searches for a model.
-- In ~/code/prop: lib/dpll.rs is a template (SatStatus::Timeout); the code
-  has to be written before the article.
+- Works on the clause form of part 5 (ClauseSet), like resolution.
+- In ~/code/prop, branch part-6-dpll: Davis-Putnam done (prop-13r,
+  b63017f) and written up below; DPLL (prop-bgj) not written yet. The TODO
+  comments in the body mark what waits.
+- Counts measured 2026-12-21 on b63017f, release, per question: sat needs
+  no resolvent on pairs, contradiction, excluded middle; prove needs
+  2n-2, n+1, n-1. Equivalences 4n-7 per question. Doubled: 0 for sat,
+  88/184/376 for prove at 16/32/64.
+- Snippets: Unit and pure literals (lib/dpll.rs); Davis-Putnam, Davis-Putnam
+  loop, Davis-Putnam model (lib/dpll/davis_putnam.rs); Davis-Putnam on the
+  set, Davis-Putnam against the truth table (tests/dpll.rs). Given clause
+  (lib/resolution.rs) now shows pub(crate) fn resolvent on this branch.
+- From the prop session, 2026-12-21, DPLL (prop-bgj) uncommitted, not yet
+  checked here: splits, sat + prove, are n-1 pairs, n+1 contradiction, n-1
+  excluded middle, 2n-2 equivalences, 2 for doubled at any size. So the
+  families do not separate DP from DPLL; random 3-CNF at ~4.26 clauses per
+  atom does (sat only): 15 atoms DP 9 589 resolvents / DPLL 7 splits; 20
+  atoms 802 435 (0.26 s) / 14 (8 ms); 25 atoms 104 million (59 s) / 13
+  (10 ms); 50 atoms DPLL 36 splits (91 ms). Seeded test instance in
+  tests/dpll.rs (10 atoms, 43 clauses, seed 1), sat + prove: DPLL 13
+  splits, DP 42 621 resolvents. This is the blow-up family the TODO under
+  "Counting the work" asks for.
+- Planned snippets: DPLL, DPLL loop (lib/dpll/splitting.rs: a stack of
+  branches, splits on the most frequent atom, true first); DPLL on the
+  set, DPLL against the truth table, DPLL against Davis-Putnam
+  (tests/dpll.rs). Sudoku is prop-z29.
 - SAT-MICRO (Conchon, Kanig, Lescuyer) as the reference implementation;
   OCamlPro's Rust port: https://github.com/OCamlPro/sat_micro_rust
 - Same corpus and cross-check; first prover able to handle the Sudoku of
@@ -32,20 +53,24 @@ Open questions.
 - Recursive DPLL (SAT-MICRO style, close to the definition) or iterative
   with an explicit trail (closer to real solvers, leads to CDCL)?
 - Pure literal elimination: real solvers drop it; keep it for completeness
-  of the textbook presentation?
+  of the textbook presentation? (Davis-Putnam keeps it, and DPLL reuses
+  pure from lib/dpll.rs.)
 - Branching heuristic: first unassigned atom, or something like most
   occurrences? One paragraph, or a measured comparison?
 - Go as far as CDCL (conflict analysis, clause learning, backjumping), or
   stop at DPLL and point to CDCL as future work?
 - Benchmark tableaux / resolution / DPLL / truth tables on the same corpus
-  here, or in a closing comparison article (the comparison is the stated
-  goal of prop's announcement)?
+  here, or in a closing comparison article?
 
-Harrison (Handbook, from memory, check numbers).
+Harrison (Handbook, checked against ~/books/logic-fm on 2026-12-21).
 
-- §2.9: DP (one-literal, affirmative-negative, resolution rules), then DPLL
-  (splitting instead of resolution), then iterative DPLL with backjumping
-  and clause learning.
+- §2.9: DP (I the 1-literal rule, II the affirmative-negative rule, III the
+  rule for eliminating atomic formulas), then DPLL (Davis, Logemann and
+  Loveland 1962: rule III replaced by a case split), then iterative DPLL
+  with backjumping and clause learning.
+- resolution_blowup: m * n - m - n, the literal minimising it; "simplistic;
+  much more sophisticated heuristics are possible". The code's
+  (p-1)(n-1) is the same up to a constant.
 - Following him: end at "DPLL + learning", enough to point at CDCL without
   building a full solver.
 #+end_comment
@@ -54,26 +79,210 @@ This is the sixth part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]] and [[file:resolution.org][resolution]].
 
-* From truth tables to DPLL
+The resolution provers of part 5 keep every clause they derive, and resolve
+it with everything they keep. In 1960, Martin Davis and Hilary Putnam took
+a different route on the same clauses. They decide one atom at a time:
+once an atom is dealt with, it is gone from every clause, and the procedure
+never looks at it again. Two years later, Davis, George Logemann and Donald
+Loveland replaced the one expensive step of that procedure by a guess, and
+gave us /DPLL/, still the core of today's SAT solvers.
 
-* The rules
+We build both. Davis–Putnam first, since it is resolution with a sense of
+direction, then DPLL.
 
-** Unit propagation
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-6-dpll][=part-6-dpll= branch]]
+of the =prop= repository.
+
+#+begin_comment
+TODO: the branch is local until part 6 is pushed.
+#+end_comment
+
+* Davis–Putnam
+
+Davis–Putnam works on the [[file:resolution.org][clause form]] of part 5, as a set of clauses. Three
+rules shrink the set without changing whether it is satisfiable. The
+procedure applies them until no clause is left, and the clauses are
+satisfiable, or until the empty clause appears, and they are not.
+
+** Unit clauses
+
+A clause of one literal, a /unit/ clause, must hold, so its literal must be
+true. Every clause that holds the literal is then true and goes, and its
+opposite goes from every other clause. A clause that loses its last literal
+this way is the empty clause.
 
 ** Pure literals
 
-** Splitting
+A literal whose opposite appears nowhere is /pure/. Making it true costs
+nothing: no clause needs it false. Every clause that holds it goes. The
+rule keeps satisfiability, not equivalence: a model of the original set may
+give the literal the other value, but the set without those clauses has a
+model if and only if the original has one.
 
-* Implementation
+** Eliminating an atom
+
+When no clause is a unit and no literal is pure, every atom left appears with
+both signs. The third rule picks one, $p$, and replaces every clause that
+holds it by all the resolvents on $p$: each clause $C \lor p$ with each
+clause $D \lor \neg p$, tautologies dropped. The resolution rule of part 5
+says the resolvents follow from the clauses. Conversely, a model of the
+resolvents extends to the removed clauses by a choice of $p$, which the
+section on models below makes precise. Afterwards no clause mentions $p$.
+
+This is the "removes atoms largest first" of [[file:resolution.org][ordered resolution]], taken to
+its end. Ordered resolution keeps the parents of each resolvent, and so
+does unrestricted saturation. Davis–Putnam throws them away: each
+elimination removes an atom for good, where saturation only ever adds
+clauses.
+
+Harrison calls the three rules the /1-literal/ rule, the
+/affirmative–negative/ rule, and the rule for /eliminating atomic formulas/
+(§2.9 of his [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook]]).
+
+** Which atom
+
+Elimination is the one rule that can make the set grow. An atom that $p$
+clauses hold positive and $n$ negative is replaced, at worst, by $p \cdot n$
+resolvents, so eliminating it adds at most $p n - p - n$ clauses. The
+procedure eliminates the atom for which that number is smallest, and the
+smallest atom on a tie. It is Harrison's heuristic, which he calls
+"simplistic", adding that "much more sophisticated heuristics are possible
+and perhaps desirable". It works on the families of this series.
+
+** A model, replayed backwards
+
+When no clause is left, the set is satisfiable, and the procedure gives a
+model, as every prover of the series does. It keeps a /trail/ of its steps,
+and reads it back from the last step to the first:
+
+- a literal set by the unit or the pure-literal rule is true;
+- an eliminated atom is false, unless one of the clauses it was eliminated
+  from, one that holds it positive, would then be false under the atoms set
+  after it. Then it is true.
+
+True then satisfies every removed clause. The positive ones hold, and each
+negative one, $D \lor \neg p$, was resolved with the clause $C \lor p$ that
+forced $p$, whose $C$ is false. Their resolvent $C \lor D$ was kept, and is
+true, so $D$ is true. When that resolvent was a tautology, dropped rather
+than kept, $D$ holds the opposite of a literal of $C$, which is true.
+
+An atom no step sets is false. Restricted to the atoms of the formula, the
+model is a model of the formula, or, from the clause form of the negation,
+a counterexample.
+
+** Davis–Putnam in the code
+
+The unit and pure-literal rules live apart from the procedure, since DPLL
+reuses them. A set of clauses is a =BTreeSet<Clause>=, so duplicates merge.
+
+#+SNIPPET: :file lib/dpll.rs :title "Unit and pure literals"
+
+=DavisPutnam= is a [[file:truth-tables.org::#prover][=Prover=]] like the others, from a formula, and it counts
+its resolvents:
+
+#+SNIPPET: :file lib/dpll/davis_putnam.rs :title "Davis-Putnam"
+
+The loop tries the empty clause, then a unit clause, then a pure literal,
+and eliminates the cheapest atom when none applies. Each step goes on the
+trail. Elimination builds its resolvents with the =resolvent= of part 5.
+
+#+SNIPPET: :file lib/dpll/davis_putnam.rs :title "Davis-Putnam loop"
+
+The model reads the trail backwards, as above.
+
+#+SNIPPET: :file lib/dpll/davis_putnam.rs :title "Davis-Putnam model"
+
+#+begin_rust
+=cheapest= compares $(p - 1)(n - 1)$ rather than $p n - p - n$: the two
+differ by one, and the first never goes below zero, so it fits a =usize=.
+The pure-literal rule has run, so $p$ and $n$ are at least one, and
+=saturating_sub= never has anything to saturate. =min_by_key= keeps the
+first minimum, so ties go to the smallest atom.
+
+=partition= splits the clauses in one pass into those that keep the atom
+and those that go. The removed ones stay on the trail, as
+=Step::Eliminate(atom, removed)=, for the model to replay.
+#+end_rust
+
+** Counting the work
+
+Davis–Putnam counts its resolvents, as the resolution provers of part 5 do,
+tautologies included. Each prover answers both =sat= and =prove=:
+
+#+attr_html: :class syntax-table
+| Family          | $n$ | Ordered resolution | Davis–Putnam |
+|-----------------+-----+--------------------+--------------|
+| pairs           |   1 |                  0 |            0 |
+|                 |   4 |                 12 |            6 |
+|                 |   8 |                 28 |           14 |
+|                 |  16 |                 60 |           30 |
+| contradiction   |   1 |                  5 |            1 |
+|                 |   4 |                 14 |            5 |
+|                 |   8 |                 26 |            9 |
+|                 |  16 |                 50 |           17 |
+| excluded middle |   1 |                  2 |            0 |
+|                 |   4 |                 19 |            3 |
+|                 |   8 |                 43 |            7 |
+|                 |  16 |                 91 |           15 |
+| equivalences    |   1 |                  0 |            0 |
+|                 |   4 |                 18 |           18 |
+|                 |   8 |                 50 |           50 |
+|                 |  16 |                114 |          114 |
+| doubled         |   8 |                168 |           40 |
+|                 |  16 |                376 |           88 |
+|                 |  32 |                792 |          184 |
+|                 |  64 |              1 624 |          376 |
+
+On pairs, the contradiction and excluded middle, =sat= needs no resolvent
+at all: unit clauses and pure literals settle the clause form of the
+formula. All the work is in =prove=, on the clause form of the negation.
+On the equivalences, each question costs $4n - 7$ resolvents, all of them
+tautologies, and the two provers happen to agree to the resolvent.
+
+Davis–Putnam is no miracle either. Elimination can multiply the clauses, as
+saturation can, and a bad order of atoms makes it do so.
+
+#+begin_comment
+TODO: a family where elimination blows up: random 3-CNF near the
+threshold, see the NOTE (25 atoms: 104 million resolvents, 59 s); the
+Criterion medians on part-6-dpll, as in parts 4 and 5.
+#+end_comment
+
+* DPLL
+
+#+begin_comment
+TODO (prop-bgj): DPLL. Elimination replaced by splitting: try p true, then
+p false, on a partial valuation; unit propagation and pure literals as in
+Davis-Putnam (lib/dpll.rs). The truth table of part 2 made smart.
+Sections below are the old outline.
+#+end_comment
+
+** From truth tables to DPLL
+
+** Splitting
 
 ** Partial valuations
 
-** Propagation
+* Testing in Rust
 
-** Search and backtracking
+This section covers the tests of this part. It is neither compulsory nor
+exhaustive.
 
-* Running the prover
+Davis–Putnam agrees with the status of every formula of the [[file:truth-tables.org::#statuses][set]], and its
+evidence checks out:
 
-* Comparing the provers
+#+SNIPPET: :file tests/dpll.rs :title "Davis-Putnam on the set"
+
+On random formulas, it agrees with the [[file:truth-tables.org::#prover][truth table]]:
+
+#+SNIPPET: :file tests/dpll.rs :title "Davis-Putnam against the truth table"
+
+Smaller tests check each rule on clause sets written by hand, the model
+replay when false fails a clause, and the work on the equivalences.
+
+#+begin_comment
+TODO (prop-bgj): the DPLL tests.
+#+end_comment
 
 * Footnotes
