@@ -1,18 +1,18 @@
 #+title: Sudoku, made to fit
-#+subtitle: Propositional theorem proving in Rust, part 11
+#+subtitle: Propositional theorem proving in Rust, part 10
 #+series: Propositional theorem proving in Rust
-#+series_part: 11
+#+series_part: 10
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # a branch name once the code exists.
 #+SNIPPET_BRANCH: worktree
 
 #+begin_comment
-NOTE: what goes in. Tickets labelled post-11, one per technique:
+NOTE: what goes in. Tickets labelled post-10, one per technique:
 prop-7t7 DPLL, prop-xhs Davis-Putnam, prop-jvj tableaux, prop-url
 resolution, prop-d5t BDDs.
 
-- Part 10 ran every prover unchanged on Sudoku; only DPLL solved anything,
+- Part 9 ran every prover unchanged on Sudoku; only DPLL solved anything,
   a 4x4. This part asks, technique by technique, what would have to change,
   and whether anything can help at all. Some answers are "no", and say why.
 - DPLL (expected to work): clauses in directly, no Tseitin detour;
@@ -31,8 +31,8 @@ resolution, prop-d5t BDDs.
   solution is unsatisfiable), measured.
 - BDDs: variable order, conjunction order, givens first; measure the peak
   node count.
-- Hash consing (part 9): does it help the clause form here? The grid is
-  clauses already, so probably not; say so if measured.
+- Hash consing comes next, in part 11. It probably does not help here: the
+  grid is clauses already. A line pointing ahead is enough.
 - Spike (spike/fast-dpll, bfef4f3, 2026-12-21), see prop-7t7 notes:
   watched literals + trail make the old Dpll's 4x4 go from ~18 ms to
   0.7 ms (formula) and 0.05 ms (direct). On 9x9 the encoding decides: with
@@ -50,12 +50,12 @@ Open questions.
 - How much of CDCL to show, if any.
 #+end_comment
 
-This is the eleventh part of a blog series about automated theorem proving for
+This is the tenth part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary decision
-diagrams]], a [[file:shootout.org][shootout]], [[file:hash-consing.org][hash consing]] and a first try at [[file:sudoku.org][Sudoku]].
+diagrams]], a [[file:shootout.org][shootout]] and a first try at [[file:sudoku.org][Sudoku]].
 
-* What part 10 left
+* What part 9 left
 
 * DPLL, made fast
 

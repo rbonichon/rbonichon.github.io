@@ -43,9 +43,9 @@ Decided (Richard, 2026-12-21).
   (prop-qlp).
 - Benched next to DPLL on every family and on the seeded random 3-CNF; the
   prover exposes a node count.
-- The unique table is hash consing on decision nodes: part 9 generalises it
-  to formulas. Say it at the end, as the hook to part 9; part 8 is the
-  shootout of every prover.
+- The unique table is hash consing on decision nodes: part 11 generalises it
+  to formulas. Say it at the end, pointing ahead to part 11; part 8 is
+  the shootout, parts 9 and 10 the Sudoku.
 - Stålmarck's method: a remark in the post, no ticket, no code. Material,
   checked against Harrison §2.10 (2026-12-21):
   - input as triplets x ⇔ p op q, the definitional form of part 5;
@@ -102,7 +102,7 @@ Decided (Richard, 2026-12-21).
 
 Open questions.
 - Draw BDDs: same drawing question as parts 4 and 5 (graphviz via babel?).
-- Solve the part 10 Sudoku with BDDs, or show where it blows up?
+- Solve the part 9 Sudoku with BDDs, or show where it blows up?
 
 Harrison (Handbook, from memory, check numbers).
 

@@ -40,7 +40,7 @@ prop backlog, label post-8.
     numbers: memoised BDD wins up to about 28 atoms, DPLL beyond.
 - The "BDDs against DPLL" snippet is gone on this branch (random 3-CNF is a
   family now); bdd.org pins part-7-bdd and keeps it.
-- Teaser line for parts 10 and 11: the short Sudoku story drafted
+- Teaser line for parts 9 and 10: the short Sudoku story drafted
   2026-12-21 (in the conversation; fix "three hundred-odd clauses": the
   full encoding adds about 8 700).
 - Charts (Richard, 2026-12-21): time against size, log scale, one chart
@@ -56,8 +56,8 @@ prop backlog, label post-8.
   - DPLL on random 3-CNF;
   - BDDs on equivalences, unless the order is wrong (pairs sorted by name);
   - resolution only ordered; Davis-Putnam linear here, explodes on 3-CNF.
-- Teaser for parts 10 and 11: none of them solves a 9x9 Sudoku yet.
-- Hash consing (part 9) comes after, so this is the "before" picture.
+- Teaser for parts 9 and 10: none of them solves a 9x9 Sudoku yet.
+- Hash consing (part 11) comes after the Sudoku posts.
 
 Open questions.
 
@@ -263,8 +263,8 @@ earlier parts. Each prover is the plain version from its post: no clause
 learning, no variable reordering, no indexing. Real solvers differ from
 these by orders of magnitude, and in which of them wins.
 
-And none of them solves a newspaper Sudoku yet. That story waits for
-[[file:sudoku.org][part 10]], after [[file:hash-consing.org][hash consing]] in part 9.
+And none of them solves a newspaper Sudoku yet. That is the story of
+the [[file:sudoku.org][next part]].
 
 * Footnotes
 

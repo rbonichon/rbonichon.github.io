@@ -1,15 +1,15 @@
 #+title: Sudoku, as is
-#+subtitle: Propositional theorem proving in Rust, part 10
+#+subtitle: Propositional theorem proving in Rust, part 9
 #+series: Propositional theorem proving in Rust
-#+series_part: 10
+#+series_part: 9
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # worktree until lib/syntax/ is committed; then a branch name.
 #+SNIPPET_BRANCH: worktree
 
 #+begin_comment
-NOTE: what goes in. Ticket prop-z29 (label post-10). Two posts: this one runs
-the provers as they are and documents where they fail; part 11
+NOTE: what goes in. Ticket prop-z29 (label post-9). Two posts: this one runs
+the provers as they are and documents where they fail; part 10
 (sudoku-faster.org) is about what each technique would need, if anything
 can help at all.
 
@@ -24,7 +24,7 @@ can help at all.
 - The clause form of part 5 turns that into 26 338 clauses over 9 508 atoms
   (4x4: 1 354 over 515), in 7.7 ms: cheap to build, costly to search.
   Harrison §2.8's optimizations would keep a CNF unchanged (prop-nw1, for
-  part 11).
+  part 10).
 - Building it: the parser rejects a 3 000-clause chain of /\ as TooDeep;
   PropFormula::and_all builds a balanced conjunction. A good moment to show
   why the height limit exists.
@@ -54,8 +54,8 @@ Open questions.
 - Atom names: strings like "x_1_2_3" (Var = String); does the String-based
   Var show up in the times?
 - Input format for grids: the 81-character line used by Sudoku collections.
-- Which grids: the 4x4, one easy 9x9; a "hardest Sudoku" belongs to part 11.
-- BDDs (part 7) on Sudoku: try here as is, or leave to part 11 (prop-d5t)?
+- Which grids: the 4x4, one easy 9x9; a "hardest Sudoku" belongs to part 10.
+- BDDs (part 7) on Sudoku: try here as is, or leave to part 10 (prop-d5t)?
 
 Harrison (Handbook).
 
@@ -63,10 +63,10 @@ Harrison (Handbook).
   Sudoku. This article is not a rehash of the book.
 #+end_comment
 
-This is the tenth part of a blog series about automated theorem proving for
+This is the ninth part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary decision
-diagrams]], a [[file:shootout.org][shootout]] and [[file:hash-consing.org][hash consing]].
+diagrams]] and a [[file:shootout.org][shootout]] of them all.
 
 * Sudoku as a satisfiability problem
 

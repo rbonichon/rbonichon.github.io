@@ -1,14 +1,14 @@
 #+title: Hash consing
-#+subtitle: Propositional theorem proving in Rust, part 9
+#+subtitle: Propositional theorem proving in Rust, part 11
 #+series: Propositional theorem proving in Rust
-#+series_part: 9
+#+series_part: 11
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # a branch name once the code exists (prop-kbv).
 #+SNIPPET_BRANCH: worktree
 
 #+begin_comment
-NOTE: what goes in. Ticket prop-kbv (label post-9).
+NOTE: what goes in. Ticket prop-kbv (label post-11).
 
 - Hash consing: build each formula once. A table maps a node (connective
   plus the ids of its children) to its id; constructing a formula looks it
@@ -70,10 +70,10 @@ Open questions.
   memory. Which provers are worth the comparison?
 #+end_comment
 
-This is the ninth part of a blog series about automated theorem proving for
+This is the eleventh part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary
-decision diagrams]] and a [[file:shootout.org][shootout]] of them all.
+decision diagrams]], a [[file:shootout.org][shootout]] of them all, and [[file:sudoku.org][Sudoku]], [[file:sudoku-faster.org][twice]].
 
 * Equal formulas, built twice
 
