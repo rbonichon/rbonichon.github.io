@@ -387,8 +387,8 @@ makes $p$ false, a counterexample. A test pins all these counts.
 
 ** Too many resolvents
 
-Resolving every pair it can, saturation derives the same clause along many
-routes, and clauses that subsumption then throws away. On $p$ doubled $n$
+Resolving every pair it can, saturation derives many clauses that
+subsumption then throws away. On $p$ doubled $n$
 times, =PropFormula::and(f.clone(), f)=, the clause form has $6n - 2$
 clauses, but saturation builds some 4 000 resolvents at 8 doublings and
 290 000 at 32, about $n^3$. The lazy tableau of [[file:tableaux.org][part 4]] needs one expansion
@@ -404,17 +404,16 @@ faster loop.
 
 * A faster prover: ordered resolution
 
-Ordered resolution uses the order of the model construction. It resolves
+So we keep the loop, the subsumption and the model, and restrict the rule.
+/Ordered/ resolution uses the order of the model construction, and resolves
 two clauses only on the /largest/ atom of both, positive in one and
 negative in the other. Every other pair is skipped. Two clauses give at most
 one resolvent, where unrestricted resolution gives one per clashing atom.
-The loop, the subsumption and the model stay as they were.
 
 The restriction keeps the rule refutation complete: a set without a model
-still yields the empty clause. It only removes routes. The model
-construction is the proof, again. Its argument above resolves two clauses
-on their largest atom, and on nothing else, so it holds for a set saturated
-by the ordered rule alone.
+still yields the empty clause. The proof is the model construction again.
+Its argument resolves two clauses only on their largest atom, so it works
+for a set saturated by the ordered rule alone.
 
 ** Fewer routes to the same clause
 
@@ -433,7 +432,7 @@ resolvent does too. Each step moves down the order, and atoms are removed
 largest first, much as one eliminates the variables of a system of
 equations in a fixed order.
 
-** The order
+** Ordered resolution in the code
 
 The clause form numbers the formula's atoms first, then the fresh ones.
 Ordered by /decreasing/ =AtomId=, the formula's atoms are the largest. A
@@ -509,9 +508,7 @@ Unrestricted resolution copes with the contradiction and excluded middle,
 and drowns on the contingent families, pairs and equivalences. There, =sat=
 has a model to find, so it must saturate, and it derives every consequence
 of the clauses on the way. Ordered resolution grows about linearly on every
-family. The lazy tableau's counts are smaller still, though an expansion
-and a resolvent are not the same step. None of these families was ever
-hard, only easy to make hard.
+family. The lazy tableau's counts are smaller still.
 
 #+begin_comment
 TODO: counts measured 2026-12-21 with a scratch program on part-5-resolution
