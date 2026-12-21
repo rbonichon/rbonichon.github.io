@@ -335,6 +335,17 @@ abbr {
  * org-html emits a bare <table>. Override tufte's tight line-height and
  * sparse padding to match the rhythm of the body text. */
 
+/* Figures as wide as the text: tufte caps them at 55%, made for its own
+ * narrower column. */
+#content figure {
+  max-width: 100%;
+  margin: 1.5rem 0;
+}
+
+#content figure img {
+  width: 100%;
+}
+
 #content table {
   width: 100%;
   margin: 1.5rem 0;
