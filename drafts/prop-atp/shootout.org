@@ -138,16 +138,16 @@ holds two:
 
 A prover that cannot finish one run in about a second at some size is not
 measured past it. The cutoffs are measured too, and commented in the
-benchmark, so a dash in the tables below means "takes a second or more",
-not "forgotten".
+benchmark, so a line that stops early in the charts below means "takes a
+second or more", not "forgotten".
 
 The medians are from one run on the laptop of the earlier parts (AMD Ryzen
 AI 9 HX 370), at commit =f708907=.
 
 * Family by family
 
-Each chart gives the median time of both questions against the size, on a
-log scale, one line per prover. A line stops where its prover was not run
+Each chart gives the median time for both questions together against the
+size, on a log scale, one line per prover. A line stops where its prover was not run
 further.
 
 ** Pairs
@@ -232,8 +232,8 @@ not resolution".
 
 ** Random 3-CNF
 
-The hard instances of [[file:dpll.org][part 6]]. Both resolution provers give up before
-eight atoms; Davis–Putnam and the lazy tableau stop at eight, at 29 ms and
+The hard instances of [[file:dpll.org][part 6]]. Both resolution provers give up below the
+smallest size, eight atoms; Davis–Putnam and the lazy tableau stop at eight, at 29 ms and
 593 ms. At eight atoms the truth table, with 256 rows, beats everyone:
 15 µs. The memoised BDD then leads up to 24 atoms, and DPLL takes over by
 32, at 37 ms against 193 ms, as [[file:bdd.org][part 7]] showed.
@@ -252,15 +252,17 @@ eight atoms; Davis–Putnam and the lazy tableau stop at eight, at 29 ms and
 - The *truth table* wins when an answer sits in its first rows: on
   equivalences, and on the smallest random 3-CNF. It loses everywhere it
   must read every row.
-- The *memoised BDD* wins when the formula has a small BDD in the order
-  given: equivalences, doubled formulas, pigeonhole. It loses badly when
-  the order is wrong (pairs) or the intermediate BDDs blow up (large random
-  3-CNF).
+- The *memoised BDD* wins pigeonhole outright, and random 3-CNF up to 24
+  atoms. It stays close behind on equivalences and doubled formulas, where
+  the BDD is small, and loses badly when the order is wrong (pairs) or the
+  intermediate BDDs blow up (large random 3-CNF).
 - *Ordered resolution* is always better than unrestricted, and never the
-  best. It earns its keep elsewhere, in first-order logic, where the
-  others have no direct equivalent.[fn:fol]
-- *Davis–Putnam* sits between ordered resolution and DPLL: fine until an
-  elimination multiplies the clauses.
+  best. On the four families of the earlier parts it even beats DPLL; the
+  hard families sink it. It earns its keep elsewhere, in first-order logic,
+  where the others have no direct equivalent.[fn:fol]
+- *Davis–Putnam* keeps pace with DPLL on the families of the earlier
+  parts, within a factor of two either way, and stops early on pigeonhole
+  and random 3-CNF, as soon as its eliminations multiply the clauses.
 - The *DNF tableau* is the baseline it was meant to be.
 
 * What the numbers do not say
