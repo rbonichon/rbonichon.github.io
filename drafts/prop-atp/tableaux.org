@@ -4,8 +4,7 @@
 #+series_part: 4
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-# worktree until lib/syntax/ is committed; then a branch name.
-#+SNIPPET_BRANCH: worktree
+#+SNIPPET_BRANCH: part-4-tableaux
 
 #+begin_comment
 NOTE: what goes in.
@@ -47,24 +46,249 @@ This is the fourth part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]] and [[file:normal-forms.org][normal forms]].
 
+This part builds the first real prover of the series: the method of
+/analytic tableaux/. We write it twice. The first version is the normal forms
+of part 3 in disguise: correct, short, and slow. The second grows the same
+tableau lazily, and stops as soon as it knows the answer.
+
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-4-tableaux][=part-4-tableaux= branch]]
+of the =prop= repository.
+
 * Proving by refutation
+
+A tableau proves a formula $f$ valid by showing that $\neg f$ has no model:
+it looks for a valuation that makes $f$ false, and fails in every possible
+way. When the search succeeds instead, what it found is a counterexample to
+$f$. The same search on $f$ itself decides satisfiability: a model found is
+a model of $f$.
 
 * Tableaux
 
+A tableau works on /signed/ formulas: $\mathsf{T}\,A$ asserts that $A$ is
+true, $\mathsf{F}\,A$ that it is false. Signs stand in for negation, so the
+search never builds $\neg f$: to refute $f$, it starts from
+$\mathsf{F}\,f$.
+
 ** Expansion rules
+
+Each signed formula that is not a literal expands by one rule. An /α-rule/
+asserts all of its parts: $\mathsf{T}\,(A \land B)$ needs both $A$ and $B$
+true. A /β-rule/ offers a choice: $\mathsf{T}\,(A \lor B)$ needs $A$ true or
+$B$ true, and the search must try both.
+
+#+attr_html: :class syntax-table
+|-----------------------------------------------------------------+-------------------------------------------------------------------------------------------------------|
+| Alpha rules extend the branch                                   | Beta rules split it                                                                                   |
+|-----------------------------------------------------------------+-------------------------------------------------------------------------------------------------------|
+| $\mathsf{T}\,\neg A$: $\mathsf{F}\,A$                           | $\mathsf{T}\,(A \lor B)$: $\mathsf{T}\,A \mid \mathsf{T}\,B$                                          |
+| $\mathsf{F}\,\neg A$: $\mathsf{T}\,A$                           | $\mathsf{F}\,(A \land B)$: $\mathsf{F}\,A \mid \mathsf{F}\,B$                                         |
+| $\mathsf{T}\,(A \land B)$: $\mathsf{T}\,A, \mathsf{T}\,B$       | $\mathsf{T}\,(A \Rightarrow B)$: $\mathsf{F}\,A \mid \mathsf{T}\,B$                                   |
+| $\mathsf{F}\,(A \lor B)$: $\mathsf{F}\,A, \mathsf{F}\,B$        | $\mathsf{T}\,(A \Leftrightarrow B)$: $\mathsf{T}\,A, \mathsf{T}\,B \mid \mathsf{F}\,A, \mathsf{F}\,B$ |
+| $\mathsf{F}\,(A \Rightarrow B)$: $\mathsf{T}\,A, \mathsf{F}\,B$ | $\mathsf{F}\,(A \Leftrightarrow B)$: $\mathsf{T}\,A, \mathsf{F}\,B \mid \mathsf{F}\,A, \mathsf{T}\,B$ |
+|-----------------------------------------------------------------+-------------------------------------------------------------------------------------------------------|
+
+These are the rules of the [[file:normal-forms.org::#nnf][negation normal form]], read with signs:
+$\mathsf{F}\,(A \land B)$ is $\neg (A \land B)$, which becomes
+$\neg A \lor \neg B$, a choice.
 
 ** Closed and open branches
 
-* Tableaux as disjunctive normal forms
+Applying the rules grows a tree: an α-rule extends the current branch, a
+β-rule splits it in two. Each branch collects literals. A branch that holds a
+literal and its opposite, $\mathsf{T}\,p$ and $\mathsf{F}\,p$, asserts
+something impossible: it /closes/, and the search abandons it. A branch where
+every formula is expanded and that stays open describes a model: its literals
+give the atoms their values.
 
-* Implementation
+So $f$ is valid when every branch of the tableau of $\mathsf{F}\,f$ closes,
+and satisfiable when the tableau of $\mathsf{T}\,f$ keeps a branch open.
+
+Peirce's law shows a closed tableau. The tableau of
+$\mathsf{F}\,(((p \Rightarrow q) \Rightarrow p) \Rightarrow p)$ splits once,
+and both branches close on $p$:
+
+#+begin_src text
+F (((p => q) => p) => p)
+T ((p => q) => p)
+F p
+├── F (p => q)
+│   T p
+│   F q
+│   closed: T p, F p
+└── T p
+    closed: T p, F p
+#+end_src
+
+* A slow tableau: DNF and closure
+
+The branches of a fully expanded tableau are old friends. Each branch is a
+conjunction of literals, and the tableau is their disjunction: the
+[[file:normal-forms.org][DNF]] of the formula, computed by distribution. Closing a branch is the
+[[file:normal-forms.org::#simplification][simplification]] of part 3: a conjunction holding a literal and its opposite
+is dropped.
+
+So part 3 already holds a tableau prover. =ThroughDnf= builds the DNF of the
+formula and the DNF of its negation, by distribution, when it is created.
+=sat= then looks for a conjunction without a literal and its opposite, an
+open branch, in the first; =prove= looks for one in the second.
+
+#+SNIPPET: :file lib/tableaux.rs :title "Tableaux through the DNF"
+
+It is correct, and slow: it builds every branch before looking at any. The
+conjunction $(q_0 \lor r_0) \land \dots \land (q_{n-1} \lor r_{n-1})$ has a
+DNF of $2^n$ conjunctions, all built to find that the first one is already
+a model. Past =Nnf::MAX_SIZE= literals, =ThroughDnf::try_new= refuses to
+build them and returns =TooLarge=.
+
+* A lazy tableau
+
+The second version grows the tableau one branch at a time, depth first. It
+closes a branch the moment it holds a literal and its opposite, without
+expanding the rest, and stops at the first branch that stays open. On the
+conjunction of 20 pairs, it finds the model $q_0, \dots, q_{19}$ on its first
+branch.
+
+** Signed formulas and rules
+
+A signed formula borrows its formula from the input, and the rules return
+what a signed formula does to its branch: a literal to add, an α-rule's
+parts, or a β-rule's two sides.
+
+#+SNIPPET: :file lib/tableaux.rs :title "Signed formulas"
+
+The function is the table above, with dual rows sharing an arm:
+
+#+SNIPPET: :file lib/tableaux.rs :title "Expansion rules"
 
 ** Branches
 
-** Closing the tableau
+A branch keeps the formulas it has yet to expand, the literals it holds, and
+the β-rules it has met. It applies every α-rule before any β-rule: an α-rule
+never splits, and the literals it adds may close the branch before a split
+doubles the work. The tableau is a stack of branches; a split pushes both
+sides, and the left one is expanded first.
 
-** The =Prover= trait
+#+SNIPPET: :file lib/tableaux.rs :title "Branches"
 
-* Running the prover
+** The prover
 
-* Footnotes
+=Tableaux= implements the [[file:truth-tables.org::#prover][=Prover= trait]] of part 2: =sat= grows the
+tableau of the formula, =prove= the tableau of its negation. An open branch
+is the evidence: its literals give a model, or a counterexample, and the
+atoms it does not mention can take any value.
+
+#+SNIPPET: :file lib/tableaux.rs :title "Tableaux"
+
+#+begin_rust
+=Signed= holds a =&PropFormula= rather than a copy: the rules hand out
+subformulas of the input, and no formula is ever cloned or negated. The
+lifetime ='formula= ties every branch to the formula being decided.
+
+The branches are an explicit =Vec=, not recursive calls, so a wide formula
+does not grow the call stack: a conjunction of 100 000 atoms is decided
+without trouble.
+#+end_rust
+
+* Slow and lazy
+:PROPERTIES:
+:CUSTOM_ID: slow-and-lazy
+:END:
+
+Both versions find the same open branches, and both take exponential time
+in the worst case: a valid formula still closes every branch of the tableau
+of its negation. The lazy version wins when an answer comes early: an open
+branch ends =sat=, and a contradiction high in the tree closes every branch
+below it at once.
+
+** Counting branches
+
+The number of branches each version goes through, to answer both =sat= and
+=prove=, shows where the time goes. Two families make the point:
+
+- /pairs/, $(q_0 \lor r_0) \land \dots \land (q_{n-1} \lor r_{n-1})$:
+  contingent, its first branch is open;
+- /contradiction/, $p \land \neg p \land$ the pairs: unsatisfiable, and
+  the lazy tableau closes its first branch before any split.
+
+#+attr_html: :class syntax-table
+| $n$ | Pairs, lazy | Pairs, through the DNF | Contradiction, lazy | Contradiction, through the DNF |
+|-----+-------------+------------------------+---------------------+--------------------------------|
+|   1 |           3 |                      3 |                   4 |                              5 |
+|   4 |           9 |                     20 |                   7 |                             22 |
+|   8 |          17 |                    264 |                  11 |                            266 |
+|  12 |          25 |                  4 108 |                  15 |                          4 110 |
+|  16 |          33 |                 65 552 |                  19 |                        refused |
+
+The lazy counts grow linearly, $2n+1$ and $n+3$, and the counts through the
+DNF as $2^n$. These counts are tests, so they cannot drift from the code:
+
+#+SNIPPET: :file tests/tableaux.rs :title "The cost of the two implementations" :folded t
+
+** Benchmarks
+
+Each benchmark creates a prover and asks it both questions, =sat= then
+=prove=, on the two families above and two more:
+
+- /excluded middle/, $(p_0 \lor \neg p_0) \land \dots \land (p_{n-1} \lor \neg p_{n-1})$:
+  valid, so the truth table reads all its rows;
+- /equivalences/, $p_0 \Leftrightarrow \dots \Leftrightarrow p_{n-1}$:
+  contingent.
+
+The benchmarks use [[https://github.com/bheisler/criterion.rs][Criterion]]. To run them all, or one family, or one prover:
+
+#+begin_src sh
+cargo bench --bench provers                     # everything
+cargo bench --bench provers -- contradiction    # one family
+cargo bench --bench provers -- 'tableaux/'      # one prover
+#+end_src
+
+=just bench= takes the same arguments, and Criterion writes its reports,
+HTML included, under =target/criterion/=. Mean times on my laptop (AMD Ryzen
+AI 9 HX 370), where a dash is a run left out: a truth table past 16 atoms,
+or a DNF that =ThroughDnf::try_new= refuses:
+
+#+attr_html: :class syntax-table
+| Family          | $n$ | Truth table | Lazy tableau | Through the DNF |
+|-----------------+-----+-------------+--------------+-----------------|
+| pairs           |   4 | 6.31 µs     | 3.71 µs      | 13 µs           |
+|                 |   8 | 201 µs      | 11.3 µs      | 310 µs          |
+|                 |  12 | —           | 18.5 µs      | 13.4 ms         |
+|                 |  16 | —           | 27.3 µs      | 414 ms          |
+| contradiction   |   4 | 192 µs      | 2.61 µs      | 18.6 µs         |
+|                 |   8 | —           | 4.12 µs      | 355 µs          |
+|                 |  12 | —           | 6.04 µs      | 10.7 ms         |
+|                 |  16 | —           | 8.02 µs      | —               |
+| excluded middle |   4 | 4.28 µs     | 2.64 µs      | 11.5 µs         |
+|                 |   8 | 112 µs      | 6.77 µs      | 296 µs          |
+|                 |  12 | 2.68 ms     | 14.5 µs      | 9.44 ms         |
+|                 |  16 | 62.1 ms     | 24.2 µs      | 431 ms          |
+| equivalences    |   4 | 1.17 µs     | 1.97 µs      | 19.5 µs         |
+|                 |   8 | 2.26 µs     | 5.18 µs      | 838 µs          |
+|                 |  12 | 3.44 µs     | 10.1 µs      | 32.4 ms         |
+|                 |  16 | 4.64 µs     | 17 µs        | 1.11 s          |
+
+The lazy tableau stays in microseconds on every family, while the version
+through the DNF doubles with each atom, as its branch counts do. The truth
+table is fastest on the equivalences: their first rows already answer both
+questions, so it reads almost none of its $2^{16}$ rows. On excluded middle,
+which is valid, it has to read them all.
+
+* Testing in Rust
+
+This section covers the tests of this part. It is neither compulsory nor
+exhaustive.
+
+The tableaux agree with the status of every proposition of the set, and
+their evidence checks out: a model makes the formula true, a counterexample
+false.
+
+#+SNIPPET: :file tests/tableaux.rs :title "Tableaux on the set"
+
+On random formulas, the tableaux agree with the truth table of part 2,
+which is the ground truth:
+
+#+SNIPPET: :file tests/tableaux.rs :title "Tableaux against the truth table"
+
+A third property ties this part to the previous one: a formula has an open
+branch exactly when its simplified DNF keeps a conjunction.

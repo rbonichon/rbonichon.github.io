@@ -4,8 +4,7 @@
 #+series_part: 2
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-# worktree until lib/syntax/ is committed; then a branch name.
-#+SNIPPET_BRANCH: worktree
+#+SNIPPET_BRANCH: part-2-truth-tables
 
 
 This is the second part of a blog series about automated theorem proving for
@@ -13,13 +12,14 @@ propositional logic. In the [[file:syntax.org][first]] installment, we covered t
 write, parse and print formulas. Now, let's give them meaning, and use it to
 talk about satisfiability and tautologies.
 
+This part builds the most basic decision procedure there is: the truth table.
+It answers every question about a formula by trying every valuation of its
+atoms. It is slow, but it is obviously right, and every later procedure of the
+series will be checked against it.
 
-* 
-
-* A simple satisfiability or tautology checker
-
-The most basic checker relies on enumerating the possible valuations for the
-combination of atoms in our proposition.
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-2-truth-tables][=part-2-truth-tables= branch]]
+of the =prop= repository.
 
 #+begin_comment
 NOTE: design of the Rust truth-table enumerator (~/code/prop).
@@ -149,14 +149,208 @@ print_truthtable is the counterpart of the org-table generator (4): cite it.
    atoms is already a million rows.
 #+end_comment
 
+* Valuations and evaluation
+
+A /valuation/ gives a truth value, true or false, to each atom. Under a
+valuation, every formula gets a truth value too, computed from the truth
+values of its parts. Each connective has its own rule, which the following
+table gives for every valuation of $p$ and $q$ (0 is false, 1 is true):
+
 #+attr_html: :class truth-table
-| /   | >   | <           |                      |
-| $P$ | $Q$ | $P \land Q$ | $P \land Q \Rightarrow P$ |
-|-----+-----+-------------+----------------------|
-| 0   | 0   | 0           | 1                    |
-| 0   | 1   | 0           | 1                    |
-| 1   | 0   | 0           | 1                    |
-| 1   | 1   | 1           | 1                    |
+| /   | >   | <         |             |            |                   |                       |
+| $p$ | $q$ | $\lnot p$ | $p \land q$ | $p \lor q$ | $p \Rightarrow q$ | $p \Leftrightarrow q$ |
+|-----+-----+-----------+-------------+------------+-------------------+-----------------------|
+| 0   | 0   | 1         | 0           | 0          | 1                 | 1                     |
+| 0   | 1   | 1         | 0           | 1          | 1                 | 0                     |
+| 1   | 0   | 0         | 0           | 1          | 0                 | 0                     |
+| 1   | 1   | 0         | 1           | 1          | 1                 | 1                     |
 
+Implication is the one that surprises: $p \Rightarrow q$ is false only when
+$p$ is true and $q$ false. A false premise makes it true, whatever $q$ is.
 
+In the code, a valuation maps atom names to booleans:
 
+#+SNIPPET: :file lib/semantics.rs :title "Valuation"
+
+Evaluating a formula needs a value for its atoms only. =atoms= collects them:
+
+#+SNIPPET: :file lib/semantics.rs :title "Atoms"
+
+=eval= then follows the table above, one case per connective:
+
+#+SNIPPET: :file lib/semantics.rs :title "Evaluation"
+
+#+begin_rust
+=Valuation= is a =BTreeMap= and =atoms= returns a =BTreeSet=, both sorted,
+rather than their hash-based counterparts: the atoms, and so the columns and
+rows of a truth table, come in the same order on every run.
+
+=eval= returns an =Option<bool>=: =None= when the valuation lacks an atom the
+evaluation needs, and the =?= operator passes that =None= up. =&&= and =||=
+stop at their left operand when it decides, so =p /\ q= is false under
+$p = 0$ even when the valuation has no value for $q$.
+#+end_rust
+
+* Satisfiability and validity
+
+A formula is /satisfiable/ when it is true under at least one valuation,
+called a /model/, and /valid/ when it is true under all of them. Its truth
+values over all valuations sort it into one of three kinds:
+
+- /valid/, or a /tautology/: true under every valuation;
+- /contingent/: true under some valuations, false under others;
+- /unsatisfiable/, or a /contradiction/: true under none.
+
+Valid and contingent formulas are the satisfiable ones. The two questions
+are one: a formula $f$ is valid exactly when $\neg f$ is unsatisfiable. A
+valuation under which $f$ is false, a /counterexample/, is a model of
+$\neg f$.
+
+The following table shows one formula of each kind, all from the test set of
+the series: Peirce's law is valid, the converse of implication is contingent,
+and $p \land \neg p$ is unsatisfiable.
+
+#+attr_html: :class truth-table
+| /   | >   | <                                                 |                                                 |                   |
+| $p$ | $q$ | $((p \Rightarrow q) \Rightarrow p) \Rightarrow p$ | $(p \Rightarrow q) \Rightarrow q \Rightarrow p$ | $p \land \lnot p$ |
+|-----+-----+---------------------------------------------------+-------------------------------------------------+-------------------|
+| 0   | 0   | 1                                                 | 1                                               | 0                 |
+| 0   | 1   | 1                                                 | 0                                               | 0                 |
+| 1   | 0   | 1                                                 | 1                                               | 0                 |
+| 1   | 1   | 1                                                 | 1                                               | 0                 |
+
+Row 01 is a counterexample to the converse: $p \Rightarrow q$ holds there,
+$q$ holds, and $p$ does not.
+
+* Truth tables
+
+A formula with $n$ atoms has $2^n$ valuations of them, one per row of its
+truth table. The rows come in binary counting order, the first atom being the
+most significant bit: 00, 01, 10, 11 for $p$ and $q$.
+
+** Counting the rows
+
+The obvious way to enumerate the rows is to count from $0$ to $2^n - 1$ and
+read the bits of each number:
+
+#+SNIPPET: :file lib/truth_table.rs :title "Valuations by counter"
+
+This version stops at 63 atoms, the width of a =u64=. That looks harmless:
+nobody reads the $2^{64}$ rows of a 64-atom table, which would take about 585
+years at a billion rows per second. But a search rarely reads every row. A
+conjunction of 100 atoms is false on its very first row, where every atom is
+false, and the counter rejects it before looking at a single row.
+
+** An odometer
+
+The version the code keeps holds the current row as a vector of bits, and
+increments it like an odometer: from the right, a 1 becomes 0 and carries, a 0
+becomes 1 and stops. It produces the same rows in the same order, with no
+bound on the number of atoms.
+
+#+SNIPPET: :file lib/truth_table.rs :title "Valuations"
+
+#+begin_rust
+=Valuations= implements =Iterator=, so it produces rows only when asked: a
+=find= or an =any= on it reads rows until it has its answer and goes no
+further. =FusedIterator= promises that an exhausted iterator stays
+exhausted.
+
+A wider counter, =u128= or a big integer, would only move the limit, or add a
+dependency for what the odometer does in a few lines. Harrison's OCaml
+version, =onallvaluations=, is a recursion that threads a function through
+the atoms: natural in OCaml, awkward in Rust, where an iterator is the usual
+shape for a lazy sequence.
+#+end_rust
+
+* A satisfiability and tautology checker
+:PROPERTIES:
+:CUSTOM_ID: checkers
+:END:
+
+The checkers fall out of the enumeration. =counterexample= looks for the
+first row that falsifies the formula, =is_tautology= checks there is none, and
+=is_satisfiable= looks for a row that satisfies it.
+
+#+SNIPPET: :file lib/truth_table.rs :title "Checkers"
+
+Each stops at the first row that answers: the 100-atom conjunction is refuted
+on row 0, and the 100-atom disjunction is satisfied on row 1. Only a valid
+formula, for =is_tautology=, or an unsatisfiable one, for =is_satisfiable=,
+needs all $2^n$ rows.
+
+* The =Prover= trait
+:PROPERTIES:
+:CUSTOM_ID: prover
+:END:
+
+Every decision procedure of the series answers the same two questions, so
+they share an interface. Each answer carries its evidence when there is one:
+a model for a satisfiable formula, a counterexample for an invalid one.
+Evidence is cheap to check: one evaluation tells whether a valuation is a
+model.
+
+#+SNIPPET: :file lib/logic.rs :title "Prover"
+
+=Proved= carries nothing: here, the only way to check it is to read the whole
+table again.
+
+The truth table is the first =Prover=. It reads the rows lazily and remembers
+the first row it finds true and the first it finds false, so for a contingent
+formula, the second question is often answered by the rows the first one
+read.
+
+#+SNIPPET: :file lib/truth_table.rs :title "TruthTable" :folded t
+
+#+begin_rust
+=SatStatus= and =ProofStatus= are =#[non_exhaustive]=: later provers may add
+answers, such as giving up after a time limit, without breaking the code that
+matches on these enums. Outside the crate, a =match= on them needs a
+wildcard arm.
+#+end_rust
+
+* Printing truth tables
+
+The tables of this post come from the code: =Printout= lays out the truth
+table of a few formulas over the union of their atoms, and an example program
+turns it into an org table, headers in TeX.
+
+#+begin_src shell
+cargo run --example truth_table -- '~p' 'p /\ q' 'p \/ q' 'p => q' 'p <=> q'
+#+end_src
+
+#+SNIPPET: :file examples/truth_table.rs :title "Truth table generator" :folded t
+
+* Why truth tables do not scale
+
+Each new atom doubles the table: 10 atoms make about a thousand rows, 20 about
+a million, 30 about a billion. A truth table can stop early when it finds what
+it looks for, but proving a formula valid, the question this series is about,
+reads every row.
+
+The procedures of the next parts avoid most of this work. They do not look at
+valuations one by one; they transform the formula itself, and the [[file:normal-forms.org][normal
+forms]] of the next part are where they start.
+
+* Testing in Rust
+
+This section covers the tests of this part. It is neither compulsory nor
+exhaustive.
+
+** Statuses in the test set
+
+The propositions of the test set from part 1 now carry their status: valid,
+contingent or unsatisfiable.
+
+#+SNIPPET: :file tests/common/set.rs :title "Proposition set" :folded t
+
+The truth table checks every label:
+
+#+SNIPPET: :file tests/truth_table.rs :title "Status check"
+
+** Validity against satisfiability
+
+The duality between validity and satisfiability is a property, checked on
+random formulas over four atoms, at most 16 rows each:
+
+#+SNIPPET: :file tests/truth_table.rs :title "Tautology and satisfiability"

@@ -57,8 +57,8 @@ A value's size must be known at compile time. A =PropFormula= holding a
 cycle. OCaml does this implicitly: constructor arguments are pointers.
 
 A =Box= owns what it points to, so =clone= copies the whole tree. We will
-revisit this point later, where we will try to avoid this copying to be somewhat
-more memory-efficient.
+revisit this point in [[file:normal-forms.org::#sharing][part 3]], where we will try to avoid this copying to
+be somewhat more memory-efficient.
 
 Each variant of =PropFormula= is marked =#[non_exhaustive]=. Outside the
 crate, a formula can still be matched on, but not built by naming a
