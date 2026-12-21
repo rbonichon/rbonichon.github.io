@@ -113,8 +113,7 @@ Harrison (Handbook, from memory, check numbers).
 #+begin_comment
 Andersen's notes: the author's ITU page is gone; the link is a course
 mirror (cmi.ac.in), checked 2026-12-21. Find a more stable copy if any.
-TODO: BDDs against DPLL (prop-lr3) not committed yet; the section "BDDs and
-DPLL" waits for its numbers. Drawing BDDs is still open: the figures below
+Drawing BDDs is still open: the figures below
 are described in words.
 #+end_comment
 
@@ -124,12 +123,12 @@ satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][
 
 Every prover so far answers one question and forgets. DPLL finds a model,
 resolution derives the empty clause, and the next question starts from
-scratch. A /binary decision diagram/ (BDD) goes the other way. It compiles
-the formula into a graph that holds every model at once. Once that graph is
-built, validity, satisfiability and equivalence are all read off it in
-constant time. Building it is where the work goes, and sometimes the
-graph is enormous. We go back to the truth tables of [[file:truth-tables.org][part 2]], and squeeze
-them.
+scratch. A /binary decision diagram/ (BDD) goes the other way: it compiles
+the formula into a graph that holds every model at once. Once the graph is
+built, validity, satisfiability and equivalence are read off it in constant
+time. All the work goes into building it, and sometimes the graph is
+enormous. To get there, we go back to the truth tables of [[file:truth-tables.org][part 2]] and
+squeeze them.
 
 The code of this part is on the
 [[https://github.com/rbonichon/prop/tree/part-7-bdd][=part-7-bdd= branch]]
@@ -182,16 +181,7 @@ true, then $r$. Eight leaves become two, false and true.
 ** Canonicity
 
 Fix the order of the atoms, apply both reductions until neither applies,
-and the result is unique: equivalent formulas get the same graph. Randal
-Bryant made this the basis of the data structure in 1986, in
-[[https://doi.org/10.1109/TC.1986.1676819][/Graph-Based Algorithms for Boolean Function Manipulation/]]; decision
-diagrams without a fixed order go back to Lee (1959) and Akers (1978).
-Bryant later surveyed the field in [[https://doi.org/10.1145/136035.136043][/Symbolic Boolean Manipulation with
-Ordered Binary-Decision Diagrams/]] (1992). Harrison covers BDDs in §2.11 of
-his [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook]], and Henrik Reif Andersen's lecture notes, [[https://www.cmi.ac.in/~madhavan/courses/verification-2011/andersen-bdd.pdf][/An Introduction
-to Binary Decision Diagrams/]] (1999), are a gentle walk through the
-algorithms this part implements.
-
+and the result is unique: equivalent formulas get the same graph.
 Canonicity turns every question into a comparison:
 
 - a formula is valid when its BDD is the true leaf;
@@ -202,6 +192,15 @@ Canonicity turns every question into a comparison:
 
 The truth table of part 2 answers the same questions by enumeration. The
 BDD answers them by construction, and the construction is all the cost.
+
+Decision diagrams go back to Lee (1959) and Akers (1978). Randal Bryant
+fixed the order, proved canonicity and gave the algorithms of this part in
+[[https://doi.org/10.1109/TC.1986.1676819][/Graph-Based Algorithms for Boolean Function Manipulation/]] (1986), and
+surveyed the field six years later in [[https://doi.org/10.1145/136035.136043][/Symbolic Boolean Manipulation with
+Ordered Binary-Decision Diagrams/]]. Harrison covers BDDs in §2.11 of his
+[[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook]]. For a gentler walk through the same algorithms, Henrik Reif
+Andersen's lecture notes, [[https://www.cmi.ac.in/~madhavan/courses/verification-2011/andersen-bdd.pdf][/An Introduction to Binary Decision Diagrams/]]
+(1999), are hard to beat.
 
 * Building BDDs
 
@@ -255,8 +254,8 @@ pair of their high parts, and makes a test of the two results:
 
 #+begin_rust
 Apply is naturally recursive: expand the low pair, expand the high pair,
-make the node. The first version was. It overflowed the 2 MiB stack of a
-test thread at about 4 000 atoms, one frame per level. The version above
+make the node. The first version recursed, and overflowed the 2 MiB stack
+of a test thread at about 4 000 atoms, one frame per level. The version above
 keeps its pending work on a =Vec= of =Frame=s instead. A =Frame::Low=
 waits for the node of the low pair, and remembers the high pair to expand
 next; a =Frame::High= has the low node and waits for the high one. =Step=
@@ -270,8 +269,8 @@ below.
 
 The formula is walked bottom up, apply at each connective. The walk uses
 the =Shared= helper of [[file:normal-forms.org::#sharing][part 3]]. A subformula shared by several parents is
-built once. So $p$ doubled 64 times, with $2^{64}$ paths but 128 nodes, is
-walked in 128 steps.
+built once. So $p$ doubled 64 times, with $2^{64}$ paths but about 128
+nodes, takes about 128 steps.
 
 =Bdd= is a =Prover= like the others. =sat= looks for a path to the true
 leaf. =prove= looks for a path to the false leaf, which is a
@@ -288,8 +287,10 @@ them false.
 
 The first prover keeps no memory of the pairs it has combined. Apply on
 two BDDs may meet the same pair of nodes along many paths, and expands it
-each time. On most families that costs nothing extra. On the chain of
-equivalences it costs everything:
+each time. We count the work in /applications/, one per pair of nodes apply
+is asked to combine. On a conjunction of small independent parts, such as
+excluded middle, each pair comes up once anyway. On the chain of
+equivalences, it comes up again and again:
 
 #+attr_html: :class syntax-table
 | Equivalences, $n$       |   4 |     8 |     12 |      16 |
@@ -323,8 +324,8 @@ considerable performance cost." The cost, on the equivalences:
 | applications, forgetful | 106 | 2 018 | 32 730 | 524 242 |
 | applications, memoised  |  66 |   266 |    594 |     794 |
 
-The memoised counts grow roughly with $n^2$: $n - 1$ applications of
-apply, each on BDDs of linear size. The 64 doublings drop from 762 to 258.
+The memoised counts grow roughly with $n^2$: $n - 1$ calls of apply, each
+on BDDs of linear size. The 64 doublings drop from 762 to 258.
 The graphs built are the same, node for node; a property test checks it.
 
 #+begin_comment
@@ -356,7 +357,7 @@ once, before using it:
 
 #+SNIPPET: :file lib/bdd/order.rs :title "Chosen order"
 
-Order by name is not innocent. The pairs family, $(q_1 \lor r_1) \land
+Ordering by name is not innocent. The pairs family, $(q_1 \lor r_1) \land
 \dots \land (q_n \lor r_n)$, has the same shape as the example, and its
 names sort every $q$ before every $r$: the separated order. At 16 pairs,
 its BDD has 264 702 tests, memoised or not. The lazy tableau of part 4
@@ -374,7 +375,7 @@ edges may be negated. We leave them out.
 
 * Running the provers
 
-Both BDD provers count their applications, and the nodes they build, on
+Both BDD provers count their applications and the tests they build, on
 both questions:
 
 #+attr_html: :class syntax-table
@@ -403,11 +404,41 @@ chart, once prop-lr3 lands; the shootout of part 8 compares everything.
 
 * BDDs and DPLL
 
+DPLL looks for one model and keeps nothing. A BDD compiles all of them.
+Which wins depends on the formula, and the hardest formulas of [[file:dpll.org][part 6]] make
+a fair referee: random 3-CNF, 4.26 clauses per atom, the ratio where they
+are hardest. The benchmark builds one of each size from a fixed seed:
+
+#+SNIPPET: :file benches/provers.rs :title "BDDs against DPLL"
+
+Median times for both questions, on the same laptop as before:
+
+#+attr_html: :class syntax-table
+| Atoms | Memoised BDD |    DPLL |
+|-------+--------------+---------|
+|     8 |      0.15 ms |  1.8 ms |
+|    16 |       1.2 ms |  7.7 ms |
+|    24 |        13 ms |   22 ms |
+|    32 |       214 ms |   39 ms |
+
+The BDD wins while the formula is small, by an order of magnitude at 8
+atoms, and loses from about 28 atoms on. Past the bench, it needs 3.8 s at
+40 atoms where DPLL needs 84 ms. The final BDD is not the problem: at 32
+atoms it has 329 tests, and none at all when the formula is unsatisfiable.
+The problem is the way there. Conjoining the clauses one by one builds
+intermediate BDDs that are far larger than the result: 304 000 tests and 2
+million applications, to end with 329. DPLL makes 44 splits.
+
+Harrison's verdict on Stålmarck's method fits BDDs too: for
+non-tautologies, "DPLL seems more effective". A BDD is worth its size when
+the graph itself is the point: when it is asked many questions, or when
+its every model matters.
+
 #+begin_comment
-TODO (prop-lr3): BDDs benched next to DPLL on every family and on the
-seeded random 3-CNF. The point: DPLL searches for one model and keeps
-nothing; a BDD compiles all of them, and pays in size. Expect BDDs to win
-on equivalences and lose on random 3-CNF.
+Measured: the four bench rows checked 2026-12-21 on a copy of 35611c2
+(cargo bench -- "random 3-cnf"). The rows past 32 atoms, the 329 / 304 k /
+2.0 M figures and the 44 splits are the prop session's probes, not
+rechecked.
 #+end_comment
 
 ** Stålmarck's method
