@@ -1,5 +1,6 @@
 #+title: Truth tables and SAT
 #+subtitle: Propositional theorem proving in Rust, part 2
+#+date: [2026-12-21]
 #+series: Propositional theorem proving in Rust
 #+series_part: 2
 #+filetags: :rust:logic:
@@ -9,8 +10,8 @@
 
 This is the second part of a blog series about automated theorem proving for
 propositional logic. In the [[file:syntax.org][first]] installment, we covered the syntax: we can now
-write, parse and print formulas. Now, let's give them meaning, and use it to
-talk about satisfiability and tautologies.
+write, parse and print formulas. This part gives them meaning, and uses it to
+define satisfiability and validity.
 
 This part builds the most basic decision procedure there is: the truth table.
 It answers every question about a formula by trying every valuation of its
@@ -25,9 +26,9 @@ of the =prop= repository.
 NOTE: the design below is implemented on part-2-truth-tables (~/code/prop),
 and the snippets of this post are the source of truth:
 - lib/semantics.rs: Valuation (BTreeMap), atoms (BTreeSet), eval returning
-  Option<bool>;
-- lib/truth_table.rs: valuations by counter (test module, u64), the odometer
-  Valuations, the checkers, the TruthTable prover;
+  Option<bool>, holds, valuations by counter (test module, u64) and the
+  odometer Valuations;
+- lib/truth_table.rs: the checkers, the TruthTable prover;
 - examples/truth_table.rs: the org-table generator;
 - tests/truth_table.rs: the status check and the properties.
 
@@ -88,14 +89,15 @@ values over all valuations sort it into one of three kinds:
 - /contingent/: true under some valuations, false under others;
 - /unsatisfiable/, or a /contradiction/: true under none.
 
-Valid and contingent formulas are the satisfiable ones. The two questions
-are one: a formula $f$ is valid exactly when $\neg f$ is unsatisfiable. A
-valuation under which $f$ is false, a /counterexample/, is a model of
-$\neg f$.
+Valid and contingent formulas are the satisfiable ones. Validity and
+satisfiability reduce to each other: a formula $f$ is valid exactly when
+$\neg f$ is unsatisfiable. A valuation under which $f$ is false, a
+/counterexample/, is a model of $\neg f$.
 
 The following table shows one formula of each kind, all from the test set of
-the series: Peirce's law is valid, the converse of implication is contingent,
-and $p \land \neg p$ is unsatisfiable.
+the series. Peirce's law is valid. $(p \Rightarrow q) \Rightarrow q \Rightarrow p$,
+an implication implying its converse, is contingent. $p \land \neg p$ is
+unsatisfiable.
 
 #+attr_html: :class truth-table
 | /   | >   | <                                                 |                                                 |                   |
@@ -106,8 +108,8 @@ and $p \land \neg p$ is unsatisfiable.
 | 1   | 0   | 1                                                 | 1                                               | 0                 |
 | 1   | 1   | 1                                                 | 1                                               | 0                 |
 
-Row 01 is a counterexample to the converse: $p \Rightarrow q$ holds there,
-$q$ holds, and $p$ does not.
+Row 01 is a counterexample to the second formula: $p \Rightarrow q$ holds
+there, $q$ holds, and $p$ does not.
 
 * Truth tables
 
@@ -120,10 +122,10 @@ most significant bit: 00, 01, 10, 11 for $p$ and $q$.
 The obvious way to enumerate the rows is to count from $0$ to $2^n - 1$ and
 read the bits of each number:
 
-#+SNIPPET: :file lib/truth_table.rs :title "Valuations by counter"
+#+SNIPPET: :file lib/semantics.rs :title "Valuations by counter"
 
-This version stops at 63 atoms, since =1 << 64= overflows a =u64=. That looks harmless:
-nobody reads the $2^{64}$ rows of a 64-atom table, which would take about 585
+This version stops at 63 atoms, since =1 << 64= overflows a =u64=. That looks
+harmless, since nobody reads the $2^{64}$ rows of a 64-atom table, which would take about 585
 years at a billion rows per second. But a search rarely reads every row. A
 conjunction of 100 atoms is false on its very first row, where every atom is
 false, and the counter refuses its 100 atoms before reading a row.
@@ -135,7 +137,7 @@ increments it like an odometer: from the right, a 1 becomes 0 and carries, a 0
 becomes 1 and stops. It produces the same rows in the same order, with no
 bound on the number of atoms.
 
-#+SNIPPET: :file lib/truth_table.rs :title "Valuations"
+#+SNIPPET: :file lib/semantics.rs :title "Valuations"
 
 #+begin_rust
 =Valuations= implements =Iterator=, so it produces rows only when asked: a
@@ -150,19 +152,21 @@ the atoms: natural in OCaml, awkward in Rust, where an iterator is the usual
 shape for a lazy sequence.
 #+end_rust
 
-* A satisfiability and tautology checker
+* Satisfiability and validity checkers
 :PROPERTIES:
 :CUSTOM_ID: checkers
 :END:
 
-The checkers fall out of the enumeration. =counterexample= looks for the
+The checkers fall out of the enumeration, with =holds=, which says whether
+the formula is true on a row. =counterexample= looks for the
 first row that falsifies the formula, =is_tautology= checks there is none, and
 =is_satisfiable= looks for a row that satisfies it.
 
 #+SNIPPET: :file lib/truth_table.rs :title "Checkers"
 
-Each stops at the first row that answers: the 100-atom conjunction is refuted
-on row 0, and the 100-atom disjunction is satisfied on row 1. Only a valid
+Each stops at the first row that answers. The 100-atom conjunction is refuted
+on row 0, and a disjunction of 100 atoms is satisfied on row 1, where only
+the last atom is true. Only a valid
 formula, for =is_tautology=, or an unsatisfiable one, for =is_satisfiable=,
 needs all $2^n$ rows.
 
@@ -183,9 +187,9 @@ model.
 table again.
 
 The truth table is the first =Prover=. It reads the rows lazily and remembers
-the first row it finds true and the first it finds false, so for a contingent
-formula, the second question is often answered by the rows the first one
-read.
+the first row it finds true and the first it finds false. Whichever question
+comes second reads only the rows the first did not, and none at all when the
+first question already passed a row that answers the second.
 
 #+SNIPPET: :file lib/truth_table.rs :title "TruthTable" :folded t
 
@@ -226,7 +230,7 @@ exhaustive.
 
 ** Statuses in the test set
 
-The propositions of the test set from part 1 now carry their status: valid,
+The formulas of the test set from part 1 now carry their status: valid,
 contingent or unsatisfiable.
 
 #+SNIPPET: :file tests/common/set.rs :title "Proposition set" :folded t

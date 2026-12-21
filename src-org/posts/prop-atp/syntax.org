@@ -127,6 +127,7 @@ skips the checks of the constructors.
   | =~=        |                     5 | prefix   |
   |------------+-----------------------+----------|
 
+  #+attr_html: :id iff-copies
   The biconditional groups to the left, like $\land$ and $\lor$. Nothing is
   lost semantically, since $\Leftrightarrow$ is associative: both groupings of
   $p \Leftrightarrow q \Leftrightarrow r$ hold exactly when an even number of $p, q, r$ are false.
