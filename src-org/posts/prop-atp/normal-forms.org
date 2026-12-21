@@ -276,6 +276,9 @@ Automated Reasoning]].
 #+end_rust
 
 * Conjunctive Normal Form (CNF)
+:PROPERTIES:
+:CUSTOM_ID: cnf
+:END:
 
 A /conjunctive/ normal form of a formula is an equivalent formula of the form
 $\bigwedge_{i}\bigvee_{j} L_{ij}$, where each $L_{ij}$ is a literal. It is a

@@ -129,6 +129,9 @@ without expanding the rest, and the search stops at the first branch that
 stays open.
 
 ** Signed formulas
+:PROPERTIES:
+:CUSTOM_ID: signed
+:END:
 
 A tableau works on /signed/ formulas. $\mathsf{T}\,A$ asserts that $A$ is
 true, $\mathsf{F}\,A$ that it is false. Signs stand in for negation, so the
