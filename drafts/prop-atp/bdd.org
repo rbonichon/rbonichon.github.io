@@ -61,13 +61,29 @@ Decided (Richard, 2026-12-21).
     say no more than that about the patent;
   - Harrison: "for non-tautologies, DPLL seems more effective". No model
     comes out naturally, unlike every Prover of the series.
-- Measured by the prop session, uncommitted, unmemoised Bdd, sorted order,
-  sat + prove, at 16: excluded middle 222 applications, 64 nodes (7n − 1
-  per question); contradiction 396 / 100; equivalences 524 242
-  applications but 332 nodes (the case for memoising apply); pairs 6.3
-  million / 264 702 nodes (sorted by name puts every q before every r: the
-  separated order, the case for ordering); 64 doublings 762 / 2. Check
-  against the committed code before using.
+- Measured 2026-12-21 on bbcaca7 (prop-h43, unmemoised Bdd, sorted
+  order), release, applications per question (sat = prove on every
+  family), nodes built in all:
+  | family          | n=4 | 8     | 12      | 16        | nodes at 16 |
+  | excluded middle | 27  | 55    | 83      | 111       | 64          |
+  | contradiction   | 54  | 102   | 150     | 198       | 100         |
+  | equivalences    | 53  | 1 009 | 16 365  | 262 121   | 332         |
+  | pairs           | 211 | 6 187 | 147 523 | 3 145 819 | 264 702     |
+  Doubled: 93 at 16, 381 at 64, 2 nodes. Times at 16: equivalences 7.5 ms,
+  pairs 117 ms, the rest under 0.1 ms.
+  - Excluded middle 7n - 1, contradiction 12n + 6: linear.
+  - Equivalences: applications x16 per 4 atoms (2^n), the final BDD only
+    2n - 1 tests: apply redoes work. The case for memoising (prop-8ow).
+  - Pairs: sorted by name puts every q before every r, the separated
+    order; nodes grow x12-17 per 4 atoms. The case for ordering (prop-yaq).
+  - "nodes" counts every test built, intermediate ones included.
+- Snippets (lib/bdd.rs): Nodes in an arena; Logical operations (Operation,
+  negation as Iff with the false leaf); The unique table (make); Apply
+  (iterative, Step/Frame stack, plus expand: recursion overflowed at about
+  4 000 atoms, worth a sentence); Canonicity (a proptest). lib/bdd/
+  unmemoised.rs: The Prover instance. tests/bdd.rs: BDD on the set, BDD
+  against the truth table. The Memo trait (recall/remember) is where the
+  computed table plugs in.
 
 Open questions.
 - Draw BDDs: same drawing question as parts 4 and 5 (graphviz via babel?).
