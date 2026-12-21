@@ -110,38 +110,352 @@ Harrison (Handbook, from memory, check numbers).
   apply), and the effect of variable ordering. §2.10 Stålmarck just before.
 #+end_comment
 
+#+begin_comment
+Andersen's notes: the author's ITU page is gone; the link is a course
+mirror (cmi.ac.in), checked 2026-12-21. Find a more stable copy if any.
+TODO: BDDs against DPLL (prop-lr3) not committed yet; the section "BDDs and
+DPLL" waits for its numbers. Drawing BDDs is still open: the figures below
+are described in words.
+#+end_comment
+
 This is the seventh part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]] and [[file:dpll.org][DPLL]].
 
+Every prover so far answers one question and forgets. DPLL finds a model,
+resolution derives the empty clause, and the next question starts from
+scratch. A /binary decision diagram/ (BDD) goes the other way. It compiles
+the formula into a graph that holds every model at once. Once that graph is
+built, validity, satisfiability and equivalence are all read off it in
+constant time. Building it is where the work goes, and sometimes the
+graph is enormous. We go back to the truth tables of [[file:truth-tables.org][part 2]], and squeeze
+them.
+
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-7-bdd][=part-7-bdd= branch]]
+of the =prop= repository.
+
+#+begin_comment
+TODO: the branch is local until part 7 is pushed.
+#+end_comment
+
 * From truth tables to decision trees
+
+A truth table lists the valuations one row at a time. Read it one atom at a
+time instead. Test the first atom: if it is false, look at the half of the
+table where it is false, otherwise at the other half. Then test the second
+atom in that half, and so on. This is a /decision tree/: a binary tree with
+one level per atom, whose leaves are the values of the formula. The tree
+of $(p \land q) \lor r$ tests $p$ at the root, $q$ on the next level, $r$
+on the last, and has eight leaves, one per row.
+
+Each node splits the formula into two simpler ones: $f$ with its atom
+false, and $f$ with its atom true. That is /Shannon expansion/,
+
+$$f \equiv (\neg p \land f[p := \bot]) \lor (p \land f[p := \top]),$$
+
+applied at every level. The tree is as large as the table, $2^n$ leaves for
+$n$ atoms, so nothing is gained yet.
 
 * Reduced ordered BDDs
 
+Two reductions shrink the tree. Both keep its meaning.
+
 ** Sharing
+
+Equal subtrees can be one subtree. In the tree of $(p \land q) \lor r$,
+the subtree below $p$ false, $q$ false is a test of $r$, and so is the one
+below $p$ true, $q$ false, and the one below $p$ false, $q$ true. All three
+become one node, and their parents point to it. The tree becomes a
+directed acyclic graph.
 
 ** Redundant tests
 
+A test whose two children are the same node does not depend on its atom.
+It is replaced by that child. Below $p$ false, the formula is $r$ whatever
+$q$ is, so the test of $q$ there goes.
+
+With both reductions and a fixed order of atoms, the tree of
+$(p \land q) \lor r$ shrinks to three tests: $p$, then $q$ when $p$ is
+true, then $r$. Eight leaves become two, false and true.
+
 ** Canonicity
+
+Fix the order of the atoms, apply both reductions until neither applies,
+and the result is unique: equivalent formulas get the same graph. Randal
+Bryant made this the basis of the data structure in 1986, in
+[[https://doi.org/10.1109/TC.1986.1676819][/Graph-Based Algorithms for Boolean Function Manipulation/]]; decision
+diagrams without a fixed order go back to Lee (1959) and Akers (1978).
+Bryant later surveyed the field in [[https://doi.org/10.1145/136035.136043][/Symbolic Boolean Manipulation with
+Ordered Binary-Decision Diagrams/]] (1992). Harrison covers BDDs in §2.11 of
+his [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook]], and Henrik Reif Andersen's lecture notes, [[https://www.cmi.ac.in/~madhavan/courses/verification-2011/andersen-bdd.pdf][/An Introduction
+to Binary Decision Diagrams/]] (1999), are a gentle walk through the
+algorithms this part implements.
+
+Canonicity turns every question into a comparison:
+
+- a formula is valid when its BDD is the true leaf;
+- it is satisfiable when its BDD is not the false leaf, and any path to
+  the true leaf is a model;
+- two formulas are equivalent when they have the same BDD, and in an
+  implementation that shares nodes, the same node.
+
+The truth table of part 2 answers the same questions by enumeration. The
+BDD answers them by construction, and the construction is all the cost.
 
 * Building BDDs
 
+Building the tree and then reducing it would cost the whole table. Instead,
+the BDD of a formula is built bottom up, from the BDDs of its operands, and
+is reduced at every step.
+
 ** The unique table
+
+Every test node is made through one function. It takes an atom and two
+children. If the children are equal, it returns the child: no redundant
+test. Otherwise, it looks the triple up in a table of the nodes built so
+far, and returns the node it finds, or adds a new one. So a node is never
+built twice, and sharing comes for free. Harrison notes that the function
+"is traditionally called the unique table", after its role.
 
 ** Apply
 
+A connective combines two BDDs by Shannon expansion on the first atom
+either of them tests. Take the parts of each operand with that atom false,
+combine them, then the parts with it true, combine those, and make a test
+of the atom over the two results. A BDD that does not test the atom is its
+own part on both sides. When both operands are leaves, the connective's
+truth table gives the leaf. This is /apply/.
+
+Negation needs no rule of its own: $\neg f$ is $f \Leftrightarrow \bot$.
+
+** BDDs in the code
+
+The nodes live in an arena, a =Vec=, and a node is its index. The two
+leaves are always 0 and 1, so the tests start at 2. A test stores the
+/position/ of its atom in the order, its level, rather than the name. The
+unique table maps a test to its index.
+
+#+SNIPPET: :file lib/bdd.rs :title "Nodes in an arena"
+
+Each binary connective is a truth function, which apply calls on two
+leaves:
+
+#+SNIPPET: :file lib/bdd.rs :title "Logical operations"
+
+=make= is the unique table at work. Equal children give the child, a known
+test gives its node, and only a new test grows the arena:
+
+#+SNIPPET: :file lib/bdd.rs :title "The unique table"
+
+Apply expands a pair of nodes into the pair of their low parts and the
+pair of their high parts, and makes a test of the two results:
+
+#+SNIPPET: :file lib/bdd.rs :title "Apply"
+
+#+begin_rust
+Apply is naturally recursive: expand the low pair, expand the high pair,
+make the node. The first version was. It overflowed the 2 MiB stack of a
+test thread at about 4 000 atoms, one frame per level. The version above
+keeps its pending work on a =Vec= of =Frame=s instead. A =Frame::Low=
+waits for the node of the low pair, and remembers the high pair to expand
+next; a =Frame::High= has the low node and waits for the high one. =Step=
+says what to do next: expand a pair, or hand a finished node to the frame
+below. It is the call stack, written out, and it lives on the heap.
+
+=Memo= is a trait with two methods, =recall= and =remember=, so that the
+same apply serves both provers of this part. It is the hook for the fix
+below.
+#+end_rust
+
+The formula is walked bottom up, apply at each connective. The walk uses
+the =Shared= helper of [[file:normal-forms.org::#sharing][part 3]]. A subformula shared by several parents is
+built once. So $p$ doubled 64 times, with $2^{64}$ paths but 128 nodes, is
+walked in 128 steps.
+
+=Bdd= is a =Prover= like the others. =sat= looks for a path to the true
+leaf. =prove= looks for a path to the false leaf, which is a
+counterexample:
+
+#+SNIPPET: :file lib/bdd/unmemoised.rs :title "The Prover instance"
+
+The path follows the low child unless that child is the leaf to avoid.
+Every test reaches both leaves, or it would have been reduced, so the walk
+always gets there. Atoms off the path can take any value; the code makes
+them false.
+
+* A slow BDD: apply forgets
+
+The first prover keeps no memory of the pairs it has combined. Apply on
+two BDDs may meet the same pair of nodes along many paths, and expands it
+each time. On most families that costs nothing extra. On the chain of
+equivalences it costs everything:
+
+#+attr_html: :class syntax-table
+| Equivalences, $n$       |   4 |     8 |     12 |      16 |
+|-------------------------+-----+-------+--------+---------|
+| tests built             |  32 |   128 |    228 |     332 |
+| applications, forgetful | 106 | 2 018 | 32 730 | 524 242 |
+
+The counts are for both questions. The BDD stays small: the final one has
+$2n - 1$ tests. The applications grow about sixteen times every four atoms,
+$2^n$. Apply walks every path of the BDD it is building, and a small graph
+can have many paths. It is the doubled formula of [[file:tableaux.org::#slow-and-lazy][part 4]] again, in another
+form: a tree where a graph would do.
+
+* The fix: the computed table
+
+The fix is a second table. It remembers the node of each connective on each
+pair of nodes, so a pair is expanded once. Apply on two BDDs of sizes $a$
+and $b$ then expands at most $a \cdot b$ pairs. The table is called the
+/computed table/:
+
+#+SNIPPET: :file lib/bdd/memoised.rs :title "The computed table"
+
+Harrison puts the difference between the two tables well: "The unique table
+is essential for canonicality, but the computed table is purely an
+efficiency optimization, and we could do without it, at a sometimes
+considerable performance cost." The cost, on the equivalences:
+
+#+attr_html: :class syntax-table
+| Equivalences, $n$       |   4 |     8 |     12 |      16 |
+|-------------------------+-----+-------+--------+---------|
+| applications, forgetful | 106 | 2 018 | 32 730 | 524 242 |
+| applications, memoised  |  66 |   266 |    594 |     794 |
+
+The memoised counts grow roughly with $n^2$: $n - 1$ applications of
+apply, each on BDDs of linear size. The 64 doublings drop from 762 to 258.
+The graphs built are the same, node for node; a property test checks it.
+
+#+begin_comment
+The memoised curve bends at 16 because names sort p10 before p2, so the
+order is not the formula's. Footnote, or rename the atoms p01, p02?
+#+end_comment
+
 * Variable ordering
 
-* Implementation
+The computed table fixes the work. It does nothing for the size of the
+BDD, and the size depends on the order of the atoms. The classic example is
+$(x_1 \land y_1) \lor \dots \lor (x_n \land y_n)$. With the atoms
+interleaved, $x_1, y_1, x_2, y_2, \dots$, each pair is decided before the
+next one starts, and the BDD has one test per atom, $2n$. With the $x$s
+first, the BDD must remember which $x$s are true before it reaches any
+$y$, one node per subset: $2^{n + 1} - 2$ tests.
 
-** Nodes in an arena
+#+attr_html: :class syntax-table
+| $n$         | 4 |   8 |    12 |      16 |
+|-------------+---+-----+-------+---------|
+| interleaved | 8 |  16 |    24 |      32 |
+| separated   | 30 | 510 | 8 190 | 131 070 |
 
-** Logical operations
+At 16, building it takes 0.1 ms interleaved and 127 ms separated.
 
-** The =Prover= instance
+The provers order the atoms by name. =MemoisedBdd::try_with_order= takes an
+order instead. It checks that the order names every atom of the formula,
+once, before using it:
 
-* Running the prover
+#+SNIPPET: :file lib/bdd/order.rs :title "Chosen order"
+
+Order by name is not innocent. The pairs family, $(q_1 \lor r_1) \land
+\dots \land (q_n \lor r_n)$, has the same shape as the example, and its
+names sort every $q$ before every $r$: the separated order. At 16 pairs,
+its BDD has 264 702 tests, memoised or not. The lazy tableau of part 4
+needs 33 expansions.
+
+There is no cheap way to find the best order. Harrison notes that "there is
+no feasible algorithm for arriving at the best variable ordering", and BDD
+packages reorder variables as they go. Some functions, multiplication
+among them, have exponential BDDs whatever the order (Bryant 1986).
+
+Real BDD packages also use /complement edges/: an edge may say "the
+negation of this node", so a function and its negation share one graph,
+and negation costs nothing. Canonicity then needs a convention on which
+edges may be negated. We leave them out.
+
+* Running the provers
+
+Both BDD provers count their applications, and the nodes they build, on
+both questions:
+
+#+attr_html: :class syntax-table
+| Family          | $n$ | Forgetful | Memoised |   Tests |
+|-----------------+-----+-----------+----------+---------|
+| pairs           |   4 |       422 |      258 |      90 |
+|                 |   8 |    12 374 |    3 682 |   1 530 |
+|                 |  16 | 6 291 638 |  792 270 | 264 702 |
+| contradiction   |   4 |       108 |      108 |      28 |
+|                 |  16 |       396 |      396 |     100 |
+| excluded middle |   4 |        54 |       54 |      16 |
+|                 |  16 |       222 |      222 |      64 |
+| equivalences    |   4 |       106 |       66 |      32 |
+|                 |   8 |     2 018 |      266 |     128 |
+|                 |  16 |   524 242 |      794 |     332 |
+
+The contradiction and excluded middle are linear either way: their BDDs are
+built one conjunct at a time, and each pair of nodes is met once. The
+equivalences need the computed table. The pairs need a better order, which
+no table provides.
+
+#+begin_comment
+TODO: Criterion medians (memoised bdd, bdd, variable ordering group) and a
+chart, once prop-lr3 lands; the shootout of part 8 compares everything.
+#+end_comment
 
 * BDDs and DPLL
+
+#+begin_comment
+TODO (prop-lr3): BDDs benched next to DPLL on every family and on the
+seeded random 3-CNF. The point: DPLL searches for one model and keeps
+nothing; a BDD compiles all of them, and pays in size. Expect BDDs to win
+on equivalences and lose on random 3-CNF.
+#+end_comment
+
+** Stålmarck's method
+
+Harrison places one more method between DPLL and BDDs (§2.10): Gunnar
+Stålmarck's. It works on the definitional form of [[file:resolution.org][part 5]], each subformula a
+triple $x \Leftrightarrow p \mathbin{op} q$. Its simple rules derive
+/equivalences/ between literals, $x \equiv p$ or $x \equiv \neg q$, and
+keep them as classes, where DPLL's unit rule only learns values. Its
+/dilemma rule/ splits on a literal, saturates both branches, keeps what both
+concluded, and goes on with that single state. DP eliminates, DPLL splits
+and keeps both branches apart; Stålmarck splits and merges. A formula that
+needs at most $k$ nested dilemmas is decided in time $O(|p|^{2k+1})$ in
+its number of connectives $|p|$. The method is a refutation procedure, and
+by Harrison's account "for non-tautologies, DPLL seems more effective". It
+was "patented for commercial use". We do not build it.
+
+* Testing in Rust
+
+This section covers the tests of this part. It is neither compulsory nor
+exhaustive.
+
+Canonicity is the property everything rests on, so a property test checks
+it head on. On random formulas over four atoms, two formulas share a node
+exactly when they agree on every row of the truth table:
+
+#+SNIPPET: :file lib/bdd.rs :title "Canonicity"
+
+Both provers agree with the status of every formula of the [[file:truth-tables.org::#statuses][set]], and their
+evidence checks out:
+
+#+SNIPPET: :file tests/bdd.rs :title "BDD on the set"
+
+On random formulas, they agree with the [[file:truth-tables.org::#prover][truth table]]:
+
+#+SNIPPET: :file tests/bdd.rs :title "BDD against the truth table"
+
+The work is pinned: the computed table changes the applications, not the
+nodes,
+
+#+SNIPPET: :file tests/bdd.rs :title "Memoised against forgetful"
+
+and the order fixes the size, with both counts derived by hand in the
+test's documentation:
+
+#+SNIPPET: :file tests/bdd.rs :title "Variable ordering"
+
+Inside the module, smaller tests check the unique table, the path to each
+leaf, and a conjunction of 5 000 atoms built without deep recursion.
 
 * Footnotes
