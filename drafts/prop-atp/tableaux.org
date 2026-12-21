@@ -300,7 +300,7 @@ a run left out: a truth table past 16 atoms, or a DNF that
 |                 |  16 | 4.01 µs     | 9.02 µs      | 600 ms          |
 
 The lazy tableau stays in microseconds on every family, while the version
-through the DNF doubles with each atom, as its branch counts do. The truth
+through the DNF doubles with each step of $n$, as its branch counts do. The truth
 table is fastest on the equivalences: their first rows already answer both
 questions, so it reads almost none of its $2^{16}$ rows. On excluded middle,
 which is valid, it has to read them all.

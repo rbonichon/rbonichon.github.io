@@ -122,11 +122,11 @@ read the bits of each number:
 
 #+SNIPPET: :file lib/truth_table.rs :title "Valuations by counter"
 
-This version stops at 63 atoms, the width of a =u64=. That looks harmless:
+This version stops at 63 atoms, since =1 << 64= overflows a =u64=. That looks harmless:
 nobody reads the $2^{64}$ rows of a 64-atom table, which would take about 585
 years at a billion rows per second. But a search rarely reads every row. A
 conjunction of 100 atoms is false on its very first row, where every atom is
-false, and the counter rejects it before looking at a single row.
+false, and the counter refuses its 100 atoms before reading a row.
 
 ** An odometer
 

@@ -42,16 +42,17 @@ of the =prop= repository.
 
 * Normal form
 
-A normal form is a transformation of an initial proposition into a canonical
-shape by applying recurring transformations until none can be applied anymore.
+A normal form is the shape a proposition reaches when rewriting rules are
+applied to it until none applies any more. The normal forms of this post are
+not unique: one proposition has many equivalent DNFs and CNFs.
 
 This definition is the one coming from [[https://en.wikipedia.org/wiki/Normal_form_(abstract_rewriting)][rewriting theories.]]
 
 * Negation Normal Form (NNF)
 
 The negation normal form of a proposition is the equivalent proposition where
-negations ($\neg$) are only present on literals. How do we get there? Basically,
-from an initial proposition, we push the negations down until we cannot anymore.
+negations ($\neg$) apply only to atoms. To get there, we push the negations
+of a proposition down until they reach the atoms.
 
 The first rules remove the two connectives that NNF does not keep,
 $\Rightarrow$ and $\Leftrightarrow$, together with their negations:
