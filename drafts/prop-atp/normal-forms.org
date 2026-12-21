@@ -114,8 +114,8 @@ convert each operand once, as the next section shows.
 #+begin_rust
 The conversion is =TryFrom<&PropFormula>= and returns an error, =TooLarge=,
 past =Nnf::MAX_SIZE= ($2^{20}$) nodes. The size is the size of the tree,
-computed first, in time linear in the formula, and nothing is built when it
-is too large.
+computed first, in time linear in the number of distinct nodes of the
+formula, and nothing is built when it is too large.
 #+end_rust
 
 ** Sharing instead of copying
@@ -170,13 +170,18 @@ points to is shared, so it cannot be changed, which suits formulas that are
 never changed anyway. =Rc= cannot cross threads; =Arc= can, with atomic
 counts, and nothing here needs it yet.
 
-Sharing saves memory, not walks. Every function that recurses on a formula,
-=height=, =eval=, the derived =PartialEq= and =Hash=, visits a shared node
-once per path to it. Doubling a formula with =PropFormula::and(f.clone(), f)=
-is now cheap to store, but the constructor checks the height of its
-operands, and after 28 doublings that check walks $2^{28}$ paths and takes
-over half a second. This is also why =Nnf::MAX_SIZE= counts the size of the
-tree, not of the graph.
+Sharing saves memory, and a walk must be told about it. Doubling a formula
+with =PropFormula::and(f.clone(), f)= 64 times makes 64 nodes, but $2^{64}$
+paths, and a recursive function visits a shared node once per path to it.
+Before sharing was taken into account, the height check of the constructors
+took over half a second on the 28th doubling. The height check and the size
+count of the NNF conversion now remember their result for each node with
+several owners, and visit it once. Equality needs nothing: =Rc= compares
+shared operands by address first. =eval= and the derived =Hash= still walk
+every path, and so does =Display=, whose output is that long.
+
+The NNF conversion builds a node for every path, so =Nnf::MAX_SIZE= still
+counts the size of the tree.
 #+end_rust
 
 
@@ -229,9 +234,18 @@ $q \land \neg p$ and $q \land \neg q$.
 :CUSTOM_ID: simplification
 :END:
 
-A conjunction holding a literal and its opposite, such as $p \land \neg p$,
-is false under every valuation: it can be dropped. On exclusive or, this
-leaves the DNF the truth table gave.
+Simplification drops two kinds of conjunctions:
+
+- a conjunction holding a literal and its opposite, such as
+  $p \land \neg p$, is false under every valuation;
+- a conjunction holding every literal of another conjunction adds nothing:
+  in $p \lor (p \land q)$, the conjunction $p \land q$ is true only where
+  $p$ already is, so the DNF is $p$. The larger conjunction is /subsumed/.
+
+On exclusive or, dropping the complementary conjunctions leaves the DNF the
+truth table gave. The DNF of Peirce's law, $\neg p \lor (\neg p \land q) \lor p$,
+loses its middle conjunction, subsumed by $\neg p$, and becomes
+$\neg p \lor p$.
 
 #+SNIPPET: :file lib/dnf.rs :title "Simplification"
 
@@ -244,7 +258,8 @@ setting its literals true.
 order on every run, as in Harrison's Handbook, where normal forms are lists
 kept as sets. =Literal= orders by atom name first, so a literal and its
 opposite are neighbours in a set, and =complementary= only compares
-neighbours.
+neighbours. =minimal= compares every set with every other one, in time
+quadratic in the number of sets, which is Harrison's =simpdnf= in full.
 #+end_rust
 
 * Conjunctive Normal Form (CNF)
@@ -268,7 +283,9 @@ conjunction:
 
 The same =distribute= computes it, with disjunction as the connective that
 multiplies. Simplification is the dual too: a clause holding a literal and
-its opposite is true under every valuation, and can be dropped.
+its opposite is true under every valuation, and can be dropped, and so can a
+clause holding every literal of another clause: in $p \land (p \lor q)$,
+the clause $p \lor q$ is true wherever $p$ is, so the CNF is $p$.
 
 Peirce's law shows it. From its NNF, $((\neg p \lor q) \land \neg p) \lor p$,
 distribution gives two clauses, $\neg p \lor q \lor p$ and $\neg p \lor p$.

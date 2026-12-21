@@ -11,35 +11,52 @@ NOTE: what goes in.
 
 - First real prover of the series: refutation. To prove F, show that ¬F has
   no model; a counter-model is an open branch.
-- Tableaux as a tree of branches; a branch is a set of literals, closed when
-  it contains a literal and its opposite (Literal::opposite).
-- In ~/code/prop the tableaux are computed through the DNF of part 3: each
-  conjunction of the DNF is a branch (lib/dnf.rs: Branch, BranchStatus,
-  Branch::close), lib/tableaux.rs closes them.
-- The Prover trait (lib/logic.rs): sat / prove, SatStatus, ProofStatus.
-  Introduce it here, it is reused by every later prover.
-- Run on the corpus of examples/tautologies.rs; cross-check against the
-  truth-table checker of part 2.
+- Tableaux as a tree of branches; a branch closes when it holds a literal
+  and its opposite (Literal::opposite).
+- The prover, lib/tableaux.rs: Tableaux, lazy and depth first.
+  - Signed formulas (sign, &PropFormula) stand in for negation: no ~F is
+    built, every subformula is borrowed from the input.
+  - rule(): one match arm per expansion rule, α (/\, ~\/, ~=>, ~~) and
+    β (\/, ~/\, =>, <=>, ~<=>).
+  - A branch expands α-rules and literals first, defers β-rules (splits
+    late), closes as soon as it can; branches are an explicit stack, and the
+    search stops at the first open branch.
+  - Tableaux implements Prover (from part 2, lib/logic.rs): sat expands F,
+    prove expands ¬F; an open branch gives the model or counterexample.
+- Tableaux as DNF in disguise, ThroughDnf in the same file: build every
+  branch as the DNF by distribution (part 3), then close them with
+  dnf::complementary. Same answers, every branch built.
+- The cost: both provers report branches(); tests/tableaux.rs pins the
+  counts. Early contradiction p /\ ~p /\ n pairs: n+3 against 2^n+n+2
+  (15 against 4 110 at n = 12); satisfiable pairs: 2n+1 against 2^n+n; at
+  n = 16 the DNF is TooLarge, the lazy tableau answers after 19 branches.
+- Running the prover: the proposition set (tests/common/set.rs) through
+  both versions; a proptest cross-checks Tableaux against TruthTable, with
+  every model and counterexample evaluated; timings from benches/provers.rs
+  (just bench).
+
+Snippets (branch part-4-tableaux).
+
+- lib/tableaux.rs: Signed formulas, Expansion rules, Branches, Tableaux,
+  Tableaux through the DNF.
+- tests/tableaux.rs: Tableaux on the set, Tableaux against the truth table,
+  The cost of the two implementations.
 
 Open questions.
 
 - Present tableaux as the classic tree expansion (α/β rules) first, then
-  show the code is a DNF in disguise? Or start from DNF directly, since part 3
-  just built it?
-- The code materialises the whole DNF before closing branches: exponential
-  even when a branch closes early. Show a lazy, depth-first version that
-  closes as it expands, or keep it as a remark?
-- Introduce the Prover trait here or at the end of part 2 (TruthTable as the
-  first Prover)?
+  ThroughDnf as the DNF in disguise? Or start from the DNF, since part 3
+  just built it, and show the lazy version as the fix?
 - Draw trees: which tool fits the site (org table? SVG? graphviz via babel)?
 - How much proof theory: soundness / completeness stated, proved, or linked?
 
 Harrison (Handbook, from memory, check numbers).
 
 - No propositional tableaux chapter: tableaux are first-order, §3.10.
-- But simpdnf (§2.6) drops conjunctions with complementary literals, which is
-  Branch::close: the DNF view the code uses is Harrison's propositional
-  version. Cite §2.6 for the DNF view, §3.10 for the tree presentation.
+- But simpdnf (§2.6) drops conjunctions with complementary literals, which
+  is what ThroughDnf does with dnf::complementary: the DNF view is
+  Harrison's propositional version. Cite §2.6 for the DNF view, §3.10 for
+  the tree presentation.
 #+end_comment
 
 This is the fourth part of a blog series about automated theorem proving for
@@ -182,8 +199,11 @@ atoms it does not mention can take any value.
 
 #+begin_rust
 =Signed= holds a =&PropFormula= rather than a copy: the rules hand out
-subformulas of the input, and no formula is ever cloned or negated. The
-lifetime ='formula= ties every branch to the formula being decided.
+subformulas of the input, and no formula is ever cloned or negated. A branch
+keeps its literals the same way, as a map from atom names borrowed from the
+formula to their signs, so meeting an atom allocates nothing; the branch
+closes when an atom comes back with the other sign. The lifetime ='formula=
+ties every branch to the formula being decided.
 
 The branches are an explicit =Vec=, not recursive calls, so a wide formula
 does not grow the call stack: a conjunction of 100 000 atoms is decided
@@ -233,7 +253,8 @@ Each benchmark creates a prover and asks it both questions, =sat= then
 - /excluded middle/, $(p_0 \lor \neg p_0) \land \dots \land (p_{n-1} \lor \neg p_{n-1})$:
   valid, so the truth table reads all its rows;
 - /equivalences/, $p_0 \Leftrightarrow \dots \Leftrightarrow p_{n-1}$:
-  contingent.
+  contingent; the lazy tableau goes through $n$ branches per question, while
+  each DNF has $2^{n-1}$ conjunctions.
 
 The benchmarks use [[https://github.com/bheisler/criterion.rs][Criterion]]. To run them all, or one family, or one prover:
 
@@ -244,29 +265,30 @@ cargo bench --bench provers -- 'tableaux/'      # one prover
 #+end_src
 
 =just bench= takes the same arguments, and Criterion writes its reports,
-HTML included, under =target/criterion/=. Mean times on my laptop (AMD Ryzen
-AI 9 HX 370), where a dash is a run left out: a truth table past 16 atoms,
-or a DNF that =ThroughDnf::try_new= refuses:
+HTML included, under =target/criterion/=. Median times on my laptop (AMD
+Ryzen AI 9 HX 370), at commit =74bbfa7= of =part-4-tableaux=, where a dash is
+a run left out: a truth table past 16 atoms, or a DNF that
+=ThroughDnf::try_new= refuses:
 
 #+attr_html: :class syntax-table
 | Family          | $n$ | Truth table | Lazy tableau | Through the DNF |
 |-----------------+-----+-------------+--------------+-----------------|
-| pairs           |   4 | 6.31 µs     | 3.71 µs      | 13 µs           |
-|                 |   8 | 201 µs      | 11.3 µs      | 310 µs          |
-|                 |  12 | —           | 18.5 µs      | 13.4 ms         |
-|                 |  16 | —           | 27.3 µs      | 414 ms          |
-| contradiction   |   4 | 192 µs      | 2.61 µs      | 18.6 µs         |
-|                 |   8 | —           | 4.12 µs      | 355 µs          |
-|                 |  12 | —           | 6.04 µs      | 10.7 ms         |
-|                 |  16 | —           | 8.02 µs      | —               |
-| excluded middle |   4 | 4.28 µs     | 2.64 µs      | 11.5 µs         |
-|                 |   8 | 112 µs      | 6.77 µs      | 296 µs          |
-|                 |  12 | 2.68 ms     | 14.5 µs      | 9.44 ms         |
-|                 |  16 | 62.1 ms     | 24.2 µs      | 431 ms          |
-| equivalences    |   4 | 1.17 µs     | 1.97 µs      | 19.5 µs         |
-|                 |   8 | 2.26 µs     | 5.18 µs      | 838 µs          |
-|                 |  12 | 3.44 µs     | 10.1 µs      | 32.4 ms         |
-|                 |  16 | 4.64 µs     | 17 µs        | 1.11 s          |
+| pairs           |   4 | 5.85 µs     | 2.66 µs      | 10.4 µs         |
+|                 |   8 | 190 µs      | 6.47 µs      | 176 µs          |
+|                 |  12 | —           | 12.4 µs      | 5.54 ms         |
+|                 |  16 | —           | 19.3 µs      | 176 ms          |
+| contradiction   |   4 | 172 µs      | 1.61 µs      | 14.3 µs         |
+|                 |   8 | —           | 2.98 µs      | 208 µs          |
+|                 |  12 | —           | 4.49 µs      | 6.21 ms         |
+|                 |  16 | —           | 5.93 µs      | —               |
+| excluded middle |   4 | 4.01 µs     | 1.87 µs      | 9.15 µs         |
+|                 |   8 | 112 µs      | 4.94 µs      | 176 µs          |
+|                 |  12 | 2.77 ms     | 9.85 µs      | 5.36 ms         |
+|                 |  16 | 61.3 ms     | 16.2 µs      | 211 ms          |
+| equivalences    |   4 | 1.04 µs     | 1.45 µs      | 15.9 µs         |
+|                 |   8 | 2.06 µs     | 3.47 µs      | 607 µs          |
+|                 |  12 | 3.04 µs     | 6.03 µs      | 20 ms           |
+|                 |  16 | 4.01 µs     | 9.02 µs      | 600 ms          |
 
 The lazy tableau stays in microseconds on every family, while the version
 through the DNF doubles with each atom, as its branch counts do. The truth
