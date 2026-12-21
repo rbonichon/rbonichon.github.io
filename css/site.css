@@ -371,6 +371,23 @@ abbr {
   white-space: nowrap;
 }
 
+/* #+attr_html: :class rule-table — rewriting rules, premise → result:
+ * as wide as their content, cells never wrap, the arrow and the branch
+ * separator centred. */
+#content table.rule-table {
+  width: auto;
+}
+
+#content table.rule-table th,
+#content table.rule-table td {
+  white-space: nowrap;
+}
+
+#content table.rule-table td:nth-child(2),
+#content table.rule-table td:nth-child(4) {
+  text-align: center;
+}
+
 /* #+attr_html: :class truth-table — narrow, centred 0/1 cells, and a rule
  * between the atom columns and the formula columns (org's `/ < >` column
  * groups, exported as <colgroup>). */
