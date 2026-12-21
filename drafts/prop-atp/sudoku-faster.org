@@ -43,6 +43,9 @@ resolution, prop-d5t BDDs.
   encoding fixes the search, and propagation strength beats cleverness.
 - A closing table: grid, prover, time, before and after.
 
+- Code: requested from the prop session 2026-12-21, branch part-10-sudoku
+  from part-9-sudoku. Every TODO(numbers) below waits for it.
+
 Open questions.
 
 - Is DPLL's rework a new prover (keeping the part 6 snippets valid) or a
@@ -55,26 +58,257 @@ propositional logic. The previous instalments covered [[file:syntax.org][syntax]
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary decision
 diagrams]], a [[file:shootout.org][shootout]] and a first try at [[file:sudoku.org][Sudoku]].
 
+[[file:sudoku.org][Part 9]] gave a newspaper Sudoku to every prover of the series, unchanged,
+and watched them fail. This part asks, prover by prover, what would have to
+change for the grid to come out, and whether anything can help at all. For
+DPLL the answer is "a few data structures and a better encoding", and a
+9×9 grid then falls in about a millisecond. For some of the others the
+honest answer is that the fix turns them into DPLL, or that no fix exists.
+
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-10-sudoku][=part-10-sudoku= branch]]
+of the =prop= repository.
+
+#+begin_comment
+TODO: the branch is local until part 10 is pushed.
+#+end_comment
+
 * What part 9 left
+
+Only DPLL solved anything, a 4×4 grid, in milliseconds. On the easy 9×9 of
+Project Euler, every prover ran out of time, DPLL after fifteen minutes.
+Part 9 named a cause for each failure:
+
+- every clause-based prover went through the clause form of [[file:resolution.org][part 5]], which
+  turned 3 272 clauses over 729 atoms into 26 338 clauses over 9 508 atoms;
+- the truth table has $2^{729}$ rows to read;
+- the tableau splits without propagating;
+- resolution must saturate a satisfiable set;
+- Davis–Putnam's eliminations multiply clauses;
+- DPLL has the right method, but rebuilds its clause set at every step.
+
+We take them in the order of their chances, best first.
 
 * DPLL, made fast
 
+The DPLL of [[file:dpll.org][part 6]] is written for clarity. Each assignment builds a new,
+simplified clause set; each split clones what is left; the branching
+heuristic scans every clause for every atom. On the 9×9 grid that is
+78 826 clauses rebuilt at each of tens of thousands of assignments. The
+method is sound; three changes make it fast. None of them is new: they are
+the standard furniture of a SAT solver since the late 1990s.
+
 ** Clauses in, directly
+
+The Sudoku formula is a conjunction of clauses already. Passing it through
+the clause form names every subformula and multiplies the atoms by
+thirteen, for nothing. The first change is a way to hand the solver clauses
+as they are.
+
+#+begin_comment
+TODO(snippet): the ClauseSet constructor from clauses (prop-nw1), or the
+direct entry point of the new solver.
+#+end_comment
+
+The other route keeps the formula and makes the clause form smarter. The
+optimisations of Harrison's §2.8 leave a conjunction of disjunctions
+untouched instead of naming it. Either way, the solver sees 3 272 clauses
+over 729 atoms.
 
 ** Propagation without copies
 
+Unit propagation is where DPLL spends its time: after each assignment, find
+the clauses that have become units, and assign their last literal. The
+version of part 6 finds them by rewriting the whole set.
+
+Two ideas replace the rewriting. A /trail/ records the literals assigned so
+far, in order. Undoing a split is popping the trail back to the split, not
+throwing away a copy of the clause set. And /two watched literals/ find the
+units without looking at every clause. Each clause watches two of its
+literals that are not false. When a watched literal becomes false, the
+clause looks for another one to watch; if it finds none, it is a unit (or,
+if its other watch is false too, a conflict). Clauses that do not watch the
+literal are not touched. Backtracking costs nothing: the watches stay valid
+when assignments are undone.
+
+#+begin_comment
+TODO(snippet): the watched-literal propagation loop and the trail, from
+prop-7t7.
+#+end_comment
+
+On the 4×4 grid, the new solver takes 0.7 ms through the formula, against
+18 ms for the old one. Most of that is building the clause form: the
+search itself takes 0.03 ms, and handing it the clauses directly brings
+the total to about 0.05 ms.
+
+#+begin_comment
+TODO(numbers): rerun on 1004000000000320 (the spike used the four-solution
+grid 1200000000340000).
+#+end_comment
+
+** The encoding decides the search
+
+On the 9×9 grid, faster propagation is not enough. With the minimal
+encoding of part 9, the easy grid takes 3.9 million splits, one to two
+seconds, and the hard grids run out of time.
+
+The cure is in the encoding. Part 9 left out "each digit at most once per
+row, column and box", since it follows from the rest. It does follow, but
+DPLL cannot see it without splitting. Add the clauses, one per pair of cells
+of each row, column and box and per digit, and propagation sees it at once:
+placing a 5 removes the 5 from every cell that shares a row, a column or a
+box with it. That is how a person starts a Sudoku. The extended encoding
+has 11 988 clauses, nearly four times as many, and the solver is thousands
+of times faster:
+
+| Grid | Splits | Time, clauses directly | Time, through the formula |
+|------+--------+------------------------+---------------------------|
+| Project Euler's first (easy) | 0 | 0.72 ms | about 55 ms |
+| Arto Inkala's "hardest" | 27 | 0.87 ms | about 55 ms |
+| AI Escargot | 53 | 1.1 ms | about 55 ms |
+
+The easy grid needs no split at all: propagation alone fills it. The two
+grids sold as the hardest in the world need a few dozen. Lynce and
+Ouaknine made the same observation in 2006, in [[https://www.cs.ox.ac.uk/people/joel.ouaknine/publications/sudoku06abs.html][/Sudoku as a SAT Problem/]]:
+the extended encoding solves most published puzzles by propagation alone.
+
+#+begin_comment
+TODO(check): the Lynce-Ouaknine URL and claim against references/prop-atp.
+TODO(numbers): confirm the table on part-10-sudoku.
+#+end_comment
+
+Even the old DPLL of part 6, given the extended encoding, solves the easy
+grid without a split. It still takes 56 s, all of it rebuilding clauses.
+The data structures fix the code; the encoding fixes the search. Neither
+is enough alone.
+
 ** Choosing the split
+
+The DPLL of part 6 splits on the atom that occurs most often. On Sudoku a
+better choice is the shortest clause: the cell, or the row and digit, with
+the fewest candidates left. That is what a person does, and it keeps the
+search tree narrow. On the minimal encoding it brings the easy grid from
+one or two seconds down to 57 ms. Through the clause form it helps much
+less, since the fresh atoms hide which clause stands for which cell.
+
+#+begin_comment
+TODO(numbers): the heuristic on the extended encoding, and the hard grids.
+#+end_comment
+
+Real solvers go further. /Conflict-driven clause learning/ analyses each
+conflict, learns a clause that prevents it from recurring, and jumps back
+past the splits that did not cause it. On 729 atoms and a few dozen splits
+there is nothing left for it to win, so we point at it and leave it there.
 
 * Davis–Putnam: elimination, bounded
 
+Davis–Putnam has the same unit rule as DPLL, and with the extended encoding
+units alone solve the easy grid. Given the clauses directly and the
+extended encoding, Davis–Putnam therefore solves it without eliminating a
+single atom.
+
+#+begin_comment
+TODO(numbers): DP on the extended encoding, easy and hard grids (prop-xhs).
+#+end_comment
+
+On a grid that needs a guess, Davis–Putnam has no guess to make: it
+eliminates an atom, replacing every clause on it by all their resolvents.
+On a cell with nine candidates, the clauses multiply. No data structure
+changes that; it is the method. Elimination survives in modern solvers in
+a bounded form, as preprocessing: eliminate an atom only when that does not
+add clauses, then hand the result to a DPLL search. That is Eén and Biere's
+SatELite (2005), and it is a better use of the idea than a solver built on
+it.
+
 * Tableaux: becoming DPLL
+
+The lazy tableau splits on a disjunction and closes a branch when an atom
+appears with both signs. What it lacks, compared to DPLL, is propagation:
+when every disjunct of a clause but one is closed, the last one must hold,
+and the tableau could add it to the branch without splitting.
+
+Add that rule, and a rule to choose which disjunction to split, and the
+tableau on a set of clauses is DPLL under another name. The KE tableaux of
+D'Agostino and Mondadori make the link precise: they replace branching on
+every disjunction by a single cut rule, and propagate otherwise.
+
+#+begin_comment
+TODO(check): D'Agostino and Mondadori, "The taming of the cut", J. Logic
+Computation 4(3), 1994. Check before citing.
+TODO(numbers): the tableau with the extended encoding, as is (prop-jvj).
+#+end_comment
+
+So the fix for the tableau is to stop being a tableau. We leave it as it
+is: its strength in the shootout was working on formulas as written, and
+Sudoku is clauses.
 
 * Resolution: the wrong question
 
+Resolution proves a set of clauses unsatisfiable by deriving the empty
+clause, and proves it satisfiable only by saturating. A solvable Sudoku is
+satisfiable, so resolution is asked the expensive question. No ordering
+fixes that.
+
+Resolution can answer a different question, though: is the solution
+unique? Add to the grid the clause that says "not this solution", the
+negation of the conjunction of its 81 cells, and the set becomes
+unsatisfiable when the solution is the only one. That is a refutation, the
+kind of question resolution was made for.
+
+#+begin_comment
+TODO(numbers): ordered resolution on grid + "not this solution", 4x4 and
+9x9, extended encoding, clauses directly (prop-url). If it still times
+out, say so: the extended encoding has 11 988 clauses.
+#+end_comment
+
 * BDDs: order matters
+
+A BDD of the Sudoku formula represents every solution at once. For a proper
+puzzle there is exactly one, so the final BDD is a single path of 729
+nodes. The intermediate BDDs, built one clause at a time, are the problem,
+as on the large random 3-CNF of the [[file:shootout.org][shootout]].
+
+Two orders matter, as [[file:bdd.org][part 7]] showed: the order of the atoms, and the order in
+which the clauses are conjoined. The givens first shrink everything that
+follows. Then cell by cell, keeping each cell's nine atoms together, and
+the rows, columns and boxes of a region while its cells are fresh.
+
+#+begin_comment
+TODO(numbers): memoised BDD on the 4x4 and 9x9 with orders as above;
+report the peak node count, not only the time (prop-d5t).
+#+end_comment
 
 * Before and after
 
+#+begin_comment
+TODO(numbers): one table, grid × prover, part 9 against part 10.
+#+end_comment
+
+| Prover | Part 9, 4×4 | Part 9, 9×9 | Part 10, 9×9 |
+|--------+-------------+-------------+--------------|
+| truth table | — | — | — |
+| lazy tableau | | | |
+| ordered resolution | | | |
+| Davis–Putnam | | | |
+| DPLL | | > 15 min | about 1 ms |
+| memoised BDD | | | |
+
 * Testing in Rust
+
+#+begin_comment
+TODO(snippet): the new solver checked against the old DPLL on the test set
+of part 1, and every Sudoku answer decoded and checked as in part 9.
+#+end_comment
+
+The new solver is a second implementation of DPLL, and the old one is the
+oracle. Both must agree on every formula of the test set, and every grid
+the new one solves is decoded and checked against the rules, as in part 9.
+
+* What next
+
+DPLL won, through two changes that have nothing to do with Sudoku: data
+structures that do not copy, and an encoding that says what it means.
+[[file:hash-consing.org][Part 11]] goes back to the formulas themselves, and to the sharing that the
+clause form throws away.
 
 * Footnotes
