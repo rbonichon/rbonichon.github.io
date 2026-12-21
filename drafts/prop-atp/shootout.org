@@ -151,7 +151,7 @@ resolution stops at four. The BDDs pay for sorting every $q$ before every
 $r$, the bad order of [[file:bdd.org][part 7]]: 84 ms memoised, 120 ms without the table.
 
 #+begin_export html
-<figure><img src="/img/prop-atp/shootout-pairs.svg" alt="Median time against the number of pairs, for every prover" /></figure>
+<figure class="fullwidth"><img src="/img/prop-atp/shootout-pairs.svg" alt="Median time against the number of pairs, for every prover" style="width: 100%" /></figure>
 #+end_export
 
 ** Contradiction
@@ -162,7 +162,7 @@ pairs, nine atoms, and reads every row; the DNF tableau builds the DNF
 first, and stops at twelve.
 
 #+begin_export html
-<figure><img src="/img/prop-atp/shootout-contradiction.svg" alt="Median time against the number of pairs under the contradiction, for every prover" /></figure>
+<figure class="fullwidth"><img src="/img/prop-atp/shootout-contradiction.svg" alt="Median time against the number of pairs under the contradiction, for every prover" style="width: 100%" /></figure>
 #+end_export
 
 ** Excluded middle
@@ -172,7 +172,7 @@ lazy tableau and the BDDs in microseconds. The truth table must read all
 $2^n$ rows to prove it: 63 ms at sixteen atoms.
 
 #+begin_export html
-<figure><img src="/img/prop-atp/shootout-excluded-middle.svg" alt="Median time against the number of conjuncts of excluded middle, for every prover" /></figure>
+<figure class="fullwidth"><img src="/img/prop-atp/shootout-excluded-middle.svg" alt="Median time against the number of conjuncts of excluded middle, for every prover" style="width: 100%" /></figure>
 #+end_export
 
 ** Equivalences
@@ -184,7 +184,7 @@ lazy tableau follows at 7.9 µs. The DNF tableau builds $2^{n-1}$ disjuncts,
 568 ms, and the BDD without its computed table walks every path, 7.8 ms.
 
 #+begin_export html
-<figure><img src="/img/prop-atp/shootout-equivalences.svg" alt="Median time against the length of the chain of equivalences, for every prover" /></figure>
+<figure class="fullwidth"><img src="/img/prop-atp/shootout-equivalences.svg" alt="Median time against the length of the chain of equivalences, for every prover" style="width: 100%" /></figure>
 #+end_export
 
 ** Doubled formulas
@@ -197,7 +197,7 @@ under 30 µs at 64. The clause-based provers sit in between, in
 milliseconds: their clause form names each node once.
 
 #+begin_export html
-<figure><img src="/img/prop-atp/shootout-doubled.svg" alt="Median time against the number of doublings, for every prover" /></figure>
+<figure class="fullwidth"><img src="/img/prop-atp/shootout-doubled.svg" alt="Median time against the number of doublings, for every prover" style="width: 100%" /></figure>
 #+end_export
 
 ** Pigeonhole
@@ -212,7 +212,7 @@ resolution refutation in disguise, and Haken's bound applies to it too. It
 just takes longer to bite. The memoised BDD does best, 38.5 ms at seven.
 
 #+begin_export html
-<figure><img src="/img/prop-atp/shootout-pigeonhole.svg" alt="Median time against the number of holes, for every prover" /></figure>
+<figure class="fullwidth"><img src="/img/prop-atp/shootout-pigeonhole.svg" alt="Median time against the number of holes, for every prover" style="width: 100%" /></figure>
 #+end_export
 
 #+begin_comment
@@ -232,7 +232,7 @@ eight atoms; Davis–Putnam and the lazy tableau stop at eight, at 29 ms and
 32, at 37 ms against 193 ms, as [[file:bdd.org][part 7]] showed.
 
 #+begin_export html
-<figure><img src="/img/prop-atp/shootout-random-3-cnf.svg" alt="Median time against the number of atoms of a random 3-CNF, for every prover" /></figure>
+<figure class="fullwidth"><img src="/img/prop-atp/shootout-random-3-cnf.svg" alt="Median time against the number of atoms of a random 3-CNF, for every prover" style="width: 100%" /></figure>
 #+end_export
 
 * Who wins where

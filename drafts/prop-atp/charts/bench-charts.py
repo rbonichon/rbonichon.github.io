@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-FONT = "et-book,13"  # the site's serif (css/tufte.css)
+FONT = "et-book,17"  # the site's serif (css/tufte.css)
 SERIF = "et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif"
 DASHES = ["1", "2", "3", "4", "5", "(10,4,2,4)", "(2,6)", "(12,6)"]
 
@@ -83,7 +83,7 @@ def chart(family: str, lines: dict, out: Path) -> None:
     for index, (prover, points) in enumerate(lines.items()):
         blocks.append("\n".join(f"{n} {t}" for n, t in points))
         plots.append(
-            f"'{data}' index {index} with linespoints lc rgb '#111111' "
+            f"'{data}' index {index} with linespoints lc rgb '#111111' lw 1.5 "
             f"dt {DASHES[index % len(DASHES)]} pt 7 ps 0.4 notitle"
         )
         n = points[-1][0]
@@ -93,7 +93,7 @@ def chart(family: str, lines: dict, out: Path) -> None:
         )
     data.write_text("\n\n\n".join(blocks) + "\n")
     script = f"""
-set terminal svg size 640,400 font '{FONT}' background rgb 'white'
+set terminal svg size 960,560 dynamic font '{FONT}' background rgb 'white'
 set output '{out}'
 set logscale y
 set format y '10^{{%L}}'
