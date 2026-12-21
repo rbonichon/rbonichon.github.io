@@ -169,15 +169,25 @@ left side of each of the 20 splits.
 
 ** Signed formulas and rules
 
-A signed formula borrows its formula from the input, and the rules return
-what a signed formula does to its branch: a literal to add, an α-rule's
-parts, or a β-rule's two sides.
+A =Sign= is $\mathsf{T}$ or $\mathsf{F}$: =Positive= or =Negative=. =Signed<T>=
+puts a sign on any value. On a formula borrowed from the input, it is a
+signed formula; on an atom's name, it is a literal: $\mathsf{T}\,p$ is
+=positive("p")=. The rules return what a signed formula does to its branch:
+a literal to add, an α-rule's parts, or a β-rule's two sides.
 
 #+SNIPPET: :file lib/tableaux.rs :title "Signed formulas"
 
-The function is the table above, with dual rows sharing an arm:
+The function is the table above, with dual rows sharing an arm. A negation
+flips the sign, =!sign=, and leaves the formula as it is.
 
 #+SNIPPET: :file lib/tableaux.rs :title "Expansion rules"
+
+One arm is not in the table. Since [[file:normal-forms.org::#sharing][part 3]], =PropFormula::and(f.clone(), f)=
+builds a conjunction whose two operands are copies of one node, sharing its
+operands. $A \land A$ and $A \lor A$ both mean $A$, so the rule keeps one
+copy, as an α-rule, and never splits: a disjunction doubled $n$ times
+would otherwise split into $2^n$ branches. =same= recognises the copies by
+comparing their operands' addresses, one level down, in constant time.
 
 ** Branches
 
@@ -199,11 +209,13 @@ it does not mention can take any value, and the code gives them false.
 #+SNIPPET: :file lib/tableaux.rs :title "Tableaux"
 
 #+begin_rust
-=Signed= holds a =&PropFormula= rather than a copy: the rules hand out
-subformulas of the input, and no formula is ever cloned or negated. A branch
-keeps its literals the same way, as a map from atom names borrowed from the
-formula to their signs, so meeting an atom allocates nothing; the branch
-closes when an atom comes back with the other sign. The lifetime ='formula=
+A signed formula, =Signed<&PropFormula>=, holds a reference rather than a
+copy: the rules hand out subformulas of the input, and no formula is ever
+cloned or negated. A literal, =Signed<&str>=, borrows its atom's name the same
+way, and a branch keeps its literals as a map from those names to their
+signs, so meeting an atom allocates nothing; the branch closes when an atom
+comes back with the other sign. =Sign= implements [[https://doc.rust-lang.org/std/ops/trait.Not.html][=Not=]], so =!sign= flips
+it. The lifetime ='formula=
 ties every branch to the formula being decided.
 
 The branches are an explicit =Vec=, not recursive calls, so a wide formula
