@@ -76,7 +76,7 @@ Harrison (Handbook, checked against ~/books/logic-fm on 2026-12-21).
 #+end_comment
 
 This is the sixth part of a blog series about automated theorem proving for
-propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+propositional logic. The previous instalments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]] and [[file:resolution.org][resolution]].
 
 The resolution provers of part 5 keep every clause they derive, and resolve

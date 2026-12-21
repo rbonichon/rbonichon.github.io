@@ -61,7 +61,7 @@ Harrison (Handbook, from memory, check numbers).
 #+end_comment
 
 This is the fourth part of a blog series about automated theorem proving for
-propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+propositional logic. The previous instalments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]] and [[file:normal-forms.org][normal forms]].
 
 This part builds the method of /analytic tableaux/, the first prover of the

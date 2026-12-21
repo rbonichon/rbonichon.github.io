@@ -71,7 +71,7 @@ Open questions.
 #+end_comment
 
 This is the eleventh part of a blog series about automated theorem proving for
-propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+propositional logic. The previous instalments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary
 decision diagrams]], a [[file:shootout.org][shootout]] of them all, and [[file:sudoku.org][Sudoku]], [[file:sudoku-faster.org][twice]].
 

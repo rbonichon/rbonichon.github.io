@@ -81,7 +81,7 @@ above. Keep bench-charts.py's arguments (CRITERION_DIR OUT_DIR PREFIX).
 #+end_comment
 
 This is the eighth part of a blog series about automated theorem proving for
-propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+propositional logic. The previous instalments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]] and [[file:bdd.org][binary
 decision diagrams]].
 

@@ -118,7 +118,7 @@ are described in words.
 #+end_comment
 
 This is the seventh part of a blog series about automated theorem proving for
-propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+propositional logic. The previous instalments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]] and [[file:dpll.org][DPLL]].
 
 Every prover so far answers one question and forgets. DPLL finds a model,

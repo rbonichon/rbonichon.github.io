@@ -9,7 +9,7 @@
 
 
 This is the second part of a blog series about automated theorem proving for
-propositional logic. In the [[file:syntax.org][first]] installment, we covered the syntax: we can now
+propositional logic. In the [[file:syntax.org][first]] instalment, we covered the syntax: we can now
 write, parse and print formulas. This part gives them meaning, and uses it to
 define satisfiability and validity.
 

@@ -23,7 +23,7 @@ NOTE: Harrison (Handbook, from memory, check numbers).
 #+end_comment
 
 This is the third part of a blog series about automated theorem proving for
-propositional logic. The first two installments covered [[file:syntax.org][syntax]] and [[file:truth-tables.org][truth tables
+propositional logic. The first two instalments covered [[file:syntax.org][syntax]] and [[file:truth-tables.org][truth tables
 and satisfiability]]. This one covers /normal forms/, the restricted shapes
 of formulas that later procedures work on. We look at three of them, the
 negation, disjunctive and conjunctive normal forms.
