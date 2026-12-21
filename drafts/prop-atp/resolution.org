@@ -1,5 +1,7 @@
-#+title: Automated theorem proving for propositional logic
-#+subtitle: Part 5: resolution
+#+title: Resolution
+#+subtitle: Propositional theorem proving in Rust, part 5
+#+series: Propositional theorem proving in Rust
+#+series_part: 5
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # worktree until lib/syntax/ is committed; then a branch name.
@@ -46,8 +48,8 @@ Harrison (Handbook, from memory, check numbers).
 #+end_comment
 
 This is the fifth part of a blog series about automated theorem proving for
-propositional logic. The previous installments covered [[file:prop_atp_rust_1.org][syntax]], [[file:prop_atp_rust_2.org][truth tables and
-satisfiability]], [[file:prop_atp_rust_3.org][normal forms]] and [[file:prop_atp_rust_4.org][tableaux]].
+propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+satisfiability]], [[file:normal-forms.org][normal forms]] and [[file:tableaux.org][tableaux]].
 
 * From tableaux to resolution
 

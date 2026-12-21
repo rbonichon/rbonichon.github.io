@@ -292,6 +292,45 @@ abbr {
   color: var(--muted-text);
 }
 
+/* ─── Content: blog roll and tags ─────────────────────────────
+ * Entries generated from the posts by `rb-website-blog': date, title,
+ * tags, and the parts of a series. */
+
+#content li:has(> .post-date) {
+  margin-bottom: 0.9rem;
+}
+
+#content .post-date {
+  color: var(--muted-text);
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.5rem;
+}
+
+#content .post-tags {
+  color: var(--muted-text);
+  font-size: 1.1rem;
+}
+
+#content li:has(> .post-date) > ol {
+  margin-top: 0.3rem;
+}
+
+/* Previous / next part of a series, at the end of a post. */
+#content .series-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 3rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--rule-color);
+  font-size: 1.1rem;
+}
+
+#content .series-nav .series-next {
+  margin-left: auto;
+  text-align: right;
+}
+
 /* ─── Content: tables ─────────────────────────────────────────
  * org-html emits a bare <table>. Override tufte's tight line-height and
  * sparse padding to match the rhythm of the body text. */

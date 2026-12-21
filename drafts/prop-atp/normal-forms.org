@@ -1,5 +1,7 @@
-#+title: Automated theorem proving for propositional logic
-#+subtitle: Part 3: normal forms
+#+title: Normal forms
+#+subtitle: Propositional theorem proving in Rust, part 3
+#+series: Propositional theorem proving in Rust
+#+series_part: 3
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # worktree until lib/syntax/ is committed; then a branch name.
@@ -20,7 +22,7 @@ NOTE: Harrison (Handbook, from memory, check numbers).
 #+end_comment
 
 This is the third part of a blog series about automated theorem proving for
-propositional logic. The first two installments covered [[file:prop_atp_rust_1.org][syntax]] and [[file:prop_atp_rust_2.org][truth tables
+propositional logic. The first two installments covered [[file:syntax.org][syntax]] and [[file:truth-tables.org][truth tables
 and satisfiability]]. In this
 article, we will delve into very specific syntactic representations of formulas
 which are the basis of the theorem proving techniques we will cover. This

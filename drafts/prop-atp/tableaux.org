@@ -1,5 +1,7 @@
-#+title: Automated theorem proving for propositional logic
-#+subtitle: Part 4: tableaux
+#+title: Tableaux
+#+subtitle: Propositional theorem proving in Rust, part 4
+#+series: Propositional theorem proving in Rust
+#+series_part: 4
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # worktree until lib/syntax/ is committed; then a branch name.
@@ -42,8 +44,8 @@ Harrison (Handbook, from memory, check numbers).
 #+end_comment
 
 This is the fourth part of a blog series about automated theorem proving for
-propositional logic. The previous installments covered [[file:prop_atp_rust_1.org][syntax]], [[file:prop_atp_rust_2.org][truth tables and
-satisfiability]] and [[file:prop_atp_rust_3.org][normal forms]].
+propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+satisfiability]] and [[file:normal-forms.org][normal forms]].
 
 * Proving by refutation
 

@@ -1,5 +1,7 @@
-#+title: Automated theorem proving for propositional logic
-#+subtitle: Part 6: DPLL
+#+title: DPLL
+#+subtitle: Propositional theorem proving in Rust, part 6
+#+series: Propositional theorem proving in Rust
+#+series_part: 6
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # worktree until lib/syntax/ is committed; then a branch name.
@@ -45,8 +47,8 @@ Harrison (Handbook, from memory, check numbers).
 #+end_comment
 
 This is the sixth part of a blog series about automated theorem proving for
-propositional logic. The previous installments covered [[file:prop_atp_rust_1.org][syntax]], [[file:prop_atp_rust_2.org][truth tables and
-satisfiability]], [[file:prop_atp_rust_3.org][normal forms]], [[file:prop_atp_rust_4.org][tableaux]] and [[file:prop_atp_rust_5.org][resolution]].
+propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]] and [[file:resolution.org][resolution]].
 
 * From truth tables to DPLL
 

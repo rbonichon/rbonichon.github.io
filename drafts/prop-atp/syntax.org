@@ -1,5 +1,6 @@
 #+title: Syntax, parsing and pretty-printing
 #+subtitle: Propositional theorem proving in Rust, part 1
+#+date: [2026-12-21]
 #+series: Propositional theorem proving in Rust
 #+series_part: 1
 #+filetags: :rust:logic:
@@ -16,6 +17,10 @@ and its concrete counterpart, together with its parsing and pretty-printing.
 
 Although this seems straightforward on the surface, it does involve a number
 of concepts, and comprises quite a number of lines of code.
+
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-1-syntax][=part-1-syntax= branch]] of the
+=prop= repository.
 
 * Mathematical syntax 
 
@@ -34,28 +39,11 @@ the logical connectors $\neg, \vee, \land, \implies, \iff$:
 \end{array}
 \end{equation*}
 
-This is a maximal view of the type definition. You might indeed know that:
-- $P \implies Q \equiv \neg P \vee Q$;
-- $P \iff Q \equiv (P\implies Q) \land (Q \implies P) \equiv (\neg P \vee Q) \land (\neg Q \vee P)$.
-
-
-We'll use these 2 facts to reduce the size of the definition of the abstract
-syntax.
-
-** Remark
-
-Since this series is about automated theorem proving, we could also have
-proven these facts with the techniques we'll talk about later. We preferred to
-keep the core inductive type for abstract syntax shorter to make code examples
-smaller and less redundant. I chose to keep $\land$ *and* $\lor$ to make the
-discussion about normal forms a bit simpler. 
-
-
 * Abstract syntax
 
 The so-called /abstract/ syntax is the way we internally represent logical
-formulas. It follows closely the inductive definition above, but removes the
-implication and the biconditional. 
+formulas. It follows the inductive definition above one-to-one: one variant
+per case, all six of them.
 
 #+SNIPPET: :file lib/syntax/ast.rs :title "Formula"
 
@@ -70,19 +58,24 @@ implication and the biconditional.
 
   In the end, we have the following equivalence table:
 
-  #+attr_html: :class syntax-table
-  |----------------+----------+---------------------------------------------------------------------|
-  | Mathematical   | Concrete | Abstract                                                            |
-  |----------------+----------+---------------------------------------------------------------------|
-  | $P$            | =P=      | =Atom("P")=                                                         |
-  | $\neg P$       | =~P=     | =Not(Atom("P"))=                                                    |
-  | $P \vee Q$     | =P \/ Q= | =Or(Atom("P"), Atom("Q"))=                                          |
-  | $P \land Q$    | =P /\ Q= | =And(Atom("P"), Atom("Q"))=                                         |
-  |----------------+----------+---------------------------------------------------------------------|
-  | $P \implies Q$ | =P => Q=  | =Or(Not(Atom("P")), Atom("Q"))=                                     |
-  | $P \iff Q$     | =P <=> Q= | =And(Or(Not(Atom("P")), Atom("Q")), Or(Not(Atom("Q")), Atom("P")))= |
-  |----------------+----------+---------------------------------------------------------------------|
+  The abstract column shows the constructor calls that build each formula,
+  =atom(p)= standing for =PropFormula::atom("p")= and so on.
 
+  #+attr_html: :class syntax-table
+  |----------------+----------+---------------------------------|
+  | Mathematical   | Concrete | Abstract                        |
+  |----------------+----------+---------------------------------|
+  | $p$            | =p=      | =atom("p")=                     |
+  | $\neg p$       | =~p=     | =not(atom("p"))=                |
+  | $p \vee q$     | =p \/ q= | =or(atom("p"), atom("q"))=      |
+  | $p \land q$    | =p /\ q= | =and(atom("p"), atom("q"))=     |
+  | $p \implies q$ | =p => q=  | =implies(atom("p"), atom("q"))= |
+  | $p \iff q$     | =p <=> q= | =iff(atom("p"), atom("q"))=     |
+  |----------------+----------+---------------------------------|
+
+
+  The abstract syntax uses the constructors. This both helps readability, at
+  least to my subjective eye, and allows for some simple checks. 
 
 ** Parsing
 
@@ -95,7 +88,7 @@ implication and the biconditional.
   itself, like =iff=, =or= and =and=, folds its operands to the /left/, whereas
   one that recurses on the right, like =implies=, folds them to the
   /right/. Implication is the odd one out here, and this matches the usual
-  reading of $P \implies Q \implies R$ as $P \implies (Q \implies R)$. For
+  reading of $p \implies q \implies r$ as $p \implies (q \implies r)$. For
   the biconditional, the choice is ours to make[fn:4]. And finally, we also
   allow parentheses whose contents define their own precedence island.
 
@@ -124,7 +117,7 @@ implication and the biconditional.
   parenthesis, or an identifier, a letter or underscore followed by letters, digits
   or underscores[fn:5]. It repeats
   this until the end of the stream. Whitespace is therefore optional between
-  tokens: =~P= and =(P /\ Q)= lex as expected.
+  tokens: =~p= and =(p /\ q)= lex as expected.
 
   #+SNIPPET: :file lib/syntax/lexer.rs :folded t
 
@@ -135,8 +128,10 @@ implication and the biconditional.
 
   #+SNIPPET: :file lib/syntax/parser.rs :folded t
 
-  The simplification to a more reduced logical core is done through construction
-  functions[fn:2].[fn:3]
+  The parser builds each node through the public constructors of
+  =PropFormula=, as any other code would. =implies= and =iff= keep their
+  connective as it is, rather than rewriting it with the other ones: the
+  procedures of later parts have rules of their own for each.
 
   #+SNIPPET: :file lib/syntax/ast.rs :title "Derived connectives"
   
@@ -149,6 +144,13 @@ implication and the biconditional.
 
   #+SNIPPET: :file lib/syntax/display.rs :title "impl Display"
 
+  Each connective has a binding power. An operand gets parentheses when it
+  binds more loosely than its position requires. A right operand requires one
+  more, because the parser folds equal powers to the left: =p /\ (q /\ r)=
+  keeps its parentheses, =(p /\ q) /\ r= drops them.
+
+  #+SNIPPET: :file lib/syntax/display.rs :title "Parenthesising"
+
 ** What goes around comes around
 
    A pretty-printer and parser need to be bound by some form of inverse
@@ -156,11 +158,11 @@ implication and the biconditional.
    usually, a weaker form of equality on abstract syntax trees =parse(s') =
    parse(s)=, since the former might hold only for a subset of parsable inputs.
 
-   For example, in propositional logic $(P \land Q) \lor R$ reads the same as $P
-   \land Q \lor R$ but the string representation is different. If we accept
+   For example, in propositional logic $(p \land q) \lor r$ reads the same as $p
+   \land q \lor r$ but the string representation is different. If we accept
    parentheses but permit omitting them, we can only enforce the weaker
-   relation. The same goes for any input using ==>= or =<=>=: since the
-   parser desugars them, the printer never writes them back.
+   relation. Associativity has the same effect: =p => (q => r)= prints as
+   =p => q => r=, since ==>= nests to the right.
 
    #+SNIPPET: :file tests/roundtrip.rs :title "Weak round trip"
 
@@ -176,9 +178,45 @@ implication and the biconditional.
    (=E0072=). A =Box= is a fixed-size pointer to the heap, which breaks the
    cycle. OCaml does this implicitly: constructor arguments are pointers.
 
-   A =Box= owns what it points to, so =clone= copies the whole tree. This is
-   why =PropFormula::iff=, which clones both operands, makes chains of $\iff$
-   grow so fast.
+   A =Box= owns what it points to, so =clone= copies the whole tree.
+
+** Variants you can match but not build
+
+   Each variant of =PropFormula= is marked =#[non_exhaustive]=. Outside the
+   crate, a formula can still be matched on, but not built by naming a
+   variant: =PropFormula::Not { formula }= does not compile there. The
+   constructors are therefore the only way in, which lets them check what
+   they build. This is the Rust counterpart of an OCaml =private= type. The
+   enum itself stays exhaustive, so a =match= outside the crate must still
+   cover all six cases.
+
+** Height limit
+
+   Most operations on a formula are recursive: printing, cloning, comparing,
+   hashing and dropping recurse once per level, and the parser once per =~=,
+   =(= and right operand of ==>=. The stack has a fixed size: usually 8 MiB
+   for the main thread on Linux, 2 MiB for spawned threads, test threads
+   included. In Rust a stack overflow is not an error that can be caught: the
+   process aborts. Without a limit, 100 000 =~= followed by =p= crash any
+   program that parses its input, and a formula built that deep crashes when
+   it is printed or dropped.
+
+   The limit is therefore in the type. No formula is higher than
+   =PropFormula::MAX_HEIGHT= (256) connectives: far more than a formula
+   written by hand needs, far less than the stack can take. The constructors
+   check it: =try_not=, =try_and=, … return =TooDeep= past the limit, and
+   =not=, =and=, … panic. The height is not stored but computed, in time
+   linear in the size of the operands.
+
+   The parser stops at the same height, and returns =ParseError::TooDeep=.
+   Parentheses add no height to the formula but cost the parser stack frames,
+   so =Parser::nested= counts the levels it is in, in =depth=, against the
+   same limit.
+
+   Long conjunctions and disjunctions do not need deep trees:
+   =PropFormula::and_all= and =PropFormula::or_all= build balanced ones, whose
+   height grows with the logarithm of the number of operands. 100 000 atoms
+   make a conjunction 17 high.
 
 ** Testing
 
@@ -191,7 +229,7 @@ implication and the biconditional.
     #+SNIPPET: :file tests/roundtrip.rs :title "Round-trip property"
 
     The generator, a =Strategy=, builds formulas through the public
-    constructors, so =implies= and =iff= appear in their desugared shapes.
+    constructors, all six connectives included.
 
     On failure, =proptest= /shrinks/ the input to a smallest failing formula,
     and saves it in =tests/roundtrip.proptest-regressions=. Commit that file:
@@ -200,25 +238,16 @@ implication and the biconditional.
 *** Table-driven tests with =rstest=
 
     [[https://docs.rs/rstest][rstest]] turns one function into one test per
-    =#[case]=:
-
-    #+begin_src rust
-      #[rstest]
-      #[case::redundant_parentheses(r"(P /\ Q) \/ R", r"P /\ Q \/ R")]
-      #[case::implication(r"P => Q", r"~P \/ Q")]
-      fn printing_rewrites_the_string(#[case] input: &str, #[case] printed: &str) {
-          // …
-      }
-    #+end_src
-
-    Unlike a loop, each case passes or fails on its own, under its own name:
-    =cargo test implication= runs one case.
+    =#[case]=, as =printing_rewrites_the_string= in the "Weak round trip"
+    snippet above. Unlike a loop, each case passes or fails on its own, under
+    its own name: =cargo test case_2_implication_nests_to_the_right= runs only
+    that case.
 
     To share cases between tests, [[https://docs.rs/rstest_reuse][rstest_reuse]]
     declares them once as a /template/. The test propositions of the series
     are one:
 
-    #+SNIPPET: :file tests/common.rs :title "Proposition set"
+    #+SNIPPET: :file tests/common/set.rs :title "Proposition set"
 
     A test takes them with =#[apply(props)]=. The template is a macro that
     pastes its =#[case]= lines into the applying file, hence the full
@@ -227,22 +256,13 @@ implication and the biconditional.
 * Footnotes
 [fn:5] As for most programming languages: this is the /longest match/ rule.
 
-[fn:2] I could have used the term /smart/ constructors but this would have been
-overselling the smartness of what we do within the function bodies.
-[fn:3] The desugaring lives in the constructors, not in the parser:
-=PropFormula::implies= builds =Or(Not(p), q)= and =PropFormula::iff= builds the
-conjunction of the two implications it stands for. The parser calls them like
-any other constructor, so it never has an =Implies= or an =Iff= node to hand
-back — a formula is in the four-connective core from the moment it exists.
-[fn:4] We fold it to the left, and the reason is easiest to see through the
-unfolding: $P \iff Q$ /is/ $(P \implies Q) \land (Q \implies P)$, so the
-outermost connective of a biconditional is a conjunction — and $\land$ already
-folds to the left. Nothing is lost semantically either, since $\iff$ is
-associative: both groupings of $P \iff Q \iff R$ hold exactly when an even
-number of $P, Q, R$ are false. What the grouping /does/ decide is the abstract
-syntax tree, because each unfolding mentions both its operands twice: with our left fold,
-a chain of $n$ biconditionals copies each of its two leftmost operands $2^n$
-times (a right fold would copy the rightmost ones instead). Chains of $\iff$ are best avoided.
+[fn:4] We fold it to the left, like $\land$ and $\lor$. Nothing is lost
+semantically, since $\iff$ is associative: both groupings of $p \iff q \iff r$
+hold exactly when an even number of $p, q, r$ are false. Keeping $\iff$ as a
+node of its own also keeps chains of it small. Rewritten as
+$(p \implies q) \land (q \implies p)$, each $\iff$ would mention both its
+operands twice, and a chain of $n$ of them would copy some operands $2^n$
+times.
 [fn:1] In all honesty, I'd have chosen =ocaml= on pure bias, but John Harrison
 has this more than covered in his [[https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning][Handbook of Practical Logic and Automated
 Reasoning]].
