@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 FONT = "et-book,17"  # the site's serif (css/tufte.css)
-SMALL = "et-book,13"
+SMALL = "et-book,15"
 SERIF = "et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif"
 INK = "#111111"
 GREY = "#b4b4b4"
@@ -132,9 +132,9 @@ def time_range(lines_list: list[dict]) -> tuple[float, float]:
     return 10 ** math.floor(math.log10(min(times))), 10 ** math.ceil(math.log10(max(times)))
 
 
-def axes(group: str, lines: dict, y_range: tuple[float, float], font: str, times: bool = True) -> str:
-    """Range-frame axes: x over the measured sizes, y over round times,
-    named only when `times`."""
+def axes(group: str, lines: dict, y_range: tuple[float, float], font: str, times: bool = True, unit: bool = True) -> str:
+    """Range-frame axes: x over the measured sizes, named by its unit when
+    `unit`; y over round times, named only when `times`."""
     sizes = sorted({n for pts in lines.values() for n, _ in pts})
     low, high = y_range
     ticks = ", ".join(
@@ -147,7 +147,7 @@ set yrange [{low}:{high}]
 set ytics ({ticks}) font '{font}'
 set xrange [{sizes[0] - 0.02 * span}:{sizes[-1] + 0.02 * span}]
 set xtics ({", ".join(str(n) for n in sizes)}) font '{font}'
-set xlabel '{UNITS.get(group, "n")}' font '{font}'
+{f"set xlabel '{UNITS.get(group, 'n')}' font '{font}'" if unit else "unset xlabel"}
 unset ylabel
 set border 3 lc rgb '{INK}'
 set tics nomirror out scale 0.5
@@ -208,7 +208,9 @@ def multiples(families: list[tuple[str, dict]], out: Path) -> None:
     """Every family, small, on one shared time scale: only the black lines
     are named."""
     y_range = time_range([lines for _, lines in families])
-    columns = 4
+    # Two columns, drawn at about the width of the text, so the type is
+    # read at its own size, not scaled down.
+    columns = 2
     rows = math.ceil(len(families) / columns)
     parts, data_files = [], []
     for index, (group, lines) in enumerate(families):
@@ -218,15 +220,15 @@ def multiples(families: list[tuple[str, dict]], out: Path) -> None:
         first_column = index % columns == 0
         parts.append(f"""
 unset label
-{axes(group, lines, y_range, SMALL, first_column)}
-set title '{TITLES.get(group, group)}' font '{SMALL}'
+{axes(group, lines, y_range, SMALL, first_column, False)}
+set title '{TITLES.get(group, group)}, by {UNITS.get(group, "size")}' font '{SMALL}'
 {labels}
 plot {plots}
 """)
     script = f"""
-set terminal svg size 1400,{420 * rows} dynamic font '{SMALL}' background rgb 'white'
+set terminal svg size 860,{340 * rows} dynamic font '{SMALL}' background rgb 'white'
 set output '{out}'
-set multiplot layout {rows},{columns} margins 0.06,0.92,0.07,0.95 spacing 0.10,0.16
+set multiplot layout {rows},{columns} margins 0.1,0.86,0.03,0.97 spacing 0.2,0.09
 {"".join(parts)}
 unset multiplot
 """
