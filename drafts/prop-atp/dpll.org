@@ -19,8 +19,8 @@ NOTE: what goes in.
   (decision + backtracking).
 - Works on the clause form of part 5 (ClauseSet), like resolution.
 - In ~/code/prop, branch part-6-dpll: Davis-Putnam done (prop-13r,
-  d09444a) and written up below; DPLL (prop-bgj) not written yet. The TODO
-  comments in the body mark what waits.
+  d09444a) and DPLL (prop-bgj, 24e3359), both written up below (DPLL
+  half by a subagent, 2026-12-21, reviewed).
 - Counts measured 2026-12-21 on d09444a, release, per question: sat needs
   no resolvent on pairs, contradiction, excluded middle; prove needs
   2n-2, n+1, n-1. Equivalences 4n-7 per question. Doubled: 0 for sat,
@@ -39,6 +39,14 @@ NOTE: what goes in.
   tests/dpll.rs (10 atoms, 43 clauses, seed 1), sat + prove: DPLL 13
   splits, DP 42 621 resolvents. This is the blow-up family the TODO under
   "Counting the work" asks for.
+- Checked 2026-12-21 on a copy of part-6-dpll (3981acc, DPLL 24e3359),
+  release, scratch example: the family splits above hold (sat + prove:
+  pairs n-1, contradiction n+1, excluded middle n-1, equivalences 2n-2,
+  doubled 2). The random 3-CNF numbers above do NOT reproduce with the
+  committed three_cnf (seed 1, sat only); the body uses these instead:
+  10/43 unsat DP 512 / DPLL 3; 15/64 sat 13 927 / 3 (pinned by the test);
+  20/85 unsat 8 180 052 (2.7 s) / 5 (8 ms); 25/106 sat 13 123 564 (4.5 s)
+  / 16 (~15 ms); 50/213 unsat DP > 120 s (timeout) / 42 (85 ms).
 - Planned snippets: DPLL, DPLL loop (lib/dpll/splitting.rs: a stack of
   branches, splits on the most frequent atom, true first); DPLL on the
   set, DPLL against the truth table, DPLL against Davis-Putnam
@@ -241,28 +249,268 @@ On the equivalences, each question costs $4n - 7$ resolvents, all of them
 tautologies, and the two provers happen to agree to the resolvent.
 
 Davis–Putnam is no miracle either. Elimination can multiply the clauses, as
-saturation can, and a bad order of atoms makes it do so.
-
-#+begin_comment
-TODO: a family where elimination blows up: random 3-CNF near the
-threshold, see the NOTE (25 atoms: 104 million resolvents, 59 s); the
-Criterion medians on part-6-dpll, as in parts 4 and 5.
-#+end_comment
+saturation can, and a bad order of atoms makes it do so. The random clauses
+at the end of this part show it at work: millions of resolvents from twenty
+atoms on.
 
 * DPLL
 
-#+begin_comment
-TODO (prop-bgj): DPLL. Elimination replaced by splitting: try p true, then
-p false, on a partial valuation; unit propagation and pure literals as in
-Davis-Putnam (lib/dpll.rs). The truth table of part 2 made smart.
-Sections below are the old outline.
-#+end_comment
+Davis and Putnam's procedure ran short of memory before it ran short of
+time. In 1962, Davis, Logemann and Loveland reported on programming it for
+the IBM 704 of New York University, in [[https://doi.org/10.1145/368273.368557][/A machine program for
+theorem-proving/]]. Their program proved theorems of first-order logic, and
+its core tested a growing set of propositional clauses for consistency.
+Elimination, they found, "can easily increase the number and the lengths of
+the clauses in the expression rather quickly", which is "prohibitive in a
+computer if one's fast access storage is limited". They kept the unit and
+pure-literal rules, and replaced elimination by a /splitting rule/.
 
 ** From truth tables to DPLL
 
+The [[file:truth-tables.org][truth table]] of part 2 decides a formula by trying every valuation of its atoms, one
+row at a time. Most rows are lost causes long before they are complete. In
+the clauses $\neg p \lor q$ and $\neg p \lor \neg q$, making $p$ and $q$
+true falsifies the second clause, whatever the other atoms are. The truth
+table still reads every row that starts with those two values, and finds
+each of them false.
+
+DPLL is the same search, over the same valuations, with two changes. It
+looks at a valuation while it is still partial, and abandons it as soon as
+a clause is false, which rules out every row that completes it at once. And
+between two choices, it makes every choice the clauses force, with the unit
+and pure-literal rules of Davis–Putnam. What is left is the truth table's
+search tree, pruned.
+
 ** Splitting
 
+The splitting rule picks an atom $p$ and tries both of its values. The
+clauses are satisfiable exactly when they are with $p$ true or with $p$
+false, since every valuation gives $p$ one of the two. This is the paper's
+rule III*, justified there in one line. With $p$ false, the clauses that
+hold $\neg p$ are true, and those that hold $p$ lose it; with $p$ true, the
+other way round.
+
+Unlike elimination, splitting never adds a clause. Each side has one atom
+less, and fewer clauses. The price is that it makes two problems out of
+one, and a split inside each makes four. The paper notes a second
+advantage: elimination "can seldom yield new one-literal clauses", where
+splitting "often will". Giving $p$ a value shortens the clauses that hold
+its opposite, and a clause shortened to one literal is a unit, which
+propagates in turn.
+
+So the procedure is the Davis–Putnam loop, with a split where elimination
+was:
+
+- if the empty clause is there, the branch fails, and the search goes back
+  to the last split whose other side it has not tried;
+- if a clause is a unit, its literal is made true;
+- if a literal is pure, it is made true;
+- if no clause is left, the branch has found a model;
+- otherwise, the procedure splits.
+
+Davis, Logemann and Loveland kept one side of each split on tape, "the last
+record written is the first to be read": a stack. The search is depth
+first, as the lazy tableau of [[file:tableaux.org][part 4]] is. The tableau splits on
+subformulas, and closes a branch on a literal and its opposite. DPLL splits
+on atoms, and propagates every unit before it splits again.
+
+The choice of atom matters, as it does for elimination. The paper's program
+took "the first entry in the formula table", and its authors suspected
+that the choice "is quite critical in determining the length of computation".
+Our code splits on the atom that the most clauses hold, with either sign,
+and tries it true first. Harrison does the same, on the grounds that "the
+subsequent unit propagation will then cause the most substantial
+simplification". Davis–Putnam picks the atom that grows the clauses least;
+DPLL picks the one that shrinks them most. A tie goes to the smallest atom.
+Neither choice is optimal, and Harrison adds that making the optimal choice
+is, in a precise sense, harder than the satisfiability question itself.
+
+Five clauses over $p$, $q$, $r$ and $s$ have no unit and no pure literal,
+and $p$ is in four of them, the most. DPLL splits on it:
+
+#+begin_src text
+~p \/ q,  ~p \/ ~q,  p \/ r,  p \/ ~r \/ s,  ~s \/ r
+├── p true:   q,  ~q,  ~s \/ r
+│   q unit:   the empty clause, the branch fails
+└── p false:  r,  ~r \/ s,  ~s \/ r
+    r unit:   s
+    s unit:   no clause left, a model
+#+end_src
+
+With $p$ true, $q$ and $\neg q$ are both units, and making either true
+empties the other. The eight rows of the truth table where $p$ is true go
+after one unit. With $p$ false, three units in a row leave no clause. One
+split decides the clauses, and the model is $p$ false, $r$ and $s$ true.
+$q$ is in no clause left, and can take either value.
+
 ** Partial valuations
+
+A branch of the search is a /partial valuation/, the literals it has made
+true so far. Under it, each clause is in one of three states. It is true
+when it holds one of those literals, false when every one of its literals
+is false, and undecided otherwise.
+
+The procedure keeps only the undecided clauses, without their false
+literals. Making a literal true removes the clauses that hold it, which are
+now true, and removes its opposite from the others. A false clause is the
+empty clause, and a unit is an undecided clause with one literal left
+unassigned. The clause set of a branch is the partial valuation, seen from
+the clauses.
+
+The model needs no replay, unlike the one of Davis–Putnam. A clause leaves
+a branch only through a literal made true, so when no clause is left, the
+literals of the branch satisfy every one of them. The atoms they do not
+mention can take any value; the code makes them false, as the tableaux do.
+
+** DPLL in the code
+
+=Dpll= is a [[file:truth-tables.org::#prover][=Prover=]], from a formula, and it counts its splits. It works on
+the clause form of part 5, and reuses the unit and pure-literal rules of
+Davis–Putnam, and their =assign=:
+
+#+SNIPPET: :file lib/dpll/splitting.rs :title "DPLL"
+
+The search keeps its branches on a stack. A branch is the clauses left, and
+its /trail/, the literals made true to get there. A split pushes the branch
+with the atom false and goes on with the atom true. The empty clause ends
+the branch, and the search pops the next one. When the stack is empty,
+every branch has failed, and the clauses are unsatisfiable.
+
+#+SNIPPET: :file lib/dpll/splitting.rs :title "DPLL loop"
+
+#+begin_rust
+=decide= returns the trail of the branch that found a model, and the model
+keeps the atoms that its positive literals make true. Tautologies are
+dropped before the search starts: they hold under every valuation, and no
+literal of the trail needs to make them true.
+
+=most_frequent= runs =max_by_key= over the atoms in reverse order.
+=max_by_key= keeps the last maximum it meets, which, in reverse order, is
+the smallest atom.
+
+The stack is a =Vec=, as the tableaux' is, so the number of splits does not
+grow the call stack. Harrison's =dpll= is recursive, a few lines closer to
+the definition.
+#+end_rust
+
+The code is written to be read, and it pays for that at every step. A
+branch is a value, a whole set of clauses, and backtracking is a =pop=.
+=assign= builds a new set for every literal made true. A split clones the
+set and the trail, and builds the other side at once, whether the search
+ever tries it or not. Finding a unit or a pure literal, or the atom to split
+on, goes through every clause left. Each step costs time in proportion to
+the clauses, however little it changes. Real solvers keep one valuation and
+one trail, undo the trail on backtracking, and find units without visiting
+every clause. On the families of part 5, that cost shows in the medians
+below.
+On the Sudoku of [[file:sudoku.org][part 9]], it is all that shows.
+
+* Elimination against splitting
+
+** The families
+
+The families of [[file:resolution.org][part 5]] do not separate the two procedures much. DPLL
+counts its splits rather than resolvents, so the columns do not count the
+same work: a resolvent is one clause, a split is a branch, with a round of
+propagation on each side. Each prover answers both =sat= and =prove=:
+
+#+attr_html: :class syntax-table
+| Family          | $n$ | Ordered resolution | Davis–Putnam | DPLL |
+|-----------------+-----+--------------------+--------------+------|
+| pairs           |   1 |                  0 |            0 |    0 |
+|                 |   4 |                 12 |            6 |    3 |
+|                 |   8 |                 28 |           14 |    7 |
+|                 |  16 |                 60 |           30 |   15 |
+| contradiction   |   1 |                  5 |            1 |    1 |
+|                 |   4 |                 14 |            5 |    5 |
+|                 |   8 |                 26 |            9 |    9 |
+|                 |  16 |                 50 |           17 |   17 |
+| excluded middle |   1 |                  2 |            0 |    0 |
+|                 |   4 |                 19 |            3 |    3 |
+|                 |   8 |                 43 |            7 |    7 |
+|                 |  16 |                 91 |           15 |   15 |
+| equivalences    |   1 |                  0 |            0 |    0 |
+|                 |   4 |                 18 |           18 |    6 |
+|                 |   8 |                 50 |           50 |   14 |
+|                 |  16 |                114 |          114 |   30 |
+| doubled         |   8 |                168 |           40 |    2 |
+|                 |  16 |                376 |           88 |    2 |
+|                 |  32 |                792 |          184 |    2 |
+|                 |  64 |              1 624 |          376 |    2 |
+
+As for Davis–Putnam, =sat= needs no split on pairs, the contradiction and
+excluded middle: the unit and pure-literal rules settle them. =prove= takes
+$n - 1$ splits on pairs and excluded middle, and $n + 1$ on the
+contradiction. On the equivalences, each question takes $n - 1$ splits,
+against $4 n - 7$ resolvents. Doubled formulas take two splits, at any
+size. Every count grows at most linearly, for both procedures.
+
+Counts are not times, though. The medians from the benchmarks of [[file:shootout.org][part 8]],
+in microseconds, for both questions together, at the largest size:
+
+#+attr_html: :class syntax-table
+| Family          | $n$ | Ordered resolution | Davis–Putnam |  DPLL |
+|-----------------+-----+--------------------+--------------+-------|
+| pairs           |  16 |                167 |          761 |   418 |
+| contradiction   |  16 |                128 |          341 |   514 |
+| excluded middle |  16 |                100 |          324 |   351 |
+| equivalences    |  16 |                104 |          313 |   285 |
+| doubled         |  64 |              3 779 |       13 418 | 2 368 |
+
+Ordered resolution derives more clauses and still wins four families out
+of five. Each of its steps is one resolvent; each step of the other two
+rebuilds the clause set, as the code above showed. On formulas this
+small, the cost of a step matters more than the number of steps.
+
+** Random clauses
+
+The family that separates them is random. A random 3-CNF is a conjunction
+of clauses of three literals, each literal an atom drawn at random with a
+random sign. With few clauses per atom, almost every such formula is
+satisfiable; with many, almost none is. In between, around 4.26 clauses
+per atom, about half are, and they are the hardest to decide. The tests
+draw them from a fixed seed, so that the formulas are the same on every
+run. Like every formula, they go through the clause form of part 5.
+
+The table asks =sat= only, of one formula of each size at about 4.26
+clauses per atom. The times are from one run each, in a release build, on
+the same laptop as the benchmarks of parts 4 and 5.
+
+#+attr_html: :class syntax-table
+| Atoms | Clauses | Satisfiable | Davis–Putnam resolvents | Time   | DPLL splits | Time  |
+|-------+---------+-------------+-------------------------+--------+-------------+-------|
+|    10 |      43 | no          |                     512 | 3 ms   |           3 | 2 ms  |
+|    15 |      64 | yes         |                  13 927 | 12 ms  |           3 | 3 ms  |
+|    20 |      85 | no          |               8 180 052 | 2.7 s  |           5 | 8 ms  |
+|    25 |     106 | yes         |              13 123 564 | 4.5 s  |          16 | 15 ms |
+|    50 |     213 | no          |                       — | > 2 min |         42 | 85 ms |
+
+Elimination multiplies the clauses, and the resolvents run into millions
+from 20 atoms on. At 50 atoms, Davis–Putnam had not answered after two
+minutes. DPLL's splits stay in the tens, and its time under a tenth of a second.
+
+#+begin_comment
+The random 3-CNF table is from a scratch example
+on a copy of part-6-dpll (3981acc), release, seed 1, sat only, 2026-12-21;
+DPLL times stable over three runs, Davis-Putnam at 50 atoms stopped by a
+120 s timeout.
+#+end_comment
+
+DPLL is still exponential in the worst case. Each split can double the
+work, and there are formulas, unsatisfiable ones in particular, on which no
+choice of atoms avoids it. Modern solvers keep the splitting, and add
+/clause learning/: when a branch fails, they work out which choices caused
+it, keep that as a new clause, and jump back past the splits that had
+nothing to do with it. That is CDCL, conflict-driven clause learning, which
+this series leaves aside.
+
+* What comes next
+
+DPLL looks for one model and forgets everything else on the way. The [[file:bdd.org][next
+part]] does the opposite, with /binary decision diagrams/. A BDD splits on
+the atoms too, in a fixed order, but keeps the whole tree of splits, with
+its repetitions shared. It describes every model at once, and, for a given
+order of atoms, two equivalent formulas get the same diagram.
 
 * Testing in Rust
 
@@ -281,8 +529,30 @@ On random formulas, it agrees with the [[file:truth-tables.org::#prover][truth t
 Smaller tests check each rule on clause sets written by hand, the model
 replay when false fails a clause, and the work on the equivalences.
 
-#+begin_comment
-TODO (prop-bgj): the DPLL tests.
-#+end_comment
+DPLL goes through the same two tests:
+
+#+SNIPPET: :file tests/dpll.rs :title "DPLL on the set"
+
+#+SNIPPET: :file tests/dpll.rs :title "DPLL against the truth table"
+
+Inside the module, four tests trace the search by hand: the split goes to
+the atom in the most clauses, and to the smallest on a tie; the five
+clauses of the example above backtrack once, to $p$ false, and give the
+trail $\neg p$, $r$, $s$; and clauses on which both sides of a split fail
+are unsatisfiable. The splits are pinned on the equivalences and on pairs,
+after =sat= and after =prove=. Both procedures decide 64 doublings.
+
+One more test puts the two procedures side by side, on the random 3-CNF of
+15 atoms above:
+
+#+SNIPPET: :file tests/dpll.rs :title "DPLL against Davis-Putnam"
+
+#+begin_rust
+=three_cnf= draws its literals with a linear congruential generator, a few
+lines in the test file, rather than a random number crate: the formula
+depends on the seed alone, and the pinned counts with it. Three draws may
+pick the same atom twice, so a disjunction can repeat a literal, or hold a
+literal and its opposite.
+#+end_rust
 
 * Footnotes
