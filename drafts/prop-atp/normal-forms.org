@@ -49,44 +49,67 @@ The negation normal form of a proposition is the equivalent proposition where
 negations ($\neg$) are only present on literals. How do we get there? Basically,
 from an initial proposition, we push the negations down until we cannot anymore. 
 
-We apply the following rules on the simple propositional language allowing
-connectives $\neg, \land, \lor$. 
+The first rules remove the two connectives that NNF does not keep,
+$\Rightarrow$ and $\Leftrightarrow$, together with their negations:
 
-$$
-\neg\neg P \rightarrow P \\
-\neg (P \land Q) \rightarrow \neg P \lor \neg Q \\
-\neg (P \lor Q)  \rightarrow \neg P \land \neg Q
-$$
+\begin{equation*}
+\begin{array}{rcl}
+  P \Rightarrow Q              & \rightarrow & \neg P \lor Q \\
+  P \Leftrightarrow Q          & \rightarrow & (P \land Q) \lor (\neg P \land \neg Q) \\
+  \neg (P \Rightarrow Q)       & \rightarrow & P \land \neg Q \\
+  \neg (P \Leftrightarrow Q)   & \rightarrow & (P \land \neg Q) \lor (\neg P \land Q)
+\end{array}
+\end{equation*}
+
+The other rules push the remaining negations down:
+
+\begin{equation*}
+\begin{array}{rcl}
+  \neg\neg P            & \rightarrow & P \\
+  \neg (P \land Q)      & \rightarrow & \neg P \lor \neg Q \\
+  \neg (P \lor Q)       & \rightarrow & \neg P \land \neg Q
+\end{array}
+\end{equation*}
+
+Peirce's law, $((p \Rightarrow q) \Rightarrow p) \Rightarrow p$, becomes
+$((\neg p \lor q) \land \neg p) \lor p$.
+
+Each rule for $\Leftrightarrow$ copies both its operands. The copies are
+what [[file:syntax.org::#implication-equivalence][part 1]] avoided by keeping
+$\Leftrightarrow$ as a node of its own, and NNF brings them back: a chain of
+$n$ nested $\Leftrightarrow$ grows to $2^n$ copies of some operands. NNF
+cannot avoid this; the definitional CNF does, by naming subformulas instead
+of copying them.
 
 
 
 * Disjunctive Normal Form (DNF)
 
 The /disjunctive/ normal form of a proposition is the equivalent proposition of
-the form $\bigvee{i}\bigwedge{j} P_{ij}$, that is, a disjunction of
+the form $\bigvee_{i}\bigwedge_{j} P_{ij}$, that is, a disjunction of
 conjunctions.
 
-$$
-\neg\neg P \rightarrow P \\
-\neg (P \land Q) \rightarrow \neg P \lor \neg Q \\
-\neg (P \lor Q)  \rightarrow \neg P \land \neg Q \\
-P \land (Q \lor R) \rightarrow P \land Q \or P \land R \\
-(P \lor Q) \land R \rightarrow P \land R \lor Q \land R
-$$
+Starting from the negation normal form, we apply the following rules:
 
-As you can see above this is the negation normal form where we distribute
-disjunction over conjunction.
+\begin{equation*}
+\begin{array}{rcl}
+  P \land (Q \lor R) & \rightarrow & (P \land Q) \lor (P \land R) \\
+  (P \lor Q) \land R & \rightarrow & (P \land R) \lor (Q \land R)
+\end{array}
+\end{equation*}
+
+That is, we distribute conjunction over disjunction.
 
 
 
 * Conjunctive Normal Form (CNF)
 
 The /conjunctive/ normal form of a
-proposition is the equivalent proposition of the form $\bigwedge{i}\bigvee{j}
+proposition is the equivalent proposition of the form $\bigwedge_{i}\bigvee_{j}
 P_{ij}$, that is, a conjunction of disjunctions.
 
 The /clausal/ normal form is actually very similiar if one considers the inner
 disjunctions as proposition sets: in that case, these sets are called /clauses/.
 
-This is very similar in spirit to DNF, but here we distribute conjunction over
-disjunction. 
+This is very similar in spirit to DNF, but here we distribute disjunction over
+conjunction. 

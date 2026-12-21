@@ -139,9 +139,10 @@ print_truthtable is the counterpart of the org-table generator (4): cite it.
    marker row (> on the last atom, < on the first formula), the header, a
    rule, then 0/1 rows. Columns: the union of the atoms of all formulas.
 
-   Header caveat: the AST has no Implies / Iff node, so Display prints
-   P => Q desugared as ~P \/ Q. Use the input string as the header,
-   converted (/\ → \land, => → \Rightarrow, …) and wrapped in $…$.
+   Header: the AST keeps Implies and Iff (part 1), so Display prints a
+   formula back as written, up to parentheses. Build the header from the
+   formula itself, converted (/\ → \land, => → \Rightarrow, …) and
+   wrapped in $…$.
 
    Keep small (2-3 atom) tables hand-written; generate the larger ones and
    paste or babel-include the output here. n < 64 is not a real limit: 20
