@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- 2026-12-21 Mon 14:07 -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Syntax, parsing and pretty-printing</title>
+<meta name="generator" content="Org Mode" />
+<link rel="stylesheet" href="/css/tufte.css"/>
+<link rel="stylesheet" href="/css/site.css"/>
+<link rel="stylesheet" href="/css/hljs/github.min.css" media="(prefers-color-scheme: light)"/>
+<link rel="stylesheet" href="/css/hljs/github-dark.min.css" media="(prefers-color-scheme: dark)"/>
+<script defer src="/js/highlight.min.js"></script>
+<script defer src="/js/highlight-languages.min.js"></script>
+<script defer src="/js/highlight-init.js"></script>
+<script>
+  window.MathJax = {
+    tex: {
+      ams: {
+        multlineWidth: '85%'
+      },
+      tags: 'ams',
+      tagSide: 'right',
+      tagIndent: '.8em'
+    },
+    chtml: {
+      scale: 0.9,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    svg: {
+      scale: 0.9,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    output: {
+      font: 'mathjax-modern',
+      displayOverflow: 'overflow'
+    }
+  };
+</script>
+
+<script
+  id="MathJax-script"
+  async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<div id="preamble" class="status">
+<nav class="site-nav">
+  <span class="site-brand"><a href="/">RB</a></span>
+  <ul class="site-menu">
+    <li><a href="/about.html">About</a></li>
+    <li><a href="/posts/">Writing</a></li>
+    <li><a href="/teaching/">Teaching</a></li>
+    <li><a href="/resume.html">Resume</a></li>
+    <li><a href="/biblio.html">Publications</a></li>
+  </ul>
+</nav>
+</div>
+<div id="content" class="content">
+<header>
+<h1 class="title">Syntax, parsing and pretty-printing</h1>
+<p class="subtitle" role="doc-subtitle">Propositional theorem proving in Rust, part 1</p>
+</header><p>
+This is the first part of a series covering automated theorem proving techniques
+for propositional logic. The series aims to be a foundational and practical
+guide to this subject. The practical aspect means we will implement
+everything, and I chose Rust to do that<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup><span class="sidenote-number"></span><span class="sidenote">
+In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
+has this more than covered in his <a href="https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning">Handbook of Practical Logic and Automated
+Reasoning</a>.
+</span>. This series assumes basic Rust; it
+needs no background in logic.
+</p>
+
+<p>
+This part covers the abstract syntax of propositional logic,
+and its concrete counterpart, together with its parsing and pretty-printing.
+</p>
+
+<p>
+Simple as it looks, this part takes around 500 lines of Rust, tests
+excluded.
+</p>
+
+<p>
+The code of this part is on the
+<a href="https://github.com/rbonichon/prop/tree/part-1-syntax"><code>part-1-syntax</code> branch</a> of the
+<code>prop</code> repository.
+</p>
+<div id="outline-container-org0cf7023" class="outline-2">
+<h2 id="org0cf7023">Mathematical syntax</h2>
+<div class="outline-text-2" id="text-org0cf7023">
+<p>
+Let's start by giving a mathematical definition of the syntax of propositional
+logic. It is an <i>inductive</i> definition where the base case is the <i>atom</i>, and
+each connective \(\neg, \vee, \land, \Rightarrow, \Leftrightarrow\) builds a formula from
+smaller ones:
+</p>
+
+\begin{equation*}
+\begin{array}{rcl}
+  \mathit{prop} & ::=  & \mathit{atom} \\
+                & \mid & \neg\, \mathit{prop} \\
+                & \mid & \mathit{prop} \vee \mathit{prop} \\
+                & \mid & \mathit{prop} \land \mathit{prop} \\
+                & \mid & \mathit{prop} \Rightarrow \mathit{prop} \\
+                & \mid & \mathit{prop} \Leftrightarrow \mathit{prop}
+\end{array}
+\end{equation*}
+</div>
+</div>
+<div id="outline-container-orgfd85a94" class="outline-2">
+<h2 id="orgfd85a94">Abstract syntax</h2>
+<div class="outline-text-2" id="text-orgfd85a94">
+<p>
+The <i>abstract</i> syntax is the way we internally represent logical
+formulas. It follows the inductive definition above one-to-one: one variant
+per case, all six of them.
+</p>
+
+<details class="snippet" open><summary>Formula</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// Representation for propositional logic formulas.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum PropFormula {
+    /// A propositional variable.
+    #[non_exhaustive]
+    Atom {
+        name: Var,
+    },
+    /// Logical negation.
+    #[non_exhaustive]
+    Not {
+        formula: Box&lt;Self&gt;,
+    },
+    /// Logical conjunction (AND).
+    #[non_exhaustive]
+    And {
+        lhs: Box&lt;Self&gt;,
+        rhs: Box&lt;Self&gt;,
+    },
+    /// Logical disjunction (OR).
+    #[non_exhaustive]
+    Or {
+        lhs: Box&lt;Self&gt;,
+        rhs: Box&lt;Self&gt;,
+    },
+    /// Implication.
+    #[non_exhaustive]
+    Implies {
+        lhs: Box&lt;Self&gt;,
+        rhs: Box&lt;Self&gt;,
+    },
+    /// Equivalence (if and only if).
+    #[non_exhaustive]
+    Iff {
+        lhs: Box&lt;Self&gt;,
+        rhs: Box&lt;Self&gt;,
+    },
+}
+</code></pre>
+</div>
+</details>
+
+<div id="rust-box" class="rust">
+<p>
+A value's size must be known at compile time. A <code>PropFormula</code> holding a
+<code>PropFormula</code> would have infinite size, so the compiler rejects it
+(<a href="https://doc.rust-lang.org/error_codes/E0072.html"><code>E0072</code></a>). A <a href="https://doc.rust-lang.org/std/boxed/struct.Box.html"><code>Box</code></a> is a fixed-size pointer to the heap, which breaks the
+cycle. OCaml does this implicitly: constructor arguments are pointers.
+</p>
+
+<p>
+A <code>Box</code> owns what it points to, so <code>clone</code> copies the whole tree. We will
+revisit this point in <a href="normal-forms.html#sharing">part 3</a>, where we will try to avoid this copying to
+be somewhat more memory-efficient.
+</p>
+
+<p>
+Each variant of <code>PropFormula</code> is marked <code>#[non_exhaustive]</code>. Outside the
+crate, a formula can still be matched on, but not built by naming a
+variant: <code>PropFormula::Not { formula }</code> does not compile there. The
+constructors are therefore the only way in, which lets them check what
+they build. The enum itself stays exhaustive, so a <code>match</code> outside the
+crate must still cover all six cases. This is the closest Rust gets to an
+OCaml <a href="https://ocaml.org/manual/latest/privatetypes.html">private type</a>, but
+it is weaker: a match through <code>&amp;mut</code> reaches the fields, and writing to them
+skips the checks of the constructors.
+</p>
+
+</div>
+</div>
+</div>
+<div id="outline-container-org87e7b3c" class="outline-2">
+<h2 id="org87e7b3c">Concrete syntax</h2>
+<div class="outline-text-2" id="text-org87e7b3c">
+<p>
+The <i>concrete</i> syntax corresponds to the characters we write when
+defining a logical formula.
+</p>
+
+<p>
+The following table gives each connective in the three syntaxes; the
+concrete one borrows from <a href="https://rocq-prover.org/">Rocq</a>. The abstract column shows constructor calls: <code>atom("p")</code> stands for
+<code>PropFormula::atom("p")</code>.
+</p>
+
+<table class="syntax-table">
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Mathematical</th>
+<th scope="col" class="org-left">Concrete</th>
+<th scope="col" class="org-left">Abstract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">\(p\)</td>
+<td class="org-left"><code>p</code></td>
+<td class="org-left"><code>atom("p")</code></td>
+</tr>
+
+<tr>
+<td class="org-left">\(\neg p\)</td>
+<td class="org-left"><code>~p</code></td>
+<td class="org-left"><code>not(atom("p"))</code></td>
+</tr>
+
+<tr>
+<td class="org-left">\(p \vee q\)</td>
+<td class="org-left"><code>p \/ q</code></td>
+<td class="org-left"><code>or(atom("p"), atom("q"))</code></td>
+</tr>
+
+<tr>
+<td class="org-left">\(p \land q\)</td>
+<td class="org-left"><code>p /\ q</code></td>
+<td class="org-left"><code>and(atom("p"), atom("q"))</code></td>
+</tr>
+
+<tr>
+<td class="org-left">\(p \Rightarrow q\)</td>
+<td class="org-left"><code>p =&gt; q</code></td>
+<td class="org-left"><code>implies(atom("p"), atom("q"))</code></td>
+</tr>
+
+<tr>
+<td class="org-left">\(p \Leftrightarrow q\)</td>
+<td class="org-left"><code>p &lt;=&gt; q</code></td>
+<td class="org-left"><code>iff(atom("p"), atom("q"))</code></td>
+</tr>
+</tbody>
+</table>
+
+
+<p>
+Using the constructors keeps the column readable, at least to my
+subjective eye, and lets them run simple checks<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup><span class="sidenote-number"></span><span class="sidenote">
+I could have used the term <i>smart</i> constructors, but this would have been
+overselling the smartness of what we do within the function bodies.
+</span>.
+</p>
+
+<p>
+An atom, for instance, must be named by an identifier of the concrete
+syntax, or it would not print as something that parses back to it.
+</p>
+
+<details class="snippet"><summary>Atom checks</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// Creates an atomic formula from a name.
+///
+/// # Panics
+///
+/// Panics if `name` is not an identifier of the concrete syntax — a letter
+/// or `_`, then letters, digits or `_` — since the atom would not print as
+/// something that parses back to it.  [`PropFormula::try_atom`] is the
+/// fallible version, for names that come from input.
+#[must_use]
+#[track_caller]
+pub fn atom&lt;N&gt;(name: N) -&gt; Self
+where
+    N: Into&lt;Var&gt;,
+{
+    Self::or_panic(Self::try_atom(name))
+}
+
+/// Creates an atomic formula from a name, if it is an identifier of the
+/// concrete syntax.
+///
+/// # Errors
+///
+/// Returns [`InvalidName`] when `name` is not a letter or `_` followed by
+/// letters, digits or `_`.
+pub fn try_atom&lt;N&gt;(name: N) -&gt; Result&lt;Self, InvalidName&gt;
+where
+    N: Into&lt;Var&gt;,
+{
+    let var: Var = name.into();
+    if is_identifier(&amp;var) {
+        Ok(Self::Atom { name: var })
+    } else {
+        Err(InvalidName { name: var })
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+What an identifier is, <a href="#org7d25a7c">the lexer</a> decides.
+</p>
+
+<div class="rust" id="org690fbfa">
+<p>
+<code>atom</code> panics on any other name; <code>try_atom</code> returns an error, for names
+that come from input.
+</p>
+
+</div>
+</div>
+<div id="outline-container-org4cf9438" class="outline-3">
+<h3 id="org4cf9438">Parsing</h3>
+<div class="outline-text-3" id="text-org4cf9438">
+<p>
+Parsing transforms concrete syntax into abstract syntax, or produces an error
+in case of failure to do so.
+</p>
+
+<p>
+We will roll our own <a href="https://en.wikipedia.org/wiki/Recursive_descent_parser">recursive descent parser</a>. It encodes the binding
+power and the grouping of each connective, as follows:
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-right">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Connective</th>
+<th scope="col" class="org-right">Binding (1 = loosest)</th>
+<th scope="col" class="org-left">Grouping</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><code>&lt;=&gt;</code></td>
+<td class="org-right">1</td>
+<td class="org-left">left</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>=&gt;</code></td>
+<td class="org-right">2</td>
+<td class="org-left">right</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>\/</code></td>
+<td class="org-right">3</td>
+<td class="org-left">left</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>/\</code></td>
+<td class="org-right">4</td>
+<td class="org-left">left</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>~</code></td>
+<td class="org-right">5</td>
+<td class="org-left">prefix</td>
+</tr>
+</tbody>
+</table>
+
+<p id="iff-copies">
+The biconditional groups to the left, like \(\land\) and \(\lor\). Nothing is
+lost semantically, since \(\Leftrightarrow\) is associative: both groupings of
+\(p \Leftrightarrow q \Leftrightarrow r\) hold exactly when an even number of \(p, q, r\) are false.
+Keeping \(\Leftrightarrow\) as a node of its own also keeps chains of it small.
+Rewritten as \((p \Rightarrow q) \land (q \Rightarrow p)\), each \(\Leftrightarrow\) would
+mention both its operands twice, and a chain of \(n\) of them would copy some
+operands \(2^n\) times.
+</p>
+
+<p>
+Implication is the odd one out: grouping it to the right matches the usual
+reading of \(p \Rightarrow q \Rightarrow r\) as \(p \Rightarrow (q \Rightarrow r)\).
+Parentheses reset the binding: their contents parse as a complete formula.
+</p>
+
+<p>
+The parser follows this grammar, one method per production:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-text" id="org282ee97"><code>prop     → iff
+iff      → implies (IFF implies)*
+implies  → or (IMPLIES or)*
+or       → and (OR and)*
+and      → not (AND not)*
+not      → NOT not | atom
+atom     → IDENT | LPAREN prop RPAREN
+</code></pre>
+</div>
+
+<p>
+Each starred production loops over its operands: <code>iff</code>, <code>or</code> and <code>and</code>
+fold the chain to the left, <code>implies</code> folds it to the right.
+</p>
+
+<p>
+The uppercase words define <i>tokens</i>, that is, the words of the
+language. Operators are keywords in our case (we will not allow redefining
+them). How do we obtain tokens to parse? Through <i>lexing</i>!
+</p>
+</div>
+<div id="outline-container-org7d25a7c" class="outline-4">
+<h4 id="org7d25a7c">Lexer</h4>
+<div class="outline-text-4" id="text-org7d25a7c">
+<p>
+The lexer cuts the input into words and categorizes
+each one as a <i>token</i>. It skips whitespace, then reads the longest token<sup><a id="fnr.3" class="footref" href="#fn.3" role="doc-backlink">3</a></sup><span class="sidenote-number"></span><span class="sidenote">
+As in most programming languages, this is the <i>longest match</i> rule.
+</span>
+that starts at the current position: an operator such as <code>&lt;=&gt;</code> or <code>/\</code>, a
+parenthesis, or an identifier (a letter or <code>_</code>, followed by letters, digits
+or <code>_</code>). It repeats
+this until the end of the input. Whitespace is therefore optional between
+tokens: <code>~p</code> lexes as <code>NOT IDENT</code>, <code>(p /\ q)</code> as
+<code>LPAREN IDENT AND IDENT RPAREN</code>.
+</p>
+
+<details class="snippet"><summary>lib/syntax/lexer.rs</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>use core::fmt;
+use core::iter::Peekable;
+use core::str::CharIndices;
+
+use crate::syntax::ParseError;
+
+/// Words of the concrete syntax.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum Token {
+    /// Name of a propositional variable.
+    Ident(String),
+    /// Negation, `~`.
+    Not,
+    /// Conjunction, `/\`.
+    And,
+    /// Disjunction, `\/`.
+    Or,
+    /// Implication, `=&gt;`.
+    Implies,
+    /// Equivalence, `&lt;=&gt;`.
+    Iff,
+    /// Opening parenthesis, `(`.
+    LParen,
+    /// Closing parenthesis, `)`.
+    RParen,
+}
+
+impl fmt::Display for Token {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter&lt;'_&gt;) -&gt; fmt::Result {
+        f.write_str(match self {
+            Self::Ident(name) =&gt; name,
+            Self::Not =&gt; "~",
+            Self::And =&gt; "/\\",
+            Self::Or =&gt; "\\/",
+            Self::Implies =&gt; "=&gt;",
+            Self::Iff =&gt; "&lt;=&gt;",
+            Self::LParen =&gt; "(",
+            Self::RParen =&gt; ")",
+        })
+    }
+}
+
+/// A token and the byte offset it starts at.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Spanned {
+    /// Byte offset of the token's first character.
+    pub offset: usize,
+    /// The token.
+    pub token: Token,
+}
+
+/// Splits `input` into the tokens of the concrete syntax.
+///
+/// Whitespace separates tokens but is not required: operators are made of
+/// characters an identifier can never contain, so `(p/\q)` lexes as readily as
+/// `( p /\ q )`.
+pub(super) fn tokenize(input: &amp;str) -&gt; Result&lt;Vec&lt;Spanned&gt;, ParseError&gt; {
+    let mut tokens = Vec::new();
+    let mut chars = input.char_indices().peekable();
+
+    while let Some((offset, ch)) = chars.next() {
+        let token = match ch {
+            _ if ch.is_whitespace() =&gt; continue,
+            '(' =&gt; Token::LParen,
+            ')' =&gt; Token::RParen,
+            '~' =&gt; Token::Not,
+            '/' =&gt; {
+                expect(&amp;mut chars, "/\\", offset)?;
+                Token::And
+            }
+            '\\' =&gt; {
+                expect(&amp;mut chars, "\\/", offset)?;
+                Token::Or
+            }
+            '=' =&gt; {
+                expect(&amp;mut chars, "=&gt;", offset)?;
+                Token::Implies
+            }
+            '&lt;' =&gt; {
+                expect(&amp;mut chars, "&lt;=&gt;", offset)?;
+                Token::Iff
+            }
+            _ if is_ident_start(ch) =&gt; Token::Ident(ident(ch, &amp;mut chars)),
+            found =&gt; return Err(ParseError::UnexpectedChar { offset, found }),
+        };
+        tokens.push(Spanned { offset, token });
+    }
+
+    Ok(tokens)
+}
+
+/// Reports whether `name` is an identifier of the concrete syntax, so that an
+/// atom of that name prints as something the lexer reads back as one token.
+pub(super) fn is_identifier(name: &amp;str) -&gt; bool {
+    let mut chars = name.chars();
+    chars.next().is_some_and(is_ident_start) &amp;&amp; chars.all(is_ident_continue)
+}
+
+/// Consumes the rest of an identifier started by `first`.
+fn ident(first: char, chars: &amp;mut Peekable&lt;CharIndices&lt;'_&gt;&gt;) -&gt; String {
+    let mut name = String::from(first);
+    while let Some((_, ch)) = chars.next_if(|&amp;(_, next)| is_ident_continue(next)) {
+        name.push(ch);
+    }
+    name
+}
+
+/// Consumes the rest of `operator`, whose first character started at `offset`.
+fn expect(
+    chars: &amp;mut Peekable&lt;CharIndices&lt;'_&gt;&gt;,
+    operator: &amp;'static str,
+    offset: usize,
+) -&gt; Result&lt;(), ParseError&gt; {
+    for expected in operator.chars().skip(1) {
+        if chars.next_if(|&amp;(_, ch)| ch == expected).is_none() {
+            return Err(ParseError::IncompleteOperator { offset, operator });
+        }
+    }
+    Ok(())
+}
+
+/// Reports whether `ch` can start an identifier.
+fn is_ident_start(ch: char) -&gt; bool {
+    ch.is_alphabetic() || ch == '_'
+}
+
+/// Reports whether `ch` can continue an identifier.
+fn is_ident_continue(ch: char) -&gt; bool {
+    ch.is_alphanumeric() || ch == '_'
+}
+</code></pre>
+</div>
+</details>
+</div>
+</div>
+<div id="outline-container-org3ca220b" class="outline-4">
+<h4 id="org3ca220b">Parser</h4>
+<div class="outline-text-4" id="text-org3ca220b">
+<p>
+The parser implements the <a href="#org282ee97">grammar</a> above.
+</p>
+
+<details class="snippet"><summary>lib/syntax/parser.rs</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>use alloc::vec;
+use core::iter::Peekable;
+use core::result;
+use core::str::FromStr;
+
+use crate::syntax::lexer::{tokenize, Spanned, Token};
+use crate::syntax::{ParseError, PropFormula as F, TooDeep};
+
+/// Parses a formula from concrete syntax.
+///
+/// # Errors
+///
+/// Returns a [`ParseError`] locating the first character or token that does
+/// not fit the grammar, or [`ParseError::TooDeep`] when the nesting exceeds
+/// what the parser accepts.
+impl FromStr for F {
+    type Err = ParseError;
+
+    fn from_str(s: &amp;str) -&gt; Result&lt;Self&gt; {
+        let mut parser = Parser {
+            tokens: tokenize(s)?.into_iter().peekable(),
+            depth: 0,
+        };
+        let formula = parser.prop()?;
+
+        match parser.tokens.next() {
+            Some(Spanned { offset, token }) =&gt; Err(ParseError::UnexpectedToken {
+                offset,
+                found: token.to_string(),
+            }),
+            None =&gt; Ok(formula),
+        }
+    }
+}
+
+/// Result of a production of the grammar.
+type Result&lt;T&gt; = result::Result&lt;T, ParseError&gt;;
+
+/// Recursive descent parser over the token stream.
+///
+/// One method per production of the grammar, so the precedence of the
+/// connectives — `&lt;=&gt;` &lt; `=&gt;` &lt; `\/` &lt; `/\` &lt; `~` — is the order in which the
+/// methods call each other.  `=&gt;` associates to the right, every other binary
+/// connective to the left.
+struct Parser {
+    /// The tokens not consumed yet.
+    tokens: Peekable&lt;vec::IntoIter&lt;Spanned&gt;&gt;,
+    /// Number of [`Parser::nested`] calls in progress.
+    depth: usize,
+}
+
+impl Parser {
+    /// Consumes the current token if it is `token`, and returns its offset.
+    fn eat(&amp;mut self, token: &amp;Token) -&gt; Option&lt;usize&gt; {
+        self.tokens
+            .next_if(|spanned| spanned.token == *token)
+            .map(|spanned| spanned.offset)
+    }
+
+    /// Runs `production` one nesting level deeper, failing past
+    /// [`F::MAX_HEIGHT`].
+    ///
+    /// Negations and parentheses are the only productions that recurse;
+    /// counting them bounds the parser's own stack.  Each costs at most one
+    /// level of height in the formula it parses to: a `~` is a negation, and
+    /// the printer only parenthesises a binary connective.  So what the
+    /// printer writes for a formula at most [`F::MAX_HEIGHT`] high never
+    /// nests deeper than that, and parses back.
+    fn nested(&amp;mut self, offset: usize, production: fn(&amp;mut Self) -&gt; Result&lt;F&gt;) -&gt; Result&lt;F&gt; {
+        if self.depth == F::MAX_HEIGHT {
+            return Err(ParseError::TooDeep { offset });
+        }
+        self.depth = self.depth.saturating_add(1);
+        let result = production(self);
+        self.depth = self.depth.saturating_sub(1);
+        result
+    }
+
+    /// `prop ::= iff`.
+    fn prop(&amp;mut self) -&gt; Result&lt;F&gt; {
+        self.iff()
+    }
+
+    /// `iff ::= implies (&lt;=&gt; implies)*`, folded to the left.
+    fn iff(&amp;mut self) -&gt; Result&lt;F&gt; {
+        let mut formula = self.implies()?;
+        while let Some(offset) = self.eat(&amp;Token::Iff) {
+            formula = F::try_iff(formula, self.implies()?)
+                .map_err(|TooDeep| ParseError::TooDeep { offset })?;
+        }
+        Ok(formula)
+    }
+
+    /// `implies ::= or (=&gt; or)*`, folded to the right: `=&gt;` associates to the
+    /// right.
+    ///
+    /// A loop rather than a recursion on the right operand, so a chain of `=&gt;`
+    /// takes no nesting level of its own (see [`Parser::nested`]).
+    fn implies(&amp;mut self) -&gt; Result&lt;F&gt; {
+        let mut premises = Vec::new();
+        let mut formula = self.or()?;
+        while let Some(offset) = self.eat(&amp;Token::Implies) {
+            premises.push((formula, offset));
+            formula = self.or()?;
+        }
+        while let Some((premise, offset)) = premises.pop() {
+            formula = F::try_implies(premise, formula)
+                .map_err(|TooDeep| ParseError::TooDeep { offset })?;
+        }
+        Ok(formula)
+    }
+
+    /// `or ::= and (\/ and)*`, folded to the left.
+    fn or(&amp;mut self) -&gt; Result&lt;F&gt; {
+        let mut formula = self.and()?;
+        while let Some(offset) = self.eat(&amp;Token::Or) {
+            formula = F::try_or(formula, self.and()?)
+                .map_err(|TooDeep| ParseError::TooDeep { offset })?;
+        }
+        Ok(formula)
+    }
+
+    /// `and ::= not (/\ not)*`, folded to the left.
+    fn and(&amp;mut self) -&gt; Result&lt;F&gt; {
+        let mut formula = self.not()?;
+        while let Some(offset) = self.eat(&amp;Token::And) {
+            formula = F::try_and(formula, self.not()?)
+                .map_err(|TooDeep| ParseError::TooDeep { offset })?;
+        }
+        Ok(formula)
+    }
+
+    /// `not ::= ~ not | atom`.
+    fn not(&amp;mut self) -&gt; Result&lt;F&gt; {
+        match self.eat(&amp;Token::Not) {
+            Some(offset) =&gt; {
+                let formula = self.nested(offset, Self::not)?;
+                F::try_not(formula).map_err(|TooDeep| ParseError::TooDeep { offset })
+            }
+            None =&gt; self.atom(),
+        }
+    }
+
+    /// `atom ::= ident | ( prop )`.
+    fn atom(&amp;mut self) -&gt; Result&lt;F&gt; {
+        match self.tokens.next() {
+            // The lexer only makes identifiers, so the name needs no check.
+            Some(Spanned {
+                token: Token::Ident(name),
+                ..
+            }) =&gt; Ok(F::Atom { name }),
+            Some(Spanned {
+                offset,
+                token: Token::LParen,
+            }) =&gt; {
+                let formula = self.nested(offset, Self::prop)?;
+                if self.eat(&amp;Token::RParen).is_none() {
+                    return Err(ParseError::UnclosedParen { offset });
+                }
+                Ok(formula)
+            }
+            Some(Spanned { offset, token }) =&gt; Err(ParseError::UnexpectedToken {
+                offset,
+                found: token.to_string(),
+            }),
+            None =&gt; Err(ParseError::UnexpectedEnd),
+        }
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p id="implication-equivalence">
+The parser builds each connective node through the public constructors
+of <code>PropFormula</code>, as any other code would. It builds atoms directly: the
+lexer only makes identifiers, so their names need no check. <code>implies</code> and
+<code>iff</code> keep their connective as it is, rather than rewriting it with the
+other ones: the procedures of later parts have rules of their own for
+each.
+</p>
+
+<details class="snippet" open><summary>Implication and equivalence</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// Creates an implication formula, `lhs =&gt; rhs`.
+///
+/// It is kept as such, not rewritten into `~lhs \/ rhs`: the procedures
+/// that consume formulas have rules of their own for it.
+#[must_use]
+pub fn implies(lhs: Self, rhs: Self) -&gt; Self {
+    Self::or_panic(Self::try_implies(lhs, rhs))
+}
+
+/// Creates an equivalence formula, `lhs &lt;=&gt; rhs`.
+///
+/// It is kept as such, not rewritten into `(lhs =&gt; rhs) /\ (rhs =&gt; lhs)`,
+/// which would mention each operand twice and double the size of the
+/// formula at every nested `&lt;=&gt;`.
+#[must_use]
+pub fn iff(lhs: Self, rhs: Self) -&gt; Self {
+    Self::or_panic(Self::try_iff(lhs, rhs))
+}
+</code></pre>
+</div>
+</details>
+
+<div class="rust" id="org06c381f">
+<p>
+The parser calls the <code>try_</code> versions of the constructors, which return an
+error instead of panicking. It also refuses to nest deeper than
+<code>PropFormula::MAX_HEIGHT</code>, so that deeply nested input fails with
+<code>ParseError::TooDeep</code> instead of overflowing the stack.
+</p>
+
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-orgc4a2e46" class="outline-3">
+<h3 id="orgc4a2e46">Printing</h3>
+<div class="outline-text-3" id="text-orgc4a2e46">
+<p>
+Printing is the opposite transformation, from abstract to concrete
+syntax. The printer writes a pair of parentheses only where the parser
+needs it to rebuild the same tree.
+</p>
+
+
+<details class="snippet" open><summary>impl Display</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>impl fmt::Display for PropFormula {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter&lt;'_&gt;) -&gt; fmt::Result {
+        match self {
+            Self::Atom { name } =&gt; f.write_str(name),
+            Self::Not { formula } =&gt; {
+                f.write_str("~")?;
+                operand(f, formula, PREC_NOT)
+            }
+            Self::And { lhs, rhs } =&gt; binary(f, "/\\", PREC_AND, Assoc::Left, lhs, rhs),
+            Self::Or { lhs, rhs } =&gt; binary(f, "\\/", PREC_OR, Assoc::Left, lhs, rhs),
+            Self::Implies { lhs, rhs } =&gt; binary(f, "=&gt;", PREC_IMPLIES, Assoc::Right, lhs, rhs),
+            Self::Iff { lhs, rhs } =&gt; binary(f, "&lt;=&gt;", PREC_IFF, Assoc::Left, lhs, rhs),
+        }
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+Each connective has a binding power. An operand gets parentheses when it
+binds more loosely than its position requires. The operand on the side the
+parser does not group needs one more: the right operand of a connective
+that folds left, the left operand of <code>=&gt;</code>. So <code>p /\ (q /\ r)</code> and
+<code>(p =&gt; q) =&gt; r</code> keep their parentheses; <code>(p /\ q) /\ r</code> and
+<code>p =&gt; (q =&gt; r)</code> drop them.
+</p>
+
+<details class="snippet" open><summary>Parenthesising</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// Binding power of the connective at the root of `formula`.
+const fn precedence(formula: &amp;PropFormula) -&gt; u8 {
+    match formula {
+        PropFormula::Atom { .. } =&gt; PREC_ATOM,
+        PropFormula::Not { .. } =&gt; PREC_NOT,
+        PropFormula::And { .. } =&gt; PREC_AND,
+        PropFormula::Or { .. } =&gt; PREC_OR,
+        PropFormula::Implies { .. } =&gt; PREC_IMPLIES,
+        PropFormula::Iff { .. } =&gt; PREC_IFF,
+    }
+}
+
+/// Prints `lhs op rhs`, where `op` binds with power `prec` and groups as
+/// `assoc` says.
+fn binary(
+    f: &amp;mut fmt::Formatter&lt;'_&gt;,
+    op: &amp;str,
+    prec: u8,
+    assoc: Assoc,
+    lhs: &amp;PropFormula,
+    rhs: &amp;PropFormula,
+) -&gt; fmt::Result {
+    // An operand of the same power as `op` needs parentheses on the side the
+    // parser does not group: the right one for a connective folded to the
+    // left, the left one for `=&gt;`, which nests to the right.
+    let tighter = prec.saturating_add(1);
+    let (lhs_min, rhs_min) = match assoc {
+        Assoc::Left =&gt; (prec, tighter),
+        Assoc::Right =&gt; (tighter, prec),
+    };
+    operand(f, lhs, lhs_min)?;
+    write!(f, " {op} ")?;
+    operand(f, rhs, rhs_min)
+}
+
+/// Prints `formula` in a position that binds with power `min`, parenthesising
+/// it when it binds more loosely — exactly when omitting the parentheses would
+/// make the printed form parse back to a different tree.
+fn operand(f: &amp;mut fmt::Formatter&lt;'_&gt;, formula: &amp;PropFormula, min: u8) -&gt; fmt::Result {
+    if precedence(formula) &lt; min {
+        write!(f, "({formula})")
+    } else {
+        write!(f, "{formula}")
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<div class="rust" id="org9488374">
+<p>
+Printing implements the standard <code>Display</code> trait. Its <code>fmt::Result</code> only
+carries the errors of the formatter: printing has no error case of its own.
+</p>
+
+</div>
+</div>
+</div>
+<div id="outline-container-org780569d" class="outline-3">
+<h3 id="org780569d">Round trip</h3>
+<div class="outline-text-3" id="text-org780569d">
+<p>
+Printer and parser should be inverses. The strong form,
+<code>print(parse(s)) = s</code> for every string <code>s</code>, fails here. The weak form,
+<code>parse(print(f)) = f</code> for every formula <code>f</code>, holds, and the tests check
+it.
+</p>
+
+<p>
+For example, \((p \land q) \lor r\) parses to the same tree as
+\(p \land q \lor r\) but the string representation is different. If we accept
+parentheses but permit omitting them, we can only enforce the weaker
+relation. Associativity has the same effect: <code>p =&gt; (q =&gt; r)</code> prints as
+<code>p =&gt; q =&gt; r</code>, since <code>=&gt;</code> nests to the right.
+</p>
+
+<details class="snippet" open><summary>Weak round trip</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// Printing does not give back the string that was parsed: the printer drops
+/// the parentheses it does not need.
+#[rstest]
+#[case::redundant_parentheses(r"(p /\ q) \/ r", r"p /\ q \/ r")]
+#[case::implication_nests_to_the_right("p =&gt; (q =&gt; r)", "p =&gt; q =&gt; r")]
+fn printing_rewrites_the_string(#[case] input: &amp;str, #[case] printed: &amp;str) {
+    let formula = input.parse::&lt;F&gt;().expect("unexpected parse failure");
+    assert_eq!(formula.to_string(), printed);
+}
+
+/// The round trip holds on abstract syntax instead: what the printer writes
+/// parses back to the formula it was printed from.
+#[apply(props)]
+fn printing_then_parsing_keeps_the_tree(#[case] prop: &amp;str) {
+    let formula = prop.parse::&lt;F&gt;().expect("unexpected parse failure");
+    let printed = formula.to_string();
+    assert_eq!(
+        printed.parse::&lt;F&gt;().ok(),
+        Some(formula),
+        "printed as {printed}"
+    );
+}
+</code></pre>
+</div>
+</details>
+</div>
+</div>
+</div>
+<div id="outline-container-org9daab4f" class="outline-2">
+<h2 id="org9daab4f">Testing in Rust</h2>
+<div class="outline-text-2" id="text-org9daab4f">
+<p>
+This section covers the Rust testing tools of this part. It is neither
+compulsory nor exhaustive.
+</p>
+</div>
+<div id="outline-container-org6fe0fdd" class="outline-3">
+<h3 id="org6fe0fdd">Property-based tests with <code>proptest</code></h3>
+<div class="outline-text-3" id="text-org6fe0fdd">
+<p>
+The round trip is a <i>property</i>: it must hold for every formula.
+<a href="https://docs.rs/proptest">proptest</a> checks it on randomly generated
+formulas.
+</p>
+
+<details class="snippet"><summary>Round-trip property</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// Generates a formula of the core abstract syntax, built through the public
+/// constructors, all six connectives included.
+fn formula() -&gt; impl Strategy&lt;Value = F&gt; {
+    let atom = "[a-zA-Z_][a-zA-Z0-9_]{0,3}".prop_map(F::atom);
+
+    atom.prop_recursive(10, 48, 10, |inner| {
+        prop_oneof![
+            inner.clone().prop_map(F::not),
+            (inner.clone(), inner.clone()).prop_map(|(lhs, rhs)| F::and(lhs, rhs)),
+            (inner.clone(), inner.clone()).prop_map(|(lhs, rhs)| F::or(lhs, rhs)),
+            (inner.clone(), inner.clone()).prop_map(|(lhs, rhs)| F::implies(lhs, rhs)),
+            (inner.clone(), inner).prop_map(|(lhs, rhs)| F::iff(lhs, rhs)),
+        ]
+    })
+}
+
+proptest! {
+    // 4x the 256-case default: the generator branches five ways at each of five
+    // levels, so the shapes that stress the printer's parenthesisation are a
+    // small fraction of what it can emit.  `PROPTEST_CASES` still overrides it.
+    #![proptest_config(ProptestConfig { cases: 1024, ..ProptestConfig::default() })]
+
+    /// Printing then parsing is the identity on abstract syntax: the printer
+    /// must emit every parenthesis the parser needs to rebuild the same tree.
+    #[test]
+    fn print_then_parse_is_the_identity(formula in formula()) {
+        let printed = formula.to_string();
+        let reparsed = printed.parse::&lt;F&gt;();
+
+        proptest::prop_assert!(reparsed.is_ok(), "{printed} did not parse back: {:?}", reparsed.unwrap_err());
+        proptest::prop_assert_eq!(&amp;formula, &amp;reparsed.unwrap(), "printed as {}", printed);
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+The generator, <code>formula()</code>, returns a <code>Strategy</code> that builds formulas
+through the public constructors, all six connectives included.
+</p>
+
+<p>
+On failure, <code>proptest</code> <i>shrinks</i> the input to a smallest failing formula,
+and saves it in <code>tests/roundtrip.proptest-regressions</code>. This file should be
+committed since later runs replay its cases first.
+</p>
+</div>
+</div>
+<div id="outline-container-test-set" class="outline-3">
+<h3 id="test-set">Table-driven tests with <code>rstest</code></h3>
+<div class="outline-text-3" id="text-test-set">
+<p>
+<a href="https://docs.rs/rstest">rstest</a> turns one function into one test per
+<code>#[case]</code>, as <code>printing_rewrites_the_string</code> in the "Weak round trip"
+snippet <a href="#org780569d">above</a>. Unlike a loop, each case passes or fails on its own, under
+its own name: <code>cargo test case_2_implication_nests_to_the_right</code> runs only
+that case.
+</p>
+
+<p>
+To share cases between tests, <a href="https://docs.rs/rstest_reuse">rstest<sub>reuse</sub></a>
+declares them once as a <a href="https://docs.rs/rstest_reuse/latest/rstest_reuse/attr.template.html"><i>template</i></a>. The series declares its test
+propositions as a template:
+</p>
+
+<details class="snippet"><summary>Proposition set</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>pub(crate) const EXCLUDED_MIDDLE: &amp;str = r"p \/ ~p";
+pub(crate) const DOUBLE_NEGATION: &amp;str = "~~p &lt;=&gt; p";
+pub(crate) const PEIRCE: &amp;str = "((p =&gt; q) =&gt; p) =&gt; p";
+pub(crate) const CONTRAPOSITION: &amp;str = "(p =&gt; q) &lt;=&gt; (~q =&gt; ~p)";
+pub(crate) const DE_MORGAN: &amp;str = r"~(p /\ q) &lt;=&gt; ~p \/ ~q";
+pub(crate) const DISTRIBUTIVITY: &amp;str = r"p /\ (q \/ r) &lt;=&gt; p /\ q \/ p /\ r";
+pub(crate) const SYLLOGISM: &amp;str = r"(p =&gt; q) /\ (q =&gt; r) =&gt; p =&gt; r";
+pub(crate) const IMPLICATION: &amp;str = "p =&gt; q";
+pub(crate) const CONVERSE: &amp;str = "(p =&gt; q) =&gt; q =&gt; p";
+pub(crate) const EXCLUSIVE_OR: &amp;str = r"(p \/ q) /\ ~(p /\ q)";
+pub(crate) const CONTRADICTION: &amp;str = r"p /\ ~p";
+pub(crate) const SELF_NEGATION: &amp;str = "p &lt;=&gt; ~p";
+
+/// Runs a test once per proposition of the set.
+///
+/// The template is pasted where it is applied, so its cases name the
+/// propositions by their full path: a test file uses it after `mod common;`.
+#[template]
+#[rstest]
+#[case::excluded_middle(crate::common::EXCLUDED_MIDDLE)]
+#[case::double_negation(crate::common::DOUBLE_NEGATION)]
+#[case::peirce(crate::common::PEIRCE)]
+#[case::contraposition(crate::common::CONTRAPOSITION)]
+#[case::de_morgan(crate::common::DE_MORGAN)]
+#[case::distributivity(crate::common::DISTRIBUTIVITY)]
+#[case::syllogism(crate::common::SYLLOGISM)]
+#[case::implication(crate::common::IMPLICATION)]
+#[case::converse(crate::common::CONVERSE)]
+#[case::exclusive_or(crate::common::EXCLUSIVE_OR)]
+#[case::contradiction(crate::common::CONTRADICTION)]
+#[case::self_negation(crate::common::SELF_NEGATION)]
+pub(crate) fn props(#[case] prop: &amp;str) {}
+</code></pre>
+</div>
+</details>
+
+<p>
+A test takes them with <code>#[apply(props)]</code>. The template is a macro that
+pastes its <code>#[case]</code> lines into the applying file, hence the full
+<code>crate::common::</code> paths.
+</p>
+</div>
+</div>
+</div>
+<nav class="series-nav"><a class="series-next" href="truth-tables.html">Part 2: Truth tables and SAT →</a></nav>
+<div id="footnotes">
+<h2 class="footnotes">Footnotes: </h2>
+<div id="text-footnotes">
+
+<div class="footdef"><sup><a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
+has this more than covered in his <a href="https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning">Handbook of Practical Logic and Automated
+Reasoning</a>.
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.2" class="footnum" href="#fnr.2" role="doc-backlink">2</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+I could have used the term <i>smart</i> constructors, but this would have been
+overselling the smartness of what we do within the function bodies.
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.3" class="footnum" href="#fnr.3" role="doc-backlink">3</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+As in most programming languages, this is the <i>longest match</i> rule.
+</p></div></div>
+
+
+</div>
+</div></div>
+<div id="postamble" class="status">
+<footer class="site-footer">
+  <p>Richard Bonichon &middot;
+     <a href="https://github.com/rbonichon">github</a> &middot;
+     built with <a href="https://orgmode.org/manual/Publishing.html">org-publish</a></p>
+</footer>
+</div>
+</body>
+</html>

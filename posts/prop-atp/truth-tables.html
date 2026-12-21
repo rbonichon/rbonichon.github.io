@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- 2026-12-21 Mon 14:07 -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Truth tables and SAT</title>
+<meta name="generator" content="Org Mode" />
+<link rel="stylesheet" href="/css/tufte.css"/>
+<link rel="stylesheet" href="/css/site.css"/>
+<link rel="stylesheet" href="/css/hljs/github.min.css" media="(prefers-color-scheme: light)"/>
+<link rel="stylesheet" href="/css/hljs/github-dark.min.css" media="(prefers-color-scheme: dark)"/>
+<script defer src="/js/highlight.min.js"></script>
+<script defer src="/js/highlight-languages.min.js"></script>
+<script defer src="/js/highlight-init.js"></script>
+<script>
+  window.MathJax = {
+    tex: {
+      ams: {
+        multlineWidth: '85%'
+      },
+      tags: 'ams',
+      tagSide: 'right',
+      tagIndent: '.8em'
+    },
+    chtml: {
+      scale: 0.9,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    svg: {
+      scale: 0.9,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    output: {
+      font: 'mathjax-modern',
+      displayOverflow: 'overflow'
+    }
+  };
+</script>
+
+<script
+  id="MathJax-script"
+  async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<div id="preamble" class="status">
+<nav class="site-nav">
+  <span class="site-brand"><a href="/">RB</a></span>
+  <ul class="site-menu">
+    <li><a href="/about.html">About</a></li>
+    <li><a href="/posts/">Writing</a></li>
+    <li><a href="/teaching/">Teaching</a></li>
+    <li><a href="/resume.html">Resume</a></li>
+    <li><a href="/biblio.html">Publications</a></li>
+  </ul>
+</nav>
+</div>
+<div id="content" class="content">
+<header>
+<h1 class="title">Truth tables and SAT</h1>
+<p class="subtitle" role="doc-subtitle">Propositional theorem proving in Rust, part 2</p>
+</header><p>
+This is the second part of a blog series about automated theorem proving for
+propositional logic. In the <a href="syntax.html">first</a> installment, we covered the syntax: we can now
+write, parse and print formulas. This part gives them meaning, and uses it to
+define satisfiability and validity.
+</p>
+
+<p>
+This part builds the most basic decision procedure there is: the truth table.
+It answers every question about a formula by trying every valuation of its
+atoms. It is slow, but it is obviously right. Every later procedure of the
+series is checked against it.
+</p>
+
+<p>
+The code of this part is on the
+<a href="https://github.com/rbonichon/prop/tree/part-2-truth-tables"><code>part-2-truth-tables</code> branch</a>
+of the <code>prop</code> repository.
+</p>
+<div id="outline-container-orgb1e0586" class="outline-2">
+<h2 id="orgb1e0586">Valuations and evaluation</h2>
+<div class="outline-text-2" id="text-orgb1e0586">
+<p>
+A <i>valuation</i> gives a truth value, true or false, to each atom. Under a
+valuation, every formula gets a truth value too, computed from the truth
+values of its parts. Each connective has its own rule, which the following
+table gives for every valuation of \(p\) and \(q\) (0 is false, 1 is true):
+</p>
+
+<table class="truth-table">
+
+
+<colgroup>
+<col  class="org-right">
+
+<col  class="org-right">
+</colgroup>
+
+<colgroup>
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-right">\(p\)</th>
+<th scope="col" class="org-right">\(q\)</th>
+<th scope="col" class="org-right">\(\lnot p\)</th>
+<th scope="col" class="org-right">\(p \land q\)</th>
+<th scope="col" class="org-right">\(p \lor q\)</th>
+<th scope="col" class="org-right">\(p \Rightarrow q\)</th>
+<th scope="col" class="org-right">\(p \Leftrightarrow q\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-right">0</td>
+<td class="org-right">0</td>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+<td class="org-right">0</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+</tr>
+
+<tr>
+<td class="org-right">0</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+</tr>
+
+<tr>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+<td class="org-right">0</td>
+<td class="org-right">0</td>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+<td class="org-right">0</td>
+</tr>
+
+<tr>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Implication is the one that can surprise: \(p \Rightarrow q\) is false only when
+\(p\) is true and \(q\) false. A false premise makes it true, whatever \(q\) is<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup><span class="sidenote-number"></span><span class="sidenote">
+This row is the truth-table side of <i>ex falso quodlibet</i>: from a
+contradiction, anything follows. It is why proof assistants care so much about
+the soundness of their trusted kernel. One proof of a formula that is not
+valid is enough. Substituting true or false for its atoms, along a row that
+falsifies it, gives a proof of \(\bot\), and from \(\bot\) every formula follows.
+</span>.
+</p>
+
+<p>
+In the code, a valuation maps atom names to booleans:
+</p>
+
+<details class="snippet" open><summary>Valuation</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// Truth values of atoms, by name: an interpretation of the atoms of a
+/// formula, under which [`PropFormula::eval`] gives it a truth value.
+pub type Valuation = BTreeMap&lt;Var, bool&gt;;
+</code></pre>
+</div>
+</details>
+
+<p>
+Evaluating a formula needs a value for its atoms only. <code>atoms</code> collects them:
+</p>
+
+<details class="snippet" open><summary>Atoms</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The names of the atoms of the formula, each once, in sorted order, so
+/// that anything enumerated from them comes in the same order every time.
+#[must_use]
+pub fn atoms(&amp;self) -&gt; BTreeSet&lt;Var&gt; {
+    match self {
+        Self::Atom { name } =&gt; BTreeSet::from([name.clone()]),
+        Self::Not { formula } =&gt; formula.atoms(),
+        Self::And { lhs, rhs }
+        | Self::Or { lhs, rhs }
+        | Self::Implies { lhs, rhs }
+        | Self::Iff { lhs, rhs } =&gt; {
+            let mut atoms = lhs.atoms();
+            atoms.extend(rhs.atoms());
+            atoms
+        }
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+<code>eval</code> then follows the table above, one case per connective:
+</p>
+
+<details class="snippet" open><summary>Evaluation</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The truth value of the formula under `valuation`.
+///
+/// `None` when the evaluation needs an atom `valuation` has no value for.
+/// `/\`, `\/` and `=&gt;` stop at their left operand when it decides, as
+/// `&amp;&amp;` and `||` do, so `p /\ q` is false under `p = false` alone.
+#[must_use]
+pub fn eval(&amp;self, valuation: &amp;Valuation) -&gt; Option&lt;bool&gt; {
+    Some(match self {
+        Self::Atom { name } =&gt; *valuation.get(name)?,
+        Self::Not { formula } =&gt; !formula.eval(valuation)?,
+        Self::And { lhs, rhs } =&gt; lhs.eval(valuation)? &amp;&amp; rhs.eval(valuation)?,
+        Self::Or { lhs, rhs } =&gt; lhs.eval(valuation)? || rhs.eval(valuation)?,
+        Self::Implies { lhs, rhs } =&gt; !lhs.eval(valuation)? || rhs.eval(valuation)?,
+        Self::Iff { lhs, rhs } =&gt; lhs.eval(valuation)? == rhs.eval(valuation)?,
+    })
+}
+</code></pre>
+</div>
+</details>
+
+<div class="rust" id="org652fd04">
+<p>
+<code>Valuation</code> is a <code>BTreeMap</code> and <code>atoms</code> returns a <code>BTreeSet</code>, both sorted,
+rather than their hash-based counterparts: the atoms, and so the columns and
+rows of a truth table, come in the same order on every run.
+</p>
+
+<p>
+<code>eval</code> returns an <code>Option&lt;bool&gt;</code>: <code>None</code> when the valuation lacks an atom the
+evaluation needs, and the <code>?</code> operator passes that <code>None</code> up. <code>&amp;&amp;</code> and <code>||</code>
+stop at their left operand when it decides, so <code>p /\ q</code> is false under
+\(p = 0\) even when the valuation has no value for \(q\).
+</p>
+
+</div>
+</div>
+</div>
+<div id="outline-container-org6cd1541" class="outline-2">
+<h2 id="org6cd1541">Satisfiability and validity</h2>
+<div class="outline-text-2" id="text-org6cd1541">
+<p>
+A formula is <i>satisfiable</i> when it is true under at least one valuation,
+called a <i>model</i>, and <i>valid</i> when it is true under all of them. Its truth
+values over all valuations sort it into one of three kinds:
+</p>
+
+<ul class="org-ul">
+<li><i>valid</i>, or a <i>tautology</i>: true under every valuation;</li>
+<li><i>contingent</i>: true under some valuations, false under others;</li>
+<li><i>unsatisfiable</i>, or a <i>contradiction</i>: true under none.</li>
+</ul>
+
+<p>
+Valid and contingent formulas are the satisfiable ones. Validity and
+satisfiability reduce to each other: a formula \(f\) is valid exactly when
+\(\neg f\) is unsatisfiable. A valuation under which \(f\) is false, a
+<i>counterexample</i>, is a model of \(\neg f\).
+</p>
+
+<p>
+The following table shows one formula of each kind, all from the test set of
+the series. Peirce's law is valid. \((p \Rightarrow q) \Rightarrow q \Rightarrow p\),
+an implication implying its converse, is contingent. \(p \land \neg p\) is
+unsatisfiable.
+</p>
+
+<table class="truth-table">
+
+
+<colgroup>
+<col  class="org-right">
+
+<col  class="org-right">
+</colgroup>
+
+<colgroup>
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-right">\(p\)</th>
+<th scope="col" class="org-right">\(q\)</th>
+<th scope="col" class="org-right">\(((p \Rightarrow q) \Rightarrow p) \Rightarrow p\)</th>
+<th scope="col" class="org-right">\((p \Rightarrow q) \Rightarrow q \Rightarrow p\)</th>
+<th scope="col" class="org-right">\(p \land \lnot p\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-right">0</td>
+<td class="org-right">0</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+</tr>
+
+<tr>
+<td class="org-right">0</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+<td class="org-right">0</td>
+</tr>
+
+<tr>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+</tr>
+
+<tr>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">1</td>
+<td class="org-right">0</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Row 01 (\(p\) is false, \(q\) is true) is a counterexample to the second formula: \(p \Rightarrow q\) holds
+there, \(q\) holds, and \(p\) does not.
+</p>
+</div>
+</div>
+<div id="outline-container-org3da8fdd" class="outline-2">
+<h2 id="org3da8fdd">Truth tables</h2>
+<div class="outline-text-2" id="text-org3da8fdd">
+<p>
+A formula with \(n\) atoms has \(2^n\) valuations of them, one per row of its
+truth table. The rows come in binary counting order, the first atom being the
+most significant bit: 00, 01, 10, 11 for \(p\) and \(q\).
+</p>
+</div>
+<div id="outline-container-org7137133" class="outline-3">
+<h3 id="org7137133">Counting the rows</h3>
+<div class="outline-text-3" id="text-org7137133">
+<p>
+The obvious way to enumerate the rows is to count from \(0\) to \(2^n - 1\) and
+read the bits of each number:
+</p>
+
+<details class="snippet" open><summary>Valuations by counter</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The rows of the truth table of `atoms` by counting from 0 to `2^n`:
+/// row number `row` gives each atom a bit of `row`, the first atom the
+/// most significant.  The obvious version, bounded by the width of `u64`.
+fn valuations_by_counter(atoms: &amp;BTreeSet&lt;String&gt;) -&gt; impl Iterator&lt;Item = Valuation&gt; + '_ {
+    let count = atoms.len();
+    assert!(count &lt; 64, "{count} atoms: 2^{count} rows");
+    (0..1 &lt;&lt; count).map(move |row: u64| {
+        atoms
+            .iter()
+            .enumerate()
+            .map(|(index, atom)| (atom.clone(), (row &gt;&gt; (count - 1 - index)) &amp; 1 == 1))
+            .collect()
+    })
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+This version stops at 63 atoms, since <code>1 &lt;&lt; 64</code> overflows a <code>u64</code>. Reading the
+\(2^{64}\) rows of a 64-atom table would take about 585 years at a billion rows
+per second, so nobody does.
+</p>
+
+<p>
+We could make do with this limit and call it a day. But a search rarely needs
+every row. A conjunction of 100 atoms is false on its very first row, where
+every atom is false. The counter still panics on those 100 atoms before reading
+a single row.
+</p>
+
+<p>
+So we need a row without this limit: a bitvector.
+</p>
+</div>
+</div>
+<div id="outline-container-org46f2ed6" class="outline-3">
+<h3 id="org46f2ed6">A bitvector-based odometer</h3>
+<div class="outline-text-3" id="text-org46f2ed6">
+<p>
+The version the code keeps holds the current row as a bitvector. This bitvector
+is incremented like an odometer: from the right, a 1 becomes 0 and carries, a 0
+becomes 1 and stops. It produces the same rows in the same order, with no bound
+on the number of atoms.
+</p>
+
+<details class="snippet" open><summary>Valuations</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The valuations of `atoms`, one per row of their truth table, produced
+/// lazily.
+///
+/// The first atom is the most significant: the rows of `p` and `q` are 00,
+/// 01, 10 and 11.  No atoms make one row, the empty valuation.
+#[must_use]
+pub fn valuations(atoms: &amp;BTreeSet&lt;Var&gt;) -&gt; Valuations {
+    Valuations {
+        atoms: atoms.iter().cloned().collect(),
+        next: Some(Bits::zeros(atoms.len())),
+    }
+}
+
+/// The valuations of a set of atoms, from [`valuations`]: the rows of their
+/// truth table.
+///
+/// The current row is a vector of bits, packed in words and incremented like
+/// an odometer, so there is no bound on the number of atoms: a search can stop at the first
+/// row it needs long before the `2^n` rows of `n` atoms run out.
+#[derive(Debug, Clone)]
+pub struct Valuations {
+    /// The atoms, in column order.
+    atoms: Vec&lt;Var&gt;,
+    /// The bits of the next row, `None` once the last row is out.
+    next: Option&lt;Bits&gt;,
+}
+
+impl Iterator for Valuations {
+    type Item = Valuation;
+
+    fn next(&amp;mut self) -&gt; Option&lt;Valuation&gt; {
+        let mut row = self.next.take()?;
+        let valuation = self.atoms.iter().cloned().zip(row.iter()).collect();
+        // Wrapping back to all zeros means that was the last row.
+        if !row.increment() {
+            self.next = Some(row);
+        }
+        Some(valuation)
+    }
+}
+
+impl FusedIterator for Valuations {}
+</code></pre>
+</div>
+</details>
+
+<div class="rust" id="orgc7aba8f">
+<p>
+<code>Valuations</code> implements <code>Iterator</code>, so it produces rows only when asked: a
+<code>find</code> or an <code>any</code> on it reads rows until it has its answer and goes no
+further. <code>FusedIterator</code> promises that an exhausted iterator stays
+exhausted.
+</p>
+
+<p>
+A wider counter, <code>u128</code> or a big integer, would only move the limit, or add a
+dependency for what the odometer does in a few lines.
+</p>
+
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-checkers" class="outline-2">
+<h2 id="checkers">Satisfiability and validity checkers</h2>
+<div class="outline-text-2" id="text-checkers">
+<p>
+The checkers fall out of the enumeration, with <code>holds</code>, which says whether
+the formula is true on a row. <code>counterexample</code> looks for the
+first row that falsifies the formula, <code>is_tautology</code> checks there is none, and
+<code>is_satisfiable</code> looks for a row that satisfies it.
+</p>
+
+<details class="snippet" open><summary>Checkers</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// A valuation under which `formula` is false, the first in truth-table
+/// order, or `None` when it is a tautology.
+#[must_use]
+pub fn counterexample(formula: &amp;PropFormula) -&gt; Option&lt;Valuation&gt; {
+    valuations(&amp;formula.atoms()).find(|row| !holds(formula, row))
+}
+
+/// Whether `formula` is true under every valuation of its atoms.
+#[must_use]
+pub fn is_tautology(formula: &amp;PropFormula) -&gt; bool {
+    counterexample(formula).is_none()
+}
+
+/// Whether `formula` is true under some valuation of its atoms.
+#[must_use]
+pub fn is_satisfiable(formula: &amp;PropFormula) -&gt; bool {
+    valuations(&amp;formula.atoms()).any(|row| holds(formula, &amp;row))
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+Each stops at the first row that answers. The 100-atom conjunction is refuted
+on row 0. Similarly, a disjunction of 100 atoms is satisfied on row 1, where
+only the last atom is true. Only valid formulas, for <code>is_tautology</code>, or
+unsatisfiable ones, for <code>is_satisfiable</code>, need all \(2^n\) rows.
+</p>
+</div>
+</div>
+<div id="outline-container-prover" class="outline-2">
+<h2 id="prover">The <code>Prover</code> trait</h2>
+<div class="outline-text-2" id="text-prover">
+<p>
+Every decision procedure of the series answers the same two questions, so
+they share an interface. Each answer carries its evidence when there
+is one: a model for a satisfiable formula, a counterexample for an invalid one.
+Evidence is cheap to check: one evaluation tells whether a valuation is a model.
+</p>
+
+<details class="snippet" open><summary>Prover</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// Whether a formula is satisfiable.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SatStatus {
+    /// Satisfiable: the formula is true under this valuation, a model.
+    Sat(Valuation),
+    /// No valuation makes the formula true.
+    Unsat,
+}
+
+/// Whether a formula is valid.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ProofStatus {
+    /// Every valuation makes the formula true: it is a tautology.
+    Proved,
+    /// The formula is false under this valuation, a counterexample.
+    Countered(Valuation),
+}
+
+/// A decision procedure for one formula, given when the prover is built.
+///
+/// Each answer comes with its evidence where there is some: a model of a
+/// satisfiable formula, a counterexample to an invalid one.
+pub trait Prover {
+    /// Whether the formula is satisfiable.
+    fn sat(&amp;mut self) -&gt; SatStatus;
+
+    /// Whether the formula is valid.
+    fn prove(&amp;mut self) -&gt; ProofStatus;
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+<code>Proved</code> carries nothing: here, the only way to check it is to read the whole
+table again.
+</p>
+
+<p>
+The truth table is our first <code>Prover</code>. It reads the
+rows lazily and remembers the first row it finds true and the first it finds
+false. Whichever question comes second reads only the rows the first did not,
+and none at all when the first question already passed a row that answers the
+second.
+</p>
+
+<details class="snippet"><summary>TruthTable</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The truth table of a formula as a [`Prover`]: ground truth for the
+/// others, in time exponential in the number of atoms.
+///
+/// The rows are read lazily, and each answer reads only as many as it needs.
+/// Every row read on the way is remembered by its outcome: the first row
+/// found true is the model, the first found false the counterexample.  So
+/// whichever of [`Prover::sat`] and [`Prover::prove`] is asked second reads
+/// only rows the first did not, and none at all when the first met its
+/// witness on the way; repeating a question never reads a row again.
+#[derive(Debug, Clone)]
+pub struct TruthTable {
+    /// The formula decided.
+    formula: PropFormula,
+    /// The rows not read yet.
+    rows: Valuations,
+    /// The number of rows read so far.
+    rows_read: usize,
+    /// The first row read under which the formula is true.
+    model: Option&lt;Valuation&gt;,
+    /// The first row read under which the formula is false.
+    counterexample: Option&lt;Valuation&gt;,
+}
+
+impl TruthTable {
+    /// The truth table of `formula`, no row read yet.
+    #[must_use]
+    pub fn new(formula: PropFormula) -&gt; Self {
+        let rows = valuations(&amp;formula.atoms());
+        Self {
+            formula,
+            rows,
+            rows_read: 0,
+            model: None,
+            counterexample: None,
+        }
+    }
+
+    /// The number of rows read so far: what the answers have cost.
+    #[must_use]
+    pub const fn rows_read(&amp;self) -&gt; usize {
+        self.rows_read
+    }
+
+    /// Reads rows until `answered` holds or the rows run out, remembering
+    /// the first true and the first false row.
+    fn read_until(&amp;mut self, answered: fn(&amp;Self) -&gt; bool) {
+        while !answered(self) {
+            let Some(valuation) = self.rows.next() else {
+                return;
+            };
+            self.rows_read = self.rows_read.saturating_add(1);
+            let witness = if holds(&amp;self.formula, &amp;valuation) {
+                &amp;mut self.model
+            } else {
+                &amp;mut self.counterexample
+            };
+            if witness.is_none() {
+                *witness = Some(valuation);
+            }
+        }
+    }
+}
+
+impl From&lt;PropFormula&gt; for TruthTable {
+    /// [`TruthTable::new`].
+    fn from(formula: PropFormula) -&gt; Self {
+        Self::new(formula)
+    }
+}
+
+impl Prover for TruthTable {
+    fn sat(&amp;mut self) -&gt; SatStatus {
+        self.read_until(|table| table.model.is_some());
+        self.model.clone().map_or(SatStatus::Unsat, SatStatus::Sat)
+    }
+
+    fn prove(&amp;mut self) -&gt; ProofStatus {
+        self.read_until(|table| table.counterexample.is_some());
+        self.counterexample
+            .clone()
+            .map_or(ProofStatus::Proved, ProofStatus::Countered)
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<div class="rust" id="orgaa082d4">
+<p>
+<code>SatStatus</code> and <code>ProofStatus</code> are <code>#[non_exhaustive]</code>: later provers may add
+answers, such as giving up after a time limit, without breaking the code that
+matches on these enums. Outside the crate, a <code>match</code> on them needs a
+wildcard arm.
+</p>
+
+</div>
+</div>
+</div>
+<div id="outline-container-org1c31a7d" class="outline-2">
+<h2 id="org1c31a7d">Printing truth tables</h2>
+<div class="outline-text-2" id="text-org1c31a7d">
+<p>
+The tables of this post come from the code: <code>Printout</code> lays out the truth
+table of a few formulas over the union of their atoms<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup><span class="sidenote-number"></span><span class="sidenote">
+The example does more than it needs to: it writes <a href="https://orgmode.org">Org</a> tables with
+<a href="https://www.latex-project.org">TeX</a> headers for this blog. Its <code>--text</code> output is the plain version.
+</span>.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><code>cargo run --example truth_table -- '~p' 'p /\ q' 'p \/ q' 'p =&gt; q' 'p &lt;=&gt; q'
+</code></pre>
+</div>
+
+<details class="snippet"><summary>Truth table generator</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The lines of the org table of `formulas`.
+fn truth_table(formulas: &amp;[PropFormula]) -&gt; Vec&lt;String&gt; {
+    let table = Printout::new(formulas);
+    let atoms = table.atoms();
+
+    let mut groups = vec![String::new(); atoms.len().saturating_add(formulas.len())];
+    if let Some(last_atom) = atoms.len().checked_sub(1) {
+        set(&amp;mut groups, last_atom, "&gt;");
+    }
+    set(&amp;mut groups, atoms.len(), "&lt;");
+    set(&amp;mut groups, 0, "/");
+
+    let header: Vec&lt;String&gt; = atoms
+        .iter()
+        .map(|atom| format!("${atom}$"))
+        .chain(formulas.iter().map(|formula| format!("${}$", tex(formula))))
+        .collect();
+
+    let mut rows = vec![groups, header];
+    rows.extend(table.rows().map(|row| {
+        row.into_iter()
+            .map(|value| u8::from(value).to_string())
+            .collect()
+    }));
+    org(&amp;rows)
+}
+
+/// Puts `marker` in column `index` of the column-group row, if it exists.
+fn set(groups: &amp;mut [String], index: usize, marker: &amp;str) {
+    if let Some(cell) = groups.get_mut(index) {
+        marker.clone_into(cell);
+    }
+}
+
+/// `formula` in TeX: the connectives of the concrete syntax become
+/// `\lnot`, `\land`, `\lor`, `\Rightarrow` and `\Leftrightarrow`.
+fn tex(formula: &amp;PropFormula) -&gt; String {
+    formula
+        .to_string()
+        .replace("&lt;=&gt;", r"\Leftrightarrow")
+        .replace("=&gt;", r"\Rightarrow")
+        .replace(r"\/", r"\lor")
+        .replace(r"/\", r"\land")
+        .replace('~', r"\lnot ")
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+With <code>--text</code>, the example prints the same table as plain text for the
+terminal, with headers in the concrete syntax of part 1:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><code>cargo run --example truth_table -- --text 'p =&gt; q' '(p =&gt; q) =&gt; q =&gt; p'
+</code></pre>
+</div>
+
+<pre class="example" id="orgb851dc1">
+| p | q | p =&gt; q | (p =&gt; q) =&gt; q =&gt; p |
+| 0 | 0 |   1    |         1          |
+| 0 | 1 |   1    |         0          |
+| 1 | 0 |   0    |         1          |
+| 1 | 1 |   1    |         1          |
+</pre>
+</div>
+</div>
+<div id="outline-container-org4340843" class="outline-2">
+<h2 id="org4340843">Truth tables do not scale</h2>
+<div class="outline-text-2" id="text-org4340843">
+<p>
+Truth tables take time exponential in the number of atoms.
+</p>
+
+<p>
+Each new atom doubles the table: 10 atoms make about a thousand rows, 20 about
+a million, 30 about a billion. A truth table can stop early when it finds what
+it looks for. But for proving a formula valid, the
+question this series is about, it needs to read every row.
+</p>
+
+<p>
+The procedures of the next parts avoid most of this work. They do not look at
+valuations one by one; they transform the formula itself, and the <a href="normal-forms.html">normal
+forms</a> of the next part are where they start.
+</p>
+</div>
+</div>
+<div id="outline-container-org3c2f499" class="outline-2">
+<h2 id="org3c2f499">Testing in Rust</h2>
+<div class="outline-text-2" id="text-org3c2f499">
+<p>
+This section covers the tests of this part. It is neither compulsory nor
+exhaustive.
+</p>
+</div>
+<div id="outline-container-orgc051814" class="outline-3">
+<h3 id="orgc051814">Statuses in the test set</h3>
+<div class="outline-text-3" id="text-orgc051814">
+<p>
+The formulas of the test set from part 1 now carry their status: valid,
+contingent or unsatisfiable.
+</p>
+
+<details class="snippet"><summary>Proposition set</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// What the truth table of a proposition says about it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Status {
+    /// True under every valuation: a tautology.
+    Valid,
+    /// True under some valuations, false under others.
+    Contingent,
+    /// False under every valuation: a contradiction.
+    Unsat,
+}
+
+/// A proposition in concrete syntax, and its status.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Prop {
+    /// The proposition, in concrete syntax.
+    text: &amp;'static str,
+    /// What its truth table says about it.
+    status: Status,
+}
+
+impl Prop {
+    /// The proposition, in concrete syntax.
+    pub(crate) const fn text(self) -&gt; &amp;'static str {
+        self.text
+    }
+
+    /// What its truth table says about it.
+    pub(crate) const fn status(self) -&gt; Status {
+        self.status
+    }
+
+    /// A tautology.
+    const fn valid(text: &amp;'static str) -&gt; Self {
+        Self {
+            text,
+            status: Status::Valid,
+        }
+    }
+
+    /// A proposition neither valid nor unsatisfiable.
+    const fn contingent(text: &amp;'static str) -&gt; Self {
+        Self {
+            text,
+            status: Status::Contingent,
+        }
+    }
+
+    /// A contradiction.
+    const fn unsat(text: &amp;'static str) -&gt; Self {
+        Self {
+            text,
+            status: Status::Unsat,
+        }
+    }
+}
+
+pub(crate) const EXCLUDED_MIDDLE: Prop = Prop::valid(r"p \/ ~p");
+pub(crate) const DOUBLE_NEGATION: Prop = Prop::valid("~~p &lt;=&gt; p");
+pub(crate) const PEIRCE: Prop = Prop::valid("((p =&gt; q) =&gt; p) =&gt; p");
+pub(crate) const CONTRAPOSITION: Prop = Prop::valid("(p =&gt; q) &lt;=&gt; (~q =&gt; ~p)");
+pub(crate) const DE_MORGAN: Prop = Prop::valid(r"~(p /\ q) &lt;=&gt; ~p \/ ~q");
+pub(crate) const DISTRIBUTIVITY: Prop = Prop::valid(r"p /\ (q \/ r) &lt;=&gt; p /\ q \/ p /\ r");
+pub(crate) const SYLLOGISM: Prop = Prop::valid(r"(p =&gt; q) /\ (q =&gt; r) =&gt; p =&gt; r");
+pub(crate) const IMPLICATION: Prop = Prop::contingent("p =&gt; q");
+pub(crate) const CONVERSE: Prop = Prop::contingent("(p =&gt; q) =&gt; q =&gt; p");
+pub(crate) const EXCLUSIVE_OR: Prop = Prop::contingent(r"(p \/ q) /\ ~(p /\ q)");
+pub(crate) const CONTRADICTION: Prop = Prop::unsat(r"p /\ ~p");
+pub(crate) const SELF_NEGATION: Prop = Prop::unsat("p &lt;=&gt; ~p");
+
+/// Runs a test once per proposition of the set.
+///
+/// The template is pasted where it is applied, so its cases name the
+/// propositions by their full path: a test file uses it after `mod common;`.
+#[template]
+#[rstest]
+#[case::excluded_middle(crate::common::EXCLUDED_MIDDLE)]
+#[case::double_negation(crate::common::DOUBLE_NEGATION)]
+#[case::peirce(crate::common::PEIRCE)]
+#[case::contraposition(crate::common::CONTRAPOSITION)]
+#[case::de_morgan(crate::common::DE_MORGAN)]
+#[case::distributivity(crate::common::DISTRIBUTIVITY)]
+#[case::syllogism(crate::common::SYLLOGISM)]
+#[case::implication(crate::common::IMPLICATION)]
+#[case::converse(crate::common::CONVERSE)]
+#[case::exclusive_or(crate::common::EXCLUSIVE_OR)]
+#[case::contradiction(crate::common::CONTRADICTION)]
+#[case::self_negation(crate::common::SELF_NEGATION)]
+pub(crate) fn props(#[case] prop: Prop) {}
+</code></pre>
+</div>
+</details>
+
+<p>
+The truth table checks every label:
+</p>
+
+<details class="snippet" open><summary>Status check</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The truth table agrees with the status of every proposition of the set.
+#[apply(props)]
+fn the_truth_table_confirms_the_status(#[case] prop: Prop) {
+    let formula = prop.text().parse::&lt;F&gt;().expect("unexpected parse failure");
+    let status = match (is_tautology(&amp;formula), is_satisfiable(&amp;formula)) {
+        (true, _) =&gt; Status::Valid,
+        (false, true) =&gt; Status::Contingent,
+        (false, false) =&gt; Status::Unsat,
+    };
+    assert_eq!(status, prop.status(), "{}", prop.text());
+}
+</code></pre>
+</div>
+</details>
+</div>
+</div>
+<div id="outline-container-org7a9f1bb" class="outline-3">
+<h3 id="org7a9f1bb">Validity against satisfiability</h3>
+<div class="outline-text-3" id="text-org7a9f1bb">
+<p>
+The duality between validity and satisfiability is a property, checked on
+random formulas over four atoms, at most 16 rows each:
+</p>
+
+<details class="snippet" open><summary>Tautology and satisfiability</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// A formula is a tautology exactly when its negation is unsatisfiable.
+#[test]
+fn tautology_is_unsatisfiable_negation(formula in formula()) {
+    let tautology = is_tautology(&amp;formula);
+    proptest::prop_assert_eq!(tautology, !is_satisfiable(&amp;F::not(formula)));
+}
+</code></pre>
+</div>
+</details>
+</div>
+</div>
+</div>
+<nav class="series-nav"><a class="series-prev" href="syntax.html">← Part 1: Syntax, parsing and pretty-printing</a><a class="series-next" href="normal-forms.html">Part 3: Normal forms →</a></nav>
+<div id="footnotes">
+<h2 class="footnotes">Footnotes: </h2>
+<div id="text-footnotes">
+
+<div class="footdef"><sup><a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+This row is the truth-table side of <i>ex falso quodlibet</i>: from a
+contradiction, anything follows. It is why proof assistants care so much about
+the soundness of their trusted kernel. One proof of a formula that is not
+valid is enough. Substituting true or false for its atoms, along a row that
+falsifies it, gives a proof of \(\bot\), and from \(\bot\) every formula follows.
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.2" class="footnum" href="#fnr.2" role="doc-backlink">2</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+The example does more than it needs to: it writes <a href="https://orgmode.org">Org</a> tables with
+<a href="https://www.latex-project.org">TeX</a> headers for this blog. Its <code>--text</code> output is the plain version.
+</p></div></div>
+
+
+</div>
+</div></div>
+<div id="postamble" class="status">
+<footer class="site-footer">
+  <p>Richard Bonichon &middot;
+     <a href="https://github.com/rbonichon">github</a> &middot;
+     built with <a href="https://orgmode.org/manual/Publishing.html">org-publish</a></p>
+</footer>
+</div>
+</body>
+</html>

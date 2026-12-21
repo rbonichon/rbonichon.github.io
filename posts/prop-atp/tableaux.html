@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- 2026-12-21 Mon 14:07 -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tableaux</title>
+<meta name="generator" content="Org Mode" />
+<link rel="stylesheet" href="/css/tufte.css"/>
+<link rel="stylesheet" href="/css/site.css"/>
+<link rel="stylesheet" href="/css/hljs/github.min.css" media="(prefers-color-scheme: light)"/>
+<link rel="stylesheet" href="/css/hljs/github-dark.min.css" media="(prefers-color-scheme: dark)"/>
+<script defer src="/js/highlight.min.js"></script>
+<script defer src="/js/highlight-languages.min.js"></script>
+<script defer src="/js/highlight-init.js"></script>
+<script>
+  window.MathJax = {
+    tex: {
+      ams: {
+        multlineWidth: '85%'
+      },
+      tags: 'ams',
+      tagSide: 'right',
+      tagIndent: '.8em'
+    },
+    chtml: {
+      scale: 0.9,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    svg: {
+      scale: 0.9,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    output: {
+      font: 'mathjax-modern',
+      displayOverflow: 'overflow'
+    }
+  };
+</script>
+
+<script
+  id="MathJax-script"
+  async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<div id="preamble" class="status">
+<nav class="site-nav">
+  <span class="site-brand"><a href="/">RB</a></span>
+  <ul class="site-menu">
+    <li><a href="/about.html">About</a></li>
+    <li><a href="/posts/">Writing</a></li>
+    <li><a href="/teaching/">Teaching</a></li>
+    <li><a href="/resume.html">Resume</a></li>
+    <li><a href="/biblio.html">Publications</a></li>
+  </ul>
+</nav>
+</div>
+<div id="content" class="content">
+<header>
+<h1 class="title">Tableaux</h1>
+<p class="subtitle" role="doc-subtitle">Propositional theorem proving in Rust, part 4</p>
+</header><p>
+This is the fourth part of a blog series about automated theorem proving for
+propositional logic. The previous installments covered <a href="syntax.html">syntax</a>, <a href="truth-tables.html">truth tables and
+satisfiability</a> and <a href="normal-forms.html">normal forms</a>.
+</p>
+
+<p>
+This part builds the method of <i>analytic tableaux</i>, the first prover of the
+series that does not enumerate valuations. We write it twice. The first
+version is the normal forms of part 3 in disguise, correct, short and slow.
+The second grows the same tableau lazily and stops as soon as it knows.
+</p>
+
+<p>
+The code of this part is on the
+<a href="https://github.com/rbonichon/prop/tree/part-4-tableaux"><code>part-4-tableaux</code> branch</a>
+of the <code>prop</code> repository.
+</p>
+<div id="outline-container-org27b0116" class="outline-2">
+<h2 id="org27b0116">Proving by refutation</h2>
+<div class="outline-text-2" id="text-org27b0116">
+<p>
+A tableau proves a formula \(f\) valid by showing that \(\neg f\) has no model.
+It looks for a valuation that makes \(f\) false, and fails in every possible
+way. When the search succeeds instead, what it found is a counterexample to
+\(f\). Run on \(f\) itself, the same search decides satisfiability, and what it
+finds is a model.
+</p>
+</div>
+</div>
+<div id="outline-container-org813c16e" class="outline-2">
+<h2 id="org813c16e">Tableaux</h2>
+<div class="outline-text-2" id="text-org813c16e">
+<p>
+A tableau works on <i>signed</i> formulas. \(\mathsf{T}\,A\) asserts that \(A\) is
+true, \(\mathsf{F}\,A\) that it is false. Signs stand in for negation, so the
+search never builds \(\neg f\). To refute \(f\), it starts from
+\(\mathsf{F}\,f\).
+</p>
+</div>
+<div id="outline-container-org56ee6ff" class="outline-3">
+<h3 id="org56ee6ff">Expansion rules</h3>
+<div class="outline-text-3" id="text-org56ee6ff">
+<p>
+Applying the rules grows a tree, and each path from its root is a <i>branch</i>.
+Each signed formula that is not a literal expands by one rule. An <i>α-rule</i>
+asserts all of its parts; \(\mathsf{T}\,(A \land B)\) needs both \(A\) and \(B\)
+true. A <i>β-rule</i> offers a choice. \(\mathsf{T}\,(A \lor B)\) needs \(A\) true or
+\(B\) true, and the search must try both.
+</p>
+
+<table class="syntax-table">
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Alpha rules extend the branch</th>
+<th scope="col" class="org-left">Beta rules split it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">\(\mathsf{T}\,\neg A\): \(\mathsf{F}\,A\)</td>
+<td class="org-left">\(\mathsf{T}\,(A \lor B)\): \(\mathsf{T}\,A \mid \mathsf{T}\,B\)</td>
+</tr>
+
+<tr>
+<td class="org-left">\(\mathsf{F}\,\neg A\): \(\mathsf{T}\,A\)</td>
+<td class="org-left">\(\mathsf{F}\,(A \land B)\): \(\mathsf{F}\,A \mid \mathsf{F}\,B\)</td>
+</tr>
+
+<tr>
+<td class="org-left">\(\mathsf{T}\,(A \land B)\): \(\mathsf{T}\,A, \mathsf{T}\,B\)</td>
+<td class="org-left">\(\mathsf{T}\,(A \Rightarrow B)\): \(\mathsf{F}\,A \mid \mathsf{T}\,B\)</td>
+</tr>
+
+<tr>
+<td class="org-left">\(\mathsf{F}\,(A \lor B)\): \(\mathsf{F}\,A, \mathsf{F}\,B\)</td>
+<td class="org-left">\(\mathsf{T}\,(A \Leftrightarrow B)\): \(\mathsf{T}\,A, \mathsf{T}\,B \mid \mathsf{F}\,A, \mathsf{F}\,B\)</td>
+</tr>
+
+<tr>
+<td class="org-left">\(\mathsf{F}\,(A \Rightarrow B)\): \(\mathsf{T}\,A, \mathsf{F}\,B\)</td>
+<td class="org-left">\(\mathsf{F}\,(A \Leftrightarrow B)\): \(\mathsf{T}\,A, \mathsf{F}\,B \mid \mathsf{F}\,A, \mathsf{T}\,B\)</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+These are the rules of the <a href="normal-forms.html#nnf">negation normal form</a>, read with signs.
+\(\mathsf{F}\,(A \land B)\) is \(\neg (A \land B)\), which becomes
+\(\neg A \lor \neg B\), a choice.
+</p>
+</div>
+</div>
+<div id="outline-container-org417050a" class="outline-3">
+<h3 id="org417050a">Closed and open branches</h3>
+<div class="outline-text-3" id="text-org417050a">
+<p>
+An α-rule extends the current branch, a β-rule splits it in two. Each branch
+collects literals. A branch that holds a literal and its opposite,
+\(\mathsf{T}\,p\) and \(\mathsf{F}\,p\), asserts something impossible. It
+<i>closes</i>, and the search abandons it. A branch that stays open once every
+formula on it is expanded describes a model. Its literals give the atoms
+their values.
+</p>
+
+<p>
+So \(f\) is valid when every branch of the tableau of \(\mathsf{F}\,f\) closes,
+and satisfiable when the tableau of \(\mathsf{T}\,f\) keeps a branch open.
+</p>
+
+<p>
+Peirce's law shows a closed tableau. The tableau of
+\(\mathsf{F}\,(((p \Rightarrow q) \Rightarrow p) \Rightarrow p)\) splits once,
+and both branches close on \(p\):
+</p>
+
+<div class="org-src-container">
+<pre class="src src-text"><code>F (((p =&gt; q) =&gt; p) =&gt; p)
+T ((p =&gt; q) =&gt; p)
+F p
+├── F (p =&gt; q)
+│   T p
+│   F q
+│   closed: T p, F p
+└── T p
+    closed: T p, F p
+</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-orgd0172c6" class="outline-2">
+<h2 id="orgd0172c6">A slow tableau: DNF and closure</h2>
+<div class="outline-text-2" id="text-orgd0172c6">
+<p>
+The branches of a fully expanded tableau come from part 3. Each branch is a
+conjunction of literals, and the tableau is their disjunction, the
+<a href="normal-forms.html">DNF</a> of the formula computed by distribution. Closing a branch is the
+<a href="normal-forms.html#simplification">simplification</a> of part 3, which drops a conjunction holding a literal and
+its opposite.
+</p>
+
+<p>
+So part 3 already holds a tableau prover. <code>ThroughDnf</code> builds the DNF of the
+formula and the DNF of its negation, by distribution, when it is created.
+<code>sat</code> then looks for an open branch, a conjunction without a literal and its
+opposite, in the first. <code>prove</code> looks for one in the second.
+</p>
+
+<details class="snippet" open><summary>Tableaux through the DNF</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The tableaux of a formula in two steps, the slow way: build every branch,
+/// then close them.
+///
+/// The branches of a fully expanded tableau are the conjunctions of the DNF
+/// of part 3.  [`ThroughDnf::try_new`] builds them all, by distribution,
+/// for the formula and for its negation; [`Prover::sat`] and
+/// [`Prover::prove`] then look for one without a literal and its opposite.
+/// The verdicts are those of [`Tableaux`](super::Tableaux), though the evidence
+/// can differ: the open branch found first is the first set of the DNF in its
+/// order, not the first open branch of the lazy search.  And every branch is
+/// built, even when the first one settles the question or when a contradiction
+/// high in the tree would have closed thousands at once.
+#[derive(Debug, Clone)]
+pub struct ThroughDnf {
+    /// The formula decided.
+    formula: PropFormula,
+    /// The branches of the tableau of the formula.
+    branches: Dnf,
+    /// The branches of the tableau of its negation.
+    negation: Dnf,
+}
+
+impl ThroughDnf {
+    /// Builds every branch of the tableaux of `formula` and of its negation.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`TooLarge`] when the NNF or the DNF of the formula or of its
+    /// negation would be larger than [`Nnf::MAX_SIZE`].
+    pub fn try_new(formula: PropFormula) -&gt; Result&lt;Self, TooLarge&gt; {
+        let branches = Dnf::by_distribution(&amp;Nnf::try_from(&amp;formula)?)?;
+        let negation = Dnf::by_distribution(&amp;Nnf::negation_of(&amp;formula)?)?;
+        Ok(Self {
+            formula,
+            branches,
+            negation,
+        })
+    }
+
+    /// The number of branches built, repeated ones merged as the DNF merges
+    /// them: what the answers cost, whatever the questions.
+    #[must_use]
+    pub fn branches(&amp;self) -&gt; usize {
+        self.branches
+            .conjunctions()
+            .len()
+            .saturating_add(self.negation.conjunctions().len())
+    }
+
+    /// The valuation of the first branch of `dnf` without a literal and its
+    /// opposite, or `None` when they all close.
+    fn open(&amp;self, dnf: &amp;Dnf) -&gt; Option&lt;Valuation&gt; {
+        dnf.conjunctions()
+            .iter()
+            .find(|branch| !complementary(branch))
+            .map(|open| {
+                let literals = open.iter().map(|literal| (literal.name(), literal.sign()));
+                model(&amp;self.formula, literals)
+            })
+    }
+}
+
+impl TryFrom&lt;PropFormula&gt; for ThroughDnf {
+    type Error = TooLarge;
+
+    /// [`ThroughDnf::try_new`].
+    fn try_from(formula: PropFormula) -&gt; Result&lt;Self, TooLarge&gt; {
+        Self::try_new(formula)
+    }
+}
+
+impl Prover for ThroughDnf {
+    fn sat(&amp;mut self) -&gt; SatStatus {
+        self.open(&amp;self.branches)
+            .map_or(SatStatus::Unsat, SatStatus::Sat)
+    }
+
+    fn prove(&amp;mut self) -&gt; ProofStatus {
+        self.open(&amp;self.negation)
+            .map_or(ProofStatus::Proved, ProofStatus::Countered)
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+It is correct, and slow, because it builds every branch before looking at
+any. The
+conjunction \((q_0 \lor r_0) \land \dots \land (q_{n-1} \lor r_{n-1})\) has a
+DNF of \(2^n\) conjunctions, all built to find that the first one is already
+a model. Past <code>Nnf::MAX_SIZE</code> literals, <code>ThroughDnf::try_new</code> refuses to
+build them and returns <code>TooLarge</code>.
+</p>
+</div>
+</div>
+<div id="outline-container-orgafcf140" class="outline-2">
+<h2 id="orgafcf140">A lazy tableau</h2>
+<div class="outline-text-2" id="text-orgafcf140">
+<p>
+The second version grows the tableau one branch at a time, depth first. It
+closes a branch the moment it holds a literal and its opposite, without
+expanding the rest, and stops at the first branch that stays open. On the
+conjunction of 20 pairs, it finds the model \(q_0, \dots, q_{19}\) on its
+leftmost branch after 21 expansions. The first is the root; the others are
+the left sides of the 20 splits.
+</p>
+</div>
+<div id="outline-container-orgbdde69d" class="outline-3">
+<h3 id="orgbdde69d">Signed formulas and rules</h3>
+<div class="outline-text-3" id="text-orgbdde69d">
+<p>
+The signs of the <a href="normal-forms.html#literals">literals of part 3</a>, <code>Sign::Positive</code> and
+<code>Sign::Negative</code>, are the \(\mathsf{T}\) and \(\mathsf{F}\) of the tableau. Part
+3 put them on atom names. The tableau puts them on formulas borrowed from the
+input. A rule says what a signed formula does to its branch. It adds a
+literal (a signed atom name), adds an α-rule's parts, or splits into a
+β-rule's two sides.
+</p>
+
+<details class="snippet" open><summary>Signed formulas</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// A formula with a sign.
+///
+/// Signs stand in for negation: the rules never build `~formula`, they flip
+/// the sign instead, and borrow every subformula from the input.
+type SignedFormula&lt;'formula&gt; = Signed&lt;&amp;'formula PropFormula&gt;;
+
+/// What a signed formula does to its branch.
+#[derive(Debug)]
+enum Rule&lt;'formula&gt; {
+    /// A literal, a signed atom's name: the branch holds it, and closes if it
+    /// holds its opposite.
+    Literal(Signed&lt;&amp;'formula str&gt;),
+    /// An α-rule: the branch gets all of these.
+    Alpha(Vec&lt;SignedFormula&lt;'formula&gt;&gt;),
+    /// A β-rule: the branch splits, one side gets the first group, the other
+    /// side the second.
+    Beta(Vec&lt;SignedFormula&lt;'formula&gt;&gt;, Vec&lt;SignedFormula&lt;'formula&gt;&gt;),
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+<code>rule</code> is the table above, with dual rows sharing an arm. A negation flips
+the sign, <code>!sign</code>, and leaves the formula as it is.
+</p>
+
+<details class="snippet" open><summary>Expansion rules</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The rule that expands `signed`.
+fn rule(signed: SignedFormula&lt;'_&gt;) -&gt; Rule&lt;'_&gt; {
+    let sign = signed.sign();
+    match (sign, *signed.value()) {
+        (_, PropFormula::Atom { name }) =&gt; Rule::Literal(Signed::new(sign, name)),
+        (_, PropFormula::Not { formula: negated }) =&gt; {
+            Rule::Alpha(vec![Signed::new(!sign, negated)])
+        }
+        // Both operands are one formula: keep one copy, never split.
+        (_, PropFormula::And { lhs, rhs } | PropFormula::Or { lhs, rhs }) if same(lhs, rhs) =&gt; {
+            Rule::Alpha(vec![Signed::new(sign, lhs)])
+        }
+        (Sign::Positive, PropFormula::And { lhs, rhs })
+        | (Sign::Negative, PropFormula::Or { lhs, rhs }) =&gt; {
+            Rule::Alpha(vec![Signed::new(sign, lhs), Signed::new(sign, rhs)])
+        }
+        (Sign::Negative, PropFormula::Implies { lhs, rhs }) =&gt; {
+            Rule::Alpha(vec![positive(lhs), negative(rhs)])
+        }
+        (Sign::Positive, PropFormula::Or { lhs, rhs })
+        | (Sign::Negative, PropFormula::And { lhs, rhs }) =&gt; {
+            Rule::Beta(vec![Signed::new(sign, lhs)], vec![Signed::new(sign, rhs)])
+        }
+        (Sign::Positive, PropFormula::Implies { lhs, rhs }) =&gt; {
+            Rule::Beta(vec![negative(lhs)], vec![positive(rhs)])
+        }
+        (Sign::Positive, PropFormula::Iff { lhs, rhs }) =&gt; Rule::Beta(
+            vec![positive(lhs), positive(rhs)],
+            vec![negative(lhs), negative(rhs)],
+        ),
+        (Sign::Negative, PropFormula::Iff { lhs, rhs }) =&gt; Rule::Beta(
+            vec![positive(lhs), negative(rhs)],
+            vec![negative(lhs), positive(rhs)],
+        ),
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+One arm is not in the table. Since <a href="normal-forms.html#sharing">part 3</a>, operands can be shared, and
+\(A \land A\) and \(A \lor A\) both mean \(A\). When both operands are one formula,
+the rule keeps one of them, as an α-rule, and never splits. A disjunction
+doubled \(n\) times would otherwise split into \(2^n\) branches; \(p \land \neg p\)
+doubled 64 times is refuted in one expansion.
+</p>
+</div>
+</div>
+<div id="outline-container-org7eb3591" class="outline-3">
+<h3 id="org7eb3591">Branches</h3>
+<div class="outline-text-3" id="text-org7eb3591">
+<p>
+A branch keeps the formulas it has yet to expand, the literals it holds, and
+the β-rules it has met. It applies every α-rule before any β-rule. An α-rule
+never splits, and the literals it adds may close the branch before a split
+doubles the work. The tableau is a stack of branches; a split pushes both
+sides, and the left one is expanded first.
+</p>
+
+<details class="snippet" open><summary>Branches</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The literals of a branch: the sign of each atom, by name.
+type Literals&lt;'formula&gt; = BTreeMap&lt;&amp;'formula str, Sign&gt;;
+
+/// The two sides of a β-rule.
+type Split&lt;'formula&gt; = (Vec&lt;SignedFormula&lt;'formula&gt;&gt;, Vec&lt;SignedFormula&lt;'formula&gt;&gt;);
+
+/// A branch of the tableau being expanded.
+#[derive(Debug, Clone)]
+struct Branch&lt;'formula&gt; {
+    /// Signed formulas not looked at yet; the β-rules among them move to
+    /// `deferred` when popped.
+    pending: Vec&lt;SignedFormula&lt;'formula&gt;&gt;,
+    /// The β-rules met, put off until no α-rule is left, to split late.
+    deferred: Vec&lt;Split&lt;'formula&gt;&gt;,
+    /// The literals on the branch: the sign of each atom it holds.
+    literals: Literals&lt;'formula&gt;,
+}
+
+/// Where a branch stands once expanded as far as it goes without splitting.
+#[derive(Debug)]
+enum Expanded&lt;'formula&gt; {
+    /// It holds a literal and its opposite.
+    Closed,
+    /// It is fully expanded and open: its literals describe a model.
+    Open,
+    /// It must split on this β-rule to go on.
+    Split(Split&lt;'formula&gt;),
+}
+
+impl&lt;'formula&gt; Branch&lt;'formula&gt; {
+    /// Expands the branch as far as it goes without splitting.
+    fn expand(&amp;mut self) -&gt; Expanded&lt;'formula&gt; {
+        while let Some(signed) = self.pending.pop() {
+            match rule(signed) {
+                Rule::Literal(literal) =&gt; {
+                    let sign = literal.sign();
+                    if self.literals.insert(literal.value(), sign) == Some(!sign) {
+                        return Expanded::Closed;
+                    }
+                }
+                Rule::Alpha(parts) =&gt; self.pending.extend(parts),
+                Rule::Beta(left, right) =&gt; self.deferred.push((left, right)),
+            }
+        }
+        self.deferred.pop().map_or(Expanded::Open, Expanded::Split)
+    }
+}
+
+/// The literals of an open branch of the tableau of `signed`, the first found
+/// depth first, or `None` when every branch closes; with the number of
+/// expansions on the way: the root, and each side of a split explored.
+fn open_branch(signed: SignedFormula&lt;'_&gt;) -&gt; (Option&lt;Literals&lt;'_&gt;&gt;, usize) {
+    let mut expanded: usize = 0;
+    let mut branches = vec![Branch {
+        pending: vec![signed],
+        deferred: Vec::new(),
+        literals: BTreeMap::new(),
+    }];
+    while let Some(mut branch) = branches.pop() {
+        expanded = expanded.saturating_add(1);
+        match branch.expand() {
+            Expanded::Closed =&gt; {}
+            Expanded::Open =&gt; return (Some(branch.literals), expanded),
+            Expanded::Split((left, right)) =&gt; {
+                let mut other = branch.clone();
+                other.pending = right;
+                branch.pending = left;
+                branches.push(other);
+                branches.push(branch);
+            }
+        }
+    }
+    (None, expanded)
+}
+</code></pre>
+</div>
+</details>
+</div>
+</div>
+<div id="outline-container-orgec857ce" class="outline-3">
+<h3 id="orgec857ce">The prover</h3>
+<div class="outline-text-3" id="text-orgec857ce">
+<p>
+<code>Tableaux</code> implements the <a href="truth-tables.html#prover"><code>Prover</code> trait</a> of part 2. <code>sat</code> grows the
+tableau of \(\mathsf{T}\,f\), and <code>prove</code> the tableau of \(\mathsf{F}\,f\). An
+open branch is the evidence, and its literals give a model or a
+counterexample. The atoms it does not mention can take any value; the code
+gives them false.
+</p>
+
+<details class="snippet" open><summary>Tableaux</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The tableaux of a formula as a [`Prover`].
+///
+/// Each question grows a tableau depth first, closing branches as soon as
+/// they hold a literal and its opposite, and stops at the first branch left
+/// open: [`Prover::sat`] expands the formula, [`Prover::prove`] its
+/// negation.  Branches are an explicit stack, so a wide tableau does not grow
+/// the call stack.
+#[derive(Debug, Clone)]
+pub struct Tableaux {
+    /// The formula decided.
+    formula: PropFormula,
+    /// The number of expansions so far.
+    expansions: usize,
+}
+
+impl Tableaux {
+    /// The tableaux of `formula`.
+    #[must_use]
+    pub const fn new(formula: PropFormula) -&gt; Self {
+        Self {
+            formula,
+            expansions: 0,
+        }
+    }
+
+    /// The number of expansions the questions have made so far, what the
+    /// answers have cost: one for the root of each tableau, and one for each
+    /// side of a split explored.
+    #[must_use]
+    pub const fn expansions(&amp;self) -&gt; usize {
+        self.expansions
+    }
+
+    /// The valuation of an open branch of the tableau of the formula with
+    /// `sign`, or `None` when it closes.
+    fn open(&amp;mut self, sign: Sign) -&gt; Option&lt;Valuation&gt; {
+        let (literals, expanded) = open_branch(Signed::new(sign, &amp;self.formula));
+        self.expansions = self.expansions.saturating_add(expanded);
+        literals.map(|open| model(&amp;self.formula, open))
+    }
+}
+
+impl From&lt;PropFormula&gt; for Tableaux {
+    /// [`Tableaux::new`].
+    fn from(formula: PropFormula) -&gt; Self {
+        Self::new(formula)
+    }
+}
+
+impl Prover for Tableaux {
+    fn sat(&amp;mut self) -&gt; SatStatus {
+        self.open(Sign::Positive)
+            .map_or(SatStatus::Unsat, SatStatus::Sat)
+    }
+
+    fn prove(&amp;mut self) -&gt; ProofStatus {
+        self.open(Sign::Negative)
+            .map_or(ProofStatus::Proved, ProofStatus::Countered)
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<div class="rust" id="orgc6fa45d">
+<p>
+A signed formula, <code>Signed&lt;&amp;PropFormula&gt;</code>, holds a reference rather than a
+copy. The rules hand out subformulas of the input, and no formula is ever
+cloned or negated. A literal, <code>Signed&lt;&amp;str&gt;</code>, borrows its atom's name the same
+way, and a branch keeps its literals as a map from those names to their
+signs, so meeting an atom allocates no name. The branch closes when an atom
+comes back with the other sign. <code>Sign</code> implements <a href="https://doc.rust-lang.org/std/ops/trait.Not.html"><code>Not</code></a>, so <code>!sign</code> flips
+it. The lifetime <code>'formula</code>
+ties every branch to the formula being decided.
+</p>
+
+<p>
+The pending formulas and the branches are explicit =Vec=s, not recursive
+calls, so neither the size of a formula nor its number of splits grows the
+call stack. A conjunction and a disjunction of 100 000 atoms are decided
+without trouble.
+</p>
+
+<p>
+<code>PropFormula::and(f.clone(), f)</code> puts two copies of the node <code>f</code> under the
+new one, and the copies share the operands of <code>f</code>. <code>same</code> recognises them by
+comparing those operands with <code>Rc::ptr_eq</code>, one level down, in constant time.
+Operands that are equal but were built separately are not recognised, and
+still split.
+</p>
+
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-slow-and-lazy" class="outline-2">
+<h2 id="slow-and-lazy">Slow and lazy</h2>
+<div class="outline-text-2" id="text-slow-and-lazy">
+<p>
+Both versions reach the same verdicts, though not always with the same
+evidence. On \(q \lor p\), the lazy tableau answers <code>sat</code> with its leftmost
+open branch, \(q\) true and \(p\) false, while <code>ThroughDnf</code> takes the first open
+conjunction in the order of its set, \(p\) true and \(q\) false. Both take
+exponential time in the worst case, since a valid formula still closes every
+branch of the tableau of its negation. The lazy version wins when an answer
+comes early. An open branch ends <code>sat</code>. A contradiction high in the tree
+closes every branch below it at once.
+</p>
+</div>
+<div id="outline-container-orgda64878" class="outline-3">
+<h3 id="orgda64878">Counting the work</h3>
+<div class="outline-text-3" id="text-orgda64878">
+<p>
+The work each version does to answer both <code>sat</code> and <code>prove</code> shows where the
+time goes. The lazy tableau counts its <i>expansions</i>, the parts of the tree
+it explores rather than the rules it applies. That is one for the root of
+each tableau, plus one for each side of a split it goes into. <code>ThroughDnf</code>
+counts the branches it builds, the conjunctions of its two DNFs. Two
+families make the point:
+</p>
+
+<ul class="org-ul">
+<li><i>pairs</i>, \((q_0 \lor r_0) \land \dots \land (q_{n-1} \lor r_{n-1})\), is
+contingent. <code>sat</code> stops at its first open branch; <code>prove</code> finds a
+counterexample \(n\) expansions later.</li>
+<li><i>contradiction</i>, \(p \land \neg p \land\) the pairs, is unsatisfiable. <code>sat</code>
+closes its only branch before any split; <code>prove</code> finds a counterexample
+after one split per conjunction.</li>
+</ul>
+
+<table class="syntax-table">
+
+
+<colgroup>
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-right">\(n\)</th>
+<th scope="col" class="org-right">Pairs, lazy</th>
+<th scope="col" class="org-right">Pairs, through the DNF</th>
+<th scope="col" class="org-right">Contradiction, lazy</th>
+<th scope="col" class="org-right">Contradiction, through the DNF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-right">1</td>
+<td class="org-right">3</td>
+<td class="org-right">3</td>
+<td class="org-right">4</td>
+<td class="org-right">5</td>
+</tr>
+
+<tr>
+<td class="org-right">4</td>
+<td class="org-right">9</td>
+<td class="org-right">20</td>
+<td class="org-right">7</td>
+<td class="org-right">22</td>
+</tr>
+
+<tr>
+<td class="org-right">8</td>
+<td class="org-right">17</td>
+<td class="org-right">264</td>
+<td class="org-right">11</td>
+<td class="org-right">266</td>
+</tr>
+
+<tr>
+<td class="org-right">12</td>
+<td class="org-right">25</td>
+<td class="org-right">4 108</td>
+<td class="org-right">15</td>
+<td class="org-right">4 110</td>
+</tr>
+
+<tr>
+<td class="org-right">16</td>
+<td class="org-right">33</td>
+<td class="org-right">65 552</td>
+<td class="org-right">19</td>
+<td class="org-right">refused</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+The lazy counts grow linearly, \(2n+1\) and \(n+3\), and the counts through the
+DNF as \(2^n\). The counts are tests, so they cannot drift from the code.
+</p>
+
+<details class="snippet"><summary>The cost of the two implementations</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// `n` disjunctions of two atoms, `(q0 \/ r0) /\ ... /\ (q&lt;n-1&gt; \/ r&lt;n-1&gt;)`:
+/// a tableau of `2^n` branches.
+fn pairs(count: usize) -&gt; String {
+    let pairs: Vec&lt;String&gt; = (0..count)
+        .map(|index| format!(r"(q{index} \/ r{index})"))
+        .collect();
+    pairs.join(r" /\ ")
+}
+
+/// The work each implementation does to answer both questions: the
+/// expansions of the lazy tableau, the branches built through the DNF.
+fn work(text: &amp;str) -&gt; (usize, usize) {
+    let formula = text.parse::&lt;F&gt;().expect("unexpected parse failure");
+    let mut lazy = Tableaux::new(formula.clone());
+    let mut slow = ThroughDnf::try_new(formula).unwrap();
+    let _sat = (lazy.sat(), slow.sat());
+    let _proof = (lazy.prove(), slow.prove());
+    (lazy.expansions(), slow.branches())
+}
+
+/// A contradiction above `n` disjunctions: the lazy tableau puts `p` and `~p`
+/// on its first branch before any split, and closes it (`sat`, 1 expansion);
+/// `prove` splits the negation once per conjunction, `n + 1` times, and its
+/// leftmost side is open, a counterexample (`n + 2` expansions, the root and
+/// the left side of each split).  Through the DNF, all `2^n` branches of the
+/// formula are built before the first is closed, plus the `n + 2` of the
+/// negation.
+#[rstest]
+#[case::one(1, 4, 5)]
+#[case::four(4, 7, 22)]
+#[case::eight(8, 11, 266)]
+#[case::twelve(12, 15, 4_110)]
+fn an_early_contradiction_closes_every_branch_at_once(
+    #[case] count: usize,
+    #[case] lazy: usize,
+    #[case] slow: usize,
+) {
+    assert_eq!(work(&amp;format!(r"p /\ ~p /\ {}", pairs(count))), (lazy, slow));
+}
+
+/// A satisfiable formula: the lazy tableau splits once per disjunction and
+/// stops at its first open branch (`n + 1` expansions), then splits the
+/// negation `n - 1` times before an open side, a counterexample (`n` more).
+/// Through the DNF, every branch is built first: `2^n` for the formula, `n`
+/// for its negation.
+#[rstest]
+#[case::one(1, 3, 3)]
+#[case::four(4, 9, 20)]
+#[case::eight(8, 17, 264)]
+#[case::twelve(12, 25, 4_108)]
+fn the_first_open_branch_ends_the_search(
+    #[case] count: usize,
+    #[case] lazy: usize,
+    #[case] slow: usize,
+) {
+    assert_eq!(work(&amp;pairs(count)), (lazy, slow));
+}
+
+/// At 16 disjunctions under the contradiction, the DNF would hold more than
+/// a million literals and is refused; the lazy tableau answers after 19
+/// expansions.
+#[test]
+fn past_the_size_limit_only_the_lazy_tableau_answers() {
+    let formula = format!(r"p /\ ~p /\ {}", pairs(16)).parse::&lt;F&gt;().unwrap();
+    assert!(matches!(
+        ThroughDnf::try_new(formula.clone()),
+        Err(TooLarge { .. })
+    ));
+    let mut lazy = Tableaux::new(formula);
+    assert_eq!(lazy.sat(), SatStatus::Unsat);
+    assert!(matches!(lazy.prove(), ProofStatus::Countered(_)));
+    assert_eq!(lazy.expansions(), 19);
+}
+</code></pre>
+</div>
+</details>
+</div>
+</div>
+<div id="outline-container-orgf200297" class="outline-3">
+<h3 id="orgf200297">Benchmarks</h3>
+<div class="outline-text-3" id="text-orgf200297">
+<p>
+Each benchmark creates a prover and asks it both questions, <code>sat</code> then
+<code>prove</code>, on the two families above and two more:
+</p>
+
+<ul class="org-ul">
+<li><i>excluded middle</i>, \((p_0 \lor \neg p_0) \land \dots \land (p_{n-1} \lor \neg p_{n-1})\),
+is valid, so the truth table reads all its rows.</li>
+<li><i>equivalences</i>, \(p_0 \Leftrightarrow \dots \Leftrightarrow p_{n-1}\), is
+contingent. The lazy tableau makes \(n\) expansions per question, while each
+DNF has \(2^{n-1}\) conjunctions.</li>
+</ul>
+
+<p>
+The benchmarks use <a href="https://github.com/bheisler/criterion.rs">Criterion</a>. To run them all, or one family, or one prover:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-sh"><code>cargo bench --bench provers                     # everything
+cargo bench --bench provers -- contradiction    # one family
+cargo bench --bench provers -- 'tableaux/'      # one prover
+</code></pre>
+</div>
+
+<p>
+<code>just bench</code> takes the same arguments, and Criterion writes its reports,
+HTML included, under <code>target/criterion/</code>. The table gives median times on my
+laptop (AMD Ryzen AI 9 HX 370), at commit <code>68b7754</code> of <code>part-4-tableaux</code>. In
+pairs and contradiction, \(n\) counts pairs of atoms; in the other two
+families, it counts atoms. A dash marks a run left out, either a truth table
+past 16 atoms or a DNF that <code>ThroughDnf::try_new</code> refuses.
+</p>
+
+<table class="syntax-table">
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-right">
+
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Family</th>
+<th scope="col" class="org-right">\(n\)</th>
+<th scope="col" class="org-left">Truth table</th>
+<th scope="col" class="org-left">Lazy tableau</th>
+<th scope="col" class="org-left">Through the DNF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">pairs</td>
+<td class="org-right">4</td>
+<td class="org-left">5.64 µs</td>
+<td class="org-left">2.38 µs</td>
+<td class="org-left">9.81 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">8</td>
+<td class="org-left">188 µs</td>
+<td class="org-left">5.4 µs</td>
+<td class="org-left">170 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">12</td>
+<td class="org-left">—</td>
+<td class="org-left">10.6 µs</td>
+<td class="org-left">5.52 ms</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">16</td>
+<td class="org-left">—</td>
+<td class="org-left">16.5 µs</td>
+<td class="org-left">173 ms</td>
+</tr>
+
+<tr>
+<td class="org-left">contradiction</td>
+<td class="org-right">4</td>
+<td class="org-left">169 µs</td>
+<td class="org-left">1.3 µs</td>
+<td class="org-left">13.5 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">8</td>
+<td class="org-left">—</td>
+<td class="org-left">2.33 µs</td>
+<td class="org-left">199 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">12</td>
+<td class="org-left">—</td>
+<td class="org-left">3.46 µs</td>
+<td class="org-left">6.13 ms</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">16</td>
+<td class="org-left">—</td>
+<td class="org-left">4.65 µs</td>
+<td class="org-left">—</td>
+</tr>
+
+<tr>
+<td class="org-left">excluded middle</td>
+<td class="org-right">4</td>
+<td class="org-left">3.64 µs</td>
+<td class="org-left">1.75 µs</td>
+<td class="org-left">9.08 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">8</td>
+<td class="org-left">110 µs</td>
+<td class="org-left">4.09 µs</td>
+<td class="org-left">164 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">12</td>
+<td class="org-left">2.72 ms</td>
+<td class="org-left">8.81 µs</td>
+<td class="org-left">5.1 ms</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">16</td>
+<td class="org-left">61.6 ms</td>
+<td class="org-left">14.3 µs</td>
+<td class="org-left">190 ms</td>
+</tr>
+
+<tr>
+<td class="org-left">equivalences</td>
+<td class="org-right">4</td>
+<td class="org-left">928 ns</td>
+<td class="org-left">1.44 µs</td>
+<td class="org-left">15.1 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">8</td>
+<td class="org-left">1.88 µs</td>
+<td class="org-left">3.39 µs</td>
+<td class="org-left">606 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">12</td>
+<td class="org-left">2.77 µs</td>
+<td class="org-left">5.41 µs</td>
+<td class="org-left">19.4 ms</td>
+</tr>
+
+<tr>
+<td class="org-left">&nbsp;</td>
+<td class="org-right">16</td>
+<td class="org-left">3.74 µs</td>
+<td class="org-left">8.17 µs</td>
+<td class="org-left">560 ms</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+The lazy tableau stays in microseconds on every family, while the version
+through the DNF doubles each time \(n\) grows by one, as its counts do. The truth
+table is fastest on the equivalences. Their first rows already answer both
+questions, so it reads almost none of its \(2^{16}\) rows. On excluded middle,
+which is valid, it has to read them all.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-orgf65fd18" class="outline-2">
+<h2 id="orgf65fd18">Testing in Rust</h2>
+<div class="outline-text-2" id="text-orgf65fd18">
+<p>
+This section covers the tests of this part. It is neither compulsory nor
+exhaustive.
+</p>
+
+<p>
+The tableaux agree with the status of every formula of the set, and their
+evidence checks out. A model makes the formula true, a counterexample false.
+</p>
+
+<details class="snippet" open><summary>Tableaux on the set</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The tableaux agree with the status of every proposition of the set.
+#[apply(props)]
+fn the_tableaux_confirm_the_status(#[case] prop: Prop) {
+    let formula = prop.text().parse::&lt;F&gt;().expect("unexpected parse failure");
+    let mut tableaux = Tableaux::new(formula.clone());
+    assert_eq!(
+        status(&amp;formula, &amp;mut tableaux),
+        prop.status(),
+        "{}",
+        prop.text()
+    );
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+On random formulas, the tableaux agree with the truth table of part 2,
+which is the ground truth:
+</p>
+
+<details class="snippet" open><summary>Tableaux against the truth table</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The tableaux and the truth table agree, with evidence that checks out.
+#[test]
+fn the_tableaux_agree_with_the_truth_table(formula in formula()) {
+    let by_tableaux = status(&amp;formula, &amp;mut Tableaux::new(formula.clone()));
+    let by_table = status(&amp;formula, &amp;mut TruthTable::new(formula.clone()));
+    proptest::prop_assert_eq!(by_tableaux, by_table);
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+A third property ties this part to the previous one. A formula has an open
+branch exactly when its simplified DNF keeps a conjunction.
+</p>
+</div>
+</div>
+<nav class="series-nav"><a class="series-prev" href="normal-forms.html">← Part 3: Normal forms</a></nav>
+</div>
+<div id="postamble" class="status">
+<footer class="site-footer">
+  <p>Richard Bonichon &middot;
+     <a href="https://github.com/rbonichon">github</a> &middot;
+     built with <a href="https://orgmode.org/manual/Publishing.html">org-publish</a></p>
+</footer>
+</div>
+</body>
+</html>

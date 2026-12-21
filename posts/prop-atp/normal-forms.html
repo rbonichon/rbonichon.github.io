@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- 2026-12-21 Mon 14:07 -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Normal forms</title>
+<meta name="generator" content="Org Mode" />
+<link rel="stylesheet" href="/css/tufte.css"/>
+<link rel="stylesheet" href="/css/site.css"/>
+<link rel="stylesheet" href="/css/hljs/github.min.css" media="(prefers-color-scheme: light)"/>
+<link rel="stylesheet" href="/css/hljs/github-dark.min.css" media="(prefers-color-scheme: dark)"/>
+<script defer src="/js/highlight.min.js"></script>
+<script defer src="/js/highlight-languages.min.js"></script>
+<script defer src="/js/highlight-init.js"></script>
+<script>
+  window.MathJax = {
+    tex: {
+      ams: {
+        multlineWidth: '85%'
+      },
+      tags: 'ams',
+      tagSide: 'right',
+      tagIndent: '.8em'
+    },
+    chtml: {
+      scale: 0.9,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    svg: {
+      scale: 0.9,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    output: {
+      font: 'mathjax-modern',
+      displayOverflow: 'overflow'
+    }
+  };
+</script>
+
+<script
+  id="MathJax-script"
+  async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<div id="preamble" class="status">
+<nav class="site-nav">
+  <span class="site-brand"><a href="/">RB</a></span>
+  <ul class="site-menu">
+    <li><a href="/about.html">About</a></li>
+    <li><a href="/posts/">Writing</a></li>
+    <li><a href="/teaching/">Teaching</a></li>
+    <li><a href="/resume.html">Resume</a></li>
+    <li><a href="/biblio.html">Publications</a></li>
+  </ul>
+</nav>
+</div>
+<div id="content" class="content">
+<header>
+<h1 class="title">Normal forms</h1>
+<p class="subtitle" role="doc-subtitle">Propositional theorem proving in Rust, part 3</p>
+</header><p>
+This is the third part of a blog series about automated theorem proving for
+propositional logic. The first two installments covered <a href="syntax.html">syntax</a> and <a href="truth-tables.html">truth tables
+and satisfiability</a>. This one covers <i>normal forms</i>, the restricted shapes
+of formulas that later procedures work on. There are three of them here, the
+negation, disjunctive and conjunctive normal forms.
+</p>
+
+<p>
+The code of this part is on the
+<a href="https://github.com/rbonichon/prop/tree/part-3-normal-forms"><code>part-3-normal-forms</code> branch</a>
+of the <code>prop</code> repository.
+</p>
+<div id="outline-container-org0b0186f" class="outline-2">
+<h2 id="org0b0186f">Normal form</h2>
+<div class="outline-text-2" id="text-org0b0186f">
+<p>
+A normal form is a restricted shape such that every formula has an
+equivalent formula of that shape. Each shape here is also what some
+rewriting rules reach when applied until none applies, the sense of
+<a href="https://en.wikipedia.org/wiki/Normal_form_(abstract_rewriting)">abstract rewriting</a>. These forms are not unique. One formula has many
+equivalent DNFs and CNFs.
+</p>
+</div>
+</div>
+<div id="outline-container-orgffa7f94" class="outline-2">
+<h2 id="orgffa7f94">Negation Normal Form (NNF)</h2>
+<div class="outline-text-2" id="text-orgffa7f94">
+<p>
+A negation normal form of a formula is an equivalent formula built from
+literals with \(\land\) and \(\lor\) only, so negation applies only to atoms. We
+get there by pushing the negations of a formula down to the atoms.
+</p>
+
+<p>
+The first rules remove the two connectives that NNF does not keep,
+\(\Rightarrow\) and \(\Leftrightarrow\), together with their negations:
+</p>
+
+\begin{equation*}
+\begin{array}{rcl}
+  A \Rightarrow B              & \rightarrow & \neg A \lor B \\
+  A \Leftrightarrow B          & \rightarrow & (A \land B) \lor (\neg A \land \neg B) \\
+  \neg (A \Rightarrow B)       & \rightarrow & A \land \neg B \\
+  \neg (A \Leftrightarrow B)   & \rightarrow & (A \land \neg B) \lor (\neg A \land B)
+\end{array}
+\end{equation*}
+
+<p>
+The other rules push the remaining negations down:
+</p>
+
+\begin{equation*}
+\begin{array}{rcl}
+  \neg\neg A            & \rightarrow & A \\
+  \neg (A \land B)      & \rightarrow & \neg A \lor \neg B \\
+  \neg (A \lor B)       & \rightarrow & \neg A \land \neg B
+\end{array}
+\end{equation*}
+
+<p>
+Peirce's law, \(((p \Rightarrow q) \Rightarrow p) \Rightarrow p\), becomes
+\(((\neg p \lor q) \land \neg p) \lor p\).
+</p>
+
+<p>
+Each rule for \(\Leftrightarrow\) copies both its operands. <a href="syntax.html#iff-copies">Part 1</a> avoided
+these copies by keeping \(\Leftrightarrow\) as a node of its own, and NNF
+brings them back. A chain of \(n\) nested \(\Leftrightarrow\) grows to \(2^n\)
+copies of some operands. The code below shares the copies instead of
+building them, but the formula they describe still has \(2^n\) nodes. A later
+part avoids even that, by naming subformulas instead of repeating them.
+</p>
+</div>
+<div id="outline-container-nnf" class="outline-3">
+<h3 id="nnf">NNF in the code</h3>
+<div class="outline-text-3" id="text-nnf">
+<p id="literals">
+A <i>literal</i> is an atom or its negation. The code builds literals from
+<i>signs</i>. A <code>Sign</code> is <code>Positive</code> or <code>Negative</code>, and a <code>Signed&lt;T&gt;</code> puts one on
+any value. A literal is a signed atom name; the tableaux of the next part
+sign whole formulas.
+</p>
+
+<details class="snippet" open><summary>Signs</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// Whether something is asserted true or asserted false.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Sign {
+    /// Asserted false.  Ordered first, so that `~p` sorts before `p`.
+    Negative,
+    /// Asserted true.
+    Positive,
+}
+
+/// A value with a sign: on an atom's name, a literal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Signed&lt;T&gt; {
+    /// The value signed.  Compared before the sign, so that in a sorted set
+    /// a value's two signs are neighbours.
+    value: T,
+    /// Its sign.
+    sign: Sign,
+}
+</code></pre>
+</div>
+</details>
+
+<details class="snippet"><summary>Literal</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// An atom or its negation: a signed atom name, shared by the copies of the
+/// literal.
+pub type Literal = Signed&lt;Rc&lt;str&gt;&gt;;
+
+impl Literal {
+    /// The name of the atom, an identifier of the concrete syntax.
+    #[must_use]
+    pub fn name(&amp;self) -&gt; &amp;str {
+        self.value()
+    }
+
+    /// The truth value of the literal under `valuation`, `None` when its atom
+    /// has no value there.
+    #[must_use]
+    pub fn eval(&amp;self, valuation: &amp;Valuation) -&gt; Option&lt;bool&gt; {
+        valuation
+            .get(self.name())
+            .map(|value| *value == self.is_positive())
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+<code>opposite</code> and <code>is_positive</code> come with <code>Signed</code>, so <code>Literal</code> only adds the
+atom's name and its value under a valuation. NNF has a type of its own, which
+holds literals, conjunctions and disjunctions only:
+</p>
+
+<details class="snippet" open><summary>Nnf</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// A formula in negation normal form: literals combined by `/\` and `\/`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum Nnf {
+    /// An atom or its negation.
+    #[non_exhaustive]
+    Literal(Literal),
+    /// Conjunction.
+    #[non_exhaustive]
+    And(Rc&lt;Self&gt;, Rc&lt;Self&gt;),
+    /// Disjunction.
+    #[non_exhaustive]
+    Or(Rc&lt;Self&gt;, Rc&lt;Self&gt;),
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+A value of <code>Nnf</code> is in negation normal form by construction. The procedures
+that need one, DNF and CNF by distribution, take an <code>Nnf</code> and never check.
+</p>
+
+<p>
+The conversion does not rewrite until no rule applies. It walks the formula
+once, bottom up, and returns two results for each subformula, its NNF and
+the NNF of its negation. A negation swaps them. Each rule above builds the
+second result from the results of the operands.
+</p>
+
+<details class="snippet" open><summary>Conversion</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The NNF of `formula` and the NNF of `~formula`, together: each occurrence
+/// of a subformula is converted once, and the two results share the
+/// conversions of the operands.
+fn both(formula: &amp;PropFormula) -&gt; (Rc&lt;Nnf&gt;, Rc&lt;Nnf&gt;) {
+    match formula {
+        PropFormula::Atom { name } =&gt; {
+            let shared: Rc&lt;str&gt; = Rc::from(name.as_str());
+            (
+                Rc::new(Nnf::Literal(positive(Rc::clone(&amp;shared)))),
+                Rc::new(Nnf::Literal(negative(shared))),
+            )
+        }
+        PropFormula::Not { formula: negated } =&gt; {
+            let (pos, neg) = both(negated);
+            (neg, pos)
+        }
+        PropFormula::And { lhs, rhs } =&gt; {
+            let ((lhs_pos, lhs_neg), (rhs_pos, rhs_neg)) = (both(lhs), both(rhs));
+            (Nnf::and(&amp;lhs_pos, &amp;rhs_pos), Nnf::or(&amp;lhs_neg, &amp;rhs_neg))
+        }
+        PropFormula::Or { lhs, rhs } =&gt; {
+            let ((lhs_pos, lhs_neg), (rhs_pos, rhs_neg)) = (both(lhs), both(rhs));
+            (Nnf::or(&amp;lhs_pos, &amp;rhs_pos), Nnf::and(&amp;lhs_neg, &amp;rhs_neg))
+        }
+        PropFormula::Implies { lhs, rhs } =&gt; {
+            let ((lhs_pos, lhs_neg), (rhs_pos, rhs_neg)) = (both(lhs), both(rhs));
+            (Nnf::or(&amp;lhs_neg, &amp;rhs_pos), Nnf::and(&amp;lhs_pos, &amp;rhs_neg))
+        }
+        PropFormula::Iff { lhs, rhs } =&gt; {
+            let ((lhs_pos, lhs_neg), (rhs_pos, rhs_neg)) = (both(lhs), both(rhs));
+            (
+                Nnf::or(&amp;Nnf::and(&amp;lhs_pos, &amp;rhs_pos), &amp;Nnf::and(&amp;lhs_neg, &amp;rhs_neg)),
+                Nnf::or(&amp;Nnf::and(&amp;lhs_pos, &amp;rhs_neg), &amp;Nnf::and(&amp;lhs_neg, &amp;rhs_pos)),
+            )
+        }
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+Computing both results together is what lets the rules for \(\Leftrightarrow\)
+convert each operand once, as the next section shows.
+</p>
+
+<div class="rust" id="orgcadfd21">
+<p>
+The conversion is <code>TryFrom&lt;&amp;PropFormula&gt;</code> and returns an error, <code>TooLarge</code>,
+past <code>Nnf::MAX_SIZE</code> (\(2^{20}\)) nodes. The size is the size of the tree,
+computed first, in time linear in the number of distinct nodes of the
+formula, and nothing is built when it is too large.
+</p>
+
+</div>
+</div>
+</div>
+<div id="outline-container-sharing" class="outline-3">
+<h3 id="sharing">Sharing instead of copying</h3>
+<div class="outline-text-3" id="text-sharing">
+<p>
+The rules for \(\Leftrightarrow\) use each operand twice, once as is and once
+negated. The conversion builds the two results of an operand once, and the
+nodes above point to them. Where the tree had copies, the NNF is a graph.
+</p>
+
+<div class="rust" id="org9e816bf">
+<p>
+<a href="syntax.html#rust-box">Part 1</a> stored the operands of a formula in a <code>Box</code> and left a point to
+revisit. A <code>Box</code> owns what it points to, so <code>clone</code> copies the whole tree,
+and each use of an operand is a tree of its own. This part replaces <code>Box</code>
+with <code>Rc</code> in both <code>PropFormula</code> and <code>Nnf</code>:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-diff"><code> pub enum PropFormula {
+     ...
+     And {
+-        lhs: Box&lt;Self&gt;,
+-        rhs: Box&lt;Self&gt;,
++        lhs: Rc&lt;Self&gt;,
++        rhs: Rc&lt;Self&gt;,
+     },
+     ...
+ }
+
+ pub enum Nnf {
+     Literal(Literal),
+-    And(Box&lt;Self&gt;, Box&lt;Self&gt;),
+-    Or(Box&lt;Self&gt;, Box&lt;Self&gt;),
++    And(Rc&lt;Self&gt;, Rc&lt;Self&gt;),
++    Or(Rc&lt;Self&gt;, Rc&lt;Self&gt;),
+ }
+</code></pre>
+</div>
+
+<p>
+On a chain of 18 nested \(\Leftrightarrow\), the conversion went from 31.8 ms
+to 5.6 µs. The names of literals are shared the same way, as <code>Rc&lt;str&gt;</code>.
+Distribution copies a literal into every conjunction or clause it builds, and
+each copy used to allocate its name again. The CNF of
+\((p_0 \land q_0) \lor \dots \lor (p_{13} \land q_{13})\), with its 16 384
+clauses, went from 43.8 ms to 29.4 ms.
+</p>
+
+<p>
+An <a href="https://doc.rust-lang.org/std/rc/struct.Rc.html"><code>Rc</code></a> is a pointer with a reference count. <code>clone</code> increments the
+count and copies nothing; the value is freed when the last <code>Rc</code> goes. What
+it points to is shared, so it cannot be changed. Formulas never change
+anyway. <code>Rc</code> cannot cross threads, unlike <code>Arc</code> with its atomic counts, and
+nothing here needs that yet.
+</p>
+
+<p>
+Sharing saves memory, and a walk must be told about it. Doubling a formula
+with <code>PropFormula::and(f.clone(), f)</code> 64 times makes 64 nodes, but \(2^{64}\)
+paths, and a recursive function visits a shared node once per path to it.
+Before sharing was taken into account, the height check of the constructors
+took over half a second on the 28th doubling. The height check and the size
+count of the NNF conversion now remember their result for each node with
+several owners, and visit it once. Equality needs nothing, since <code>Rc</code>
+compares shared operands by address first. <code>eval</code> and the derived <code>Hash</code>
+still walk every path. So does <code>Display</code>, whose output is that long.
+</p>
+
+<p>
+The conversion shares the copies it makes for \(\Leftrightarrow\), not the
+sharing already in its input. A node reached by several paths is converted
+once per path, which is why <code>Nnf::MAX_SIZE</code> counts the size of the tree.
+</p>
+
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-org75091e1" class="outline-2">
+<h2 id="org75091e1">Disjunctive Normal Form (DNF)</h2>
+<div class="outline-text-2" id="text-org75091e1">
+<p>
+A <i>disjunctive</i> normal form of a formula is an equivalent formula of the form
+\(\bigvee_{i}\bigwedge_{j} L_{ij}\), where each \(L_{ij}\) is a literal. It is a
+disjunction of conjunctions.
+</p>
+</div>
+<div id="outline-container-org7b71d2b" class="outline-3">
+<h3 id="org7b71d2b">From the truth table</h3>
+<div class="outline-text-3" id="text-org7b71d2b">
+<p>
+A truth table already gives a DNF. Each row where the formula is true gives a
+conjunction of literals, one per atom, with \(p\) when the row gives it 1 and
+\(\neg p\) when it gives 0. The disjunction of these conjunctions is true exactly on
+those rows. Exclusive or, \((p \lor q) \land \neg (p \land q)\), is true on rows
+01 and 10, so its DNF is \((\neg p \land q) \lor (p \land \neg q)\).
+</p>
+
+<details class="snippet" open><summary>DNF from the truth table</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The DNF read off the truth table of `formula`: one conjunction per
+/// row where it is true, giving every atom the value of that row.
+///
+/// # Errors
+///
+/// Returns [`TooLarge`] when the truth table, read row by row, would
+/// hold more than [`Nnf::MAX_SIZE`] cells.
+pub fn from_truth_table(formula: &amp;PropFormula) -&gt; Result&lt;Self, TooLarge&gt; {
+    let atoms = formula.atoms();
+    if !fits(atoms.len()) {
+        return Err(TooLarge);
+    }
+    let conjunctions = valuations(&amp;atoms)
+        .filter(|row| holds(formula, row))
+        .map(|row| {
+            row.into_iter()
+                .map(|(name, value)| Signed::new(Sign::from(value), Rc::from(name)))
+                .collect()
+        })
+        .collect();
+    Ok(Self { conjunctions })
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+This DNF has one conjunction per true row, up to \(2^n\) conjunctions of \(n\)
+literals, whatever the shape of the formula. The truth table it reads has
+\(2^n\) rows of \(n\) cells, more than <code>Nnf::MAX_SIZE</code> from 17 atoms on, and
+<code>from_truth_table</code> refuses those up front with <code>TooLarge</code>.
+</p>
+</div>
+</div>
+<div id="outline-container-org4bea6b9" class="outline-3">
+<h3 id="org4bea6b9">By distribution</h3>
+<div class="outline-text-3" id="text-org4bea6b9">
+<p>
+Starting from the negation normal form, we apply the following rules:
+</p>
+
+\begin{equation*}
+\begin{array}{rcl}
+  A \land (B \lor C) & \rightarrow & (A \land B) \lor (A \land C) \\
+  (A \lor B) \land C & \rightarrow & (A \land C) \lor (B \land C)
+\end{array}
+\end{equation*}
+
+<p>
+That is, we distribute conjunction over disjunction.
+</p>
+
+<p>
+The code represents a DNF as a set of conjunctions, each a set of literals.
+The DNF of \(A \lor B\) is the union of the DNFs of \(A\) and \(B\). The DNF of
+\(A \land B\) joins each conjunction of the DNF of \(A\) with each of the DNF of
+\(B\). One function computes both the DNF and the CNF, told which connective
+multiplies.
+</p>
+
+<details class="snippet" open><summary>Distribution</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The sets of literals of `nnf` in normal form: `product` multiplies the
+/// sets of its operands, pairing each set on the left with each on the
+/// right; the other connective unites them.
+fn distribute(nnf: &amp;Nnf, product: Product) -&gt; BTreeSet&lt;Literals&gt; {
+    match (nnf, product) {
+        (Nnf::Literal(literal), _) =&gt; BTreeSet::from([BTreeSet::from([literal.clone()])]),
+        (Nnf::And(lhs, rhs), Product::And) | (Nnf::Or(lhs, rhs), Product::Or) =&gt; {
+            let right = distribute(rhs, product);
+            distribute(lhs, product)
+                .iter()
+                .flat_map(|left| right.iter().map(|set| left.union(set).cloned().collect()))
+                .collect()
+        }
+        (Nnf::And(lhs, rhs), Product::Or) | (Nnf::Or(lhs, rhs), Product::And) =&gt; {
+            let mut sets = distribute(lhs, product);
+            sets.extend(distribute(rhs, product));
+            sets
+        }
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+On exclusive or, whose NNF is \((p \lor q) \land (\neg p \lor \neg q)\),
+distribution gives four conjunctions: \(p \land \neg p\), \(p \land \neg q\),
+\(q \land \neg p\) and \(q \land \neg q\).
+</p>
+</div>
+</div>
+<div id="outline-container-simplification" class="outline-3">
+<h3 id="simplification">Simplification</h3>
+<div class="outline-text-3" id="text-simplification">
+<p>
+Simplification drops two kinds of conjunctions:
+</p>
+
+<ul class="org-ul">
+<li>a conjunction holding a literal and its opposite, such as
+\(p \land \neg p\), is false under every valuation;</li>
+<li>a conjunction holding every literal of another conjunction adds nothing.
+In \(p \lor (p \land q)\), the conjunction \(p \land q\) is true only where
+\(p\) already is, so the DNF is \(p\). The larger conjunction is <i>subsumed</i>.</li>
+</ul>
+
+<p>
+On exclusive or, dropping the complementary conjunctions leaves the DNF the
+truth table gave. The DNF of Peirce's law, \(\neg p \lor (\neg p \land q) \lor p\),
+loses its middle conjunction, subsumed by \(\neg p\), and becomes
+\(\neg p \lor p\).
+</p>
+
+<details class="snippet" open><summary>Simplification</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// Whether `literals` holds a literal and its opposite.
+///
+/// The set is sorted by atom name, so the two are neighbours.
+fn complementary(literals: &amp;Literals) -&gt; bool {
+    literals
+        .iter()
+        .zip(literals.iter().skip(1))
+        .any(|(literal, next)| literal.name() == next.name())
+}
+
+/// The sets of `sets` without a complementary pair.
+fn consistent(sets: BTreeSet&lt;Literals&gt;) -&gt; BTreeSet&lt;Literals&gt; {
+    sets.into_iter().filter(|set| !complementary(set)).collect()
+}
+
+/// The sets of `sets` that hold no other set of `sets`: subsumed sets add
+/// nothing to the form.  Only a smaller set can be inside another one, so a
+/// set is compared with the smaller ones only, found by sorting the sets by
+/// size: quadratic in the worst case, but no comparison at all when the sets
+/// all have one size.
+fn minimal(sets: BTreeSet&lt;Literals&gt;) -&gt; BTreeSet&lt;Literals&gt; {
+    let mut by_size: Vec&lt;&amp;Literals&gt; = sets.iter().collect();
+    by_size.sort_by_key(|set| set.len());
+    let subsumed: Vec&lt;bool&gt; = sets
+        .iter()
+        .map(|set| {
+            by_size
+                .iter()
+                .take_while(|other| other.len() &lt; set.len())
+                .any(|other| other.is_subset(set))
+        })
+        .collect();
+    sets.into_iter()
+        .zip(subsumed)
+        .filter_map(|(set, gone)| (!gone).then_some(set))
+        .collect()
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+Once simplified, a DNF with no conjunction left is the empty disjunction,
+which is false, so the formula is unsatisfiable. Any conjunction left gives models,
+setting its literals true.
+</p>
+
+<div class="rust" id="orgb597c72">
+<p>
+<code>BTreeSet&lt;BTreeSet&lt;Literal&gt;&gt;</code> makes duplicates vanish and keeps the same
+order on every run, as in Harrison's Handbook, where normal forms are lists
+kept as sets. <code>Signed</code> compares its value before its sign, so a literal and
+its opposite are neighbours in a set, and <code>complementary</code> only compares
+neighbours. <code>minimal</code> compares each set only with the smaller ones, found by
+sorting the sets by size. That is quadratic in the worst case, and costs no
+comparison at all when every set has the same size. With it, simplification is Harrison's
+<code>simpdnf</code> in full.
+</p>
+
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-org6e8db0d" class="outline-2">
+<h2 id="org6e8db0d">Conjunctive Normal Form (CNF)</h2>
+<div class="outline-text-2" id="text-org6e8db0d">
+<p>
+A <i>conjunctive</i> normal form of a formula is an equivalent formula of the form
+\(\bigwedge_{i}\bigvee_{j} L_{ij}\), where each \(L_{ij}\) is a literal. It is a
+conjunction of disjunctions.
+</p>
+
+<p>
+Read as a set of literals, an inner disjunction is a <i>clause</i>. A CNF is then
+a set of clauses, the <i>clausal</i> form.
+</p>
+
+<p>
+A CNF comes from the NNF like a DNF, but distributes disjunction over
+conjunction:
+</p>
+
+\begin{equation*}
+\begin{array}{rcl}
+  A \lor (B \land C) & \rightarrow & (A \lor B) \land (A \lor C) \\
+  (A \land B) \lor C & \rightarrow & (A \lor C) \land (B \lor C)
+\end{array}
+\end{equation*}
+
+<p>
+The same <code>distribute</code> computes it, with disjunction as the connective that
+multiplies. Simplification is the dual too. A clause holding a literal and
+its opposite is true under every valuation and is dropped. So is a clause
+holding every literal of another. In \(p \land (p \lor q)\), the clause
+\(p \lor q\) is true wherever \(p\) is, so the CNF is \(p\).
+</p>
+
+<p>
+Peirce's law shows it. From its NNF, \(((\neg p \lor q) \land \neg p) \lor p\),
+distribution gives two clauses, \(\neg p \lor q \lor p\) and \(\neg p \lor p\).
+Both hold a complementary pair, so simplification drops both. The CNF is the
+empty conjunction, which is true, and the formula is valid.
+</p>
+</div>
+</div>
+<div id="outline-container-org37f82e8" class="outline-2">
+<h2 id="org37f82e8">Normal forms as decision procedures</h2>
+<div class="outline-text-2" id="text-org37f82e8">
+<p>
+The two simplified forms decide the questions of <a href="truth-tables.html">part 2</a>:
+</p>
+
+<ul class="org-ul">
+<li>a formula is unsatisfiable exactly when its simplified DNF is empty;</li>
+<li>a formula is valid exactly when its simplified CNF is empty.</li>
+</ul>
+
+<p>
+No truth table is involved, since the procedure transforms the formula
+itself. It is no cheaper in the worst case, though. The CNF of
+\((p_0 \land q_0) \lor \dots \lor (p_{n-1} \land q_{n-1})\) already has \(2^n\)
+clauses.
+The tableaux of the next part explore the same DNF lazily and stop at the
+first open branch. A later part turns a formula into clauses without the
+blow-up.
+</p>
+</div>
+</div>
+<div id="outline-container-org5770f0c" class="outline-2">
+<h2 id="org5770f0c">Testing in Rust</h2>
+<div class="outline-text-2" id="text-org5770f0c">
+<p>
+This section covers the tests of this part. It is neither compulsory nor
+exhaustive.
+</p>
+
+<p>
+Every normal form is checked against the truth table of <a href="truth-tables.html">part 2</a>, on random
+formulas over four atoms. The NNF of a formula is equivalent to it, and the
+NNF of its negation to its negation.
+</p>
+
+<details class="snippet" open><summary>NNF property</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The NNF of a formula is equivalent to it, and so is the NNF of its
+/// negation to its negation.
+#[test]
+fn nnf_is_equivalent(formula in formula()) {
+    let nnf = Nnf::try_from(&amp;formula).unwrap();
+    proptest::prop_assert!(agrees(&amp;formula, |row| nnf.eval(row)));
+    let negation = Nnf::negation_of(&amp;formula).unwrap();
+    proptest::prop_assert!(agrees(&amp;formula, |row| negation.eval(row).map(|value| !value)));
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+The DNF and the CNF are checked the same way, read off the truth table or
+distributed, simplified or not. Distribution can grow past <code>Nnf::MAX_SIZE</code>,
+where it returns <code>TooLarge</code>, so the property only checks the forms that were
+built.
+</p>
+
+<details class="snippet" open><summary>DNF and CNF property</summary>
+<div class="org-src-container">
+<pre class="src src-rust"><code>/// The DNF and CNF of a formula, distributed or read off its truth
+/// table, simplified or not, are equivalent to it.
+#[test]
+fn dnf_and_cnf_are_equivalent(formula in formula()) {
+    let table = Dnf::from_truth_table(&amp;formula).unwrap();
+    proptest::prop_assert!(agrees(&amp;formula, |row| table.eval(row)));
+    let nnf = Nnf::try_from(&amp;formula).unwrap();
+    // Distribution can grow past the limit; the bound refuses it.
+    if let Ok(dnf) = Dnf::by_distribution(&amp;nnf) {
+        proptest::prop_assert!(agrees(&amp;formula, |row| dnf.eval(row)));
+        let simplified = dnf.simplified();
+        proptest::prop_assert!(agrees(&amp;formula, |row| simplified.eval(row)));
+    }
+    if let Ok(cnf) = Cnf::by_distribution(&amp;nnf) {
+        proptest::prop_assert!(agrees(&amp;formula, |row| cnf.eval(row)));
+        let simplified = cnf.simplified();
+        proptest::prop_assert!(agrees(&amp;formula, |row| simplified.eval(row)));
+    }
+}
+</code></pre>
+</div>
+</details>
+
+<p>
+On the proposition set, the simplified forms must agree with the status of
+each formula. The unsatisfiable ones have an empty DNF, the valid ones an
+empty CNF.
+</p>
+</div>
+</div>
+<nav class="series-nav"><a class="series-prev" href="truth-tables.html">← Part 2: Truth tables and SAT</a><a class="series-next" href="tableaux.html">Part 4: Tableaux →</a></nav>
+</div>
+<div id="postamble" class="status">
+<footer class="site-footer">
+  <p>Richard Bonichon &middot;
+     <a href="https://github.com/rbonichon">github</a> &middot;
+     built with <a href="https://orgmode.org/manual/Publishing.html">org-publish</a></p>
+</footer>
+</div>
+</body>
+</html>
