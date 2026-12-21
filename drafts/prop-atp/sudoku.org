@@ -31,7 +31,8 @@ can help at all.
 - Then the clause form of part 5 names every subformula: thousands of
   fresh atoms on top of the 729, for a formula that was clauses already.
 - Measured 2026-12-21 on a scratch example, part-6-dpll 24e3359, sat only:
-  - 4x4 grid 1200000000340000 (64 atoms): DPLL 18 ms, Davis-Putnam 27 s,
+  - 4x4 grid 1200000000340000 (64 atoms; not a unique solution, pick a
+    proper 4x4 for the post): DPLL 18 ms, Davis-Putnam 27 s,
     lazy tableau and ordered resolution > 60 s;
   - 9x9 easy grid (Project Euler's first,
     003020600900305001001806400008102900700000008006708200002609500800203009005010300):

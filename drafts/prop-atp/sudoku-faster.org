@@ -33,6 +33,14 @@ resolution, prop-d5t BDDs.
   node count.
 - Hash consing (part 9): does it help the clause form here? The grid is
   clauses already, so probably not; say so if measured.
+- Spike (spike/fast-dpll, bfef4f3, 2026-12-21), see prop-7t7 notes:
+  watched literals + trail make the old Dpll's 4x4 go from ~18 ms to
+  0.7 ms (formula) and 0.05 ms (direct). On 9x9 the encoding decides: with
+  "at most once per row, column and box" added, every grid (easy, Inkala,
+  AI Escargot) is solved in about 1 ms direct, 55 ms through Tseitin; with
+  the minimal encoding the easy grid needs 3.9 million splits (1-2 s) and
+  the hard ones time out. A good story: data structures fix the code, the
+  encoding fixes the search, and propagation strength beats cleverness.
 - A closing table: grid, prover, time, before and after.
 
 Open questions.
