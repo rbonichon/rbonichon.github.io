@@ -45,11 +45,33 @@ Decided (Richard, 2026-12-21).
   prover exposes a node count.
 - The unique table is hash consing on decision nodes: part 8 generalises it
   to formulas. Say it at the end, as the hook to part 8.
+- Stålmarck's method: a remark in the post, no ticket, no code. Material,
+  checked against Harrison §2.10 (2026-12-21):
+  - input as triplets x ⇔ p op q, the definitional form of part 5;
+  - simple rules derive equivalences between literals, kept as classes
+    (Harrison's equate merges classes, p with q and −p with −q); DPLL's unit
+    rule only learns values;
+  - dilemma rule: split on p, saturate both branches, keep what both
+    concluded (Δ0 ∩ Δ1), go on with one state. The third answer to "split
+    or eliminate", after DP and DPLL;
+  - n-saturation; an n-easy formula with p connectives is decided in
+    O(|p|^(2n+1)) (Harrison citing Stålmarck 1994a). Confirmed in the book;
+  - "patented for commercial use (Stålmarck 1994b)" is the book's wording.
+    That the patent has expired, and that industrial formulas are mostly
+    1- or 2-easy, are not in the book: find a source or drop;
+  - Harrison: "for non-tautologies, DPLL seems more effective". No model
+    comes out naturally, unlike every Prover of the series.
+- Measured by the prop session, uncommitted, unmemoised Bdd, sorted order,
+  sat + prove, at 16: excluded middle 222 applications, 64 nodes (7n − 1
+  per question); contradiction 396 / 100; equivalences 524 242
+  applications but 332 nodes (the case for memoising apply); pairs 6.3
+  million / 264 702 nodes (sorted by name puts every q before every r: the
+  separated order, the case for ordering); 64 doublings 762 / 2. Check
+  against the committed code before using.
 
 Open questions.
 - Draw BDDs: same drawing question as parts 4 and 5 (graphviz via babel?).
 - Solve the part 9 Sudoku with BDDs, or show where it blows up?
-- Stålmarck's method (Harrison §2.10): its own part, a remark here, or out?
 
 Harrison (Handbook, from memory, check numbers).
 
