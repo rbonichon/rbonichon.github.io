@@ -80,10 +80,10 @@ propositional logic. The previous installments covered [[file:syntax.org][syntax
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]] and [[file:bdd.org][binary
 decision diagrams]].
 
-Seven parts, nine provers. Each post measured its prover against the one
-before, on the families of formulas that suited the story. This one puts
+Six parts, nine provers. Each post measured its prover against the one
+before, on the families of formulas that suited its story. This one puts
 them all on the same track, on every family, and lets the stopwatch talk.
-There is no new prover here, and almost no new code: one benchmark, run
+There is no new prover here and almost no new code: one benchmark, run
 once, and a few charts.
 
 The code of this part is on the
@@ -96,7 +96,7 @@ TODO: the branch is local until part 8 is pushed.
 
 * The contestants
 
-| Prover               | Part | Counts                     |
+| Prover               | Part | Unit of work               |
 |----------------------+------+----------------------------|
 | truth table          | [[file:truth-tables.org][2]]    | rows                       |
 | tableau via the DNF  | [[file:tableaux.org][4]]    | expansions                 |
@@ -108,21 +108,22 @@ TODO: the branch is local until part 8 is pushed.
 | BDD                  | [[file:bdd.org][7]]    | applications               |
 | memoised BDD         | [[file:bdd.org][7]]    | applications               |
 
-Each counts its work in its own unit, and the units do not compare: an
+Each measures its work in its own unit, and the units do not compare: an
 expansion, a resolvent and a split are different steps. Time is the one
 measure they share, so this part is about time.
 
 * The benchmark
 
 Every prover answers both questions, =sat= and =prove=, on every family, at
-every size, with [[https://github.com/bheisler/criterion.rs][Criterion]]. The families are those of the earlier parts,
-plus three:
+every size, with [[https://github.com/bheisler/criterion.rs][Criterion]]. The four families of the earlier parts are
+joined by three more:
 
 - /doubled/: $p$ conjoined with itself $n$ times. One atom, $2n$ nodes,
   $2^n$ paths;
 - /pigeonhole/: $n + 1$ pigeons in $n$ holes, unsatisfiable;
-- /random 3-CNF/: $n$ atoms and $4.26\,n$ clauses of three literals, from
-  a fixed seed, the ratio where such formulas are hardest.
+- /random 3-CNF/, from parts 6 and 7, now for every prover: $n$ atoms and
+  $4.26\,n$ clauses of three literals from a fixed seed, the ratio where
+  such formulas are hardest.
 
 The pigeonhole principle says that $n + 1$ pigeons do not fit in $n$ holes,
 one per hole. As a formula, every pigeon sits in some hole, and no hole
@@ -153,9 +154,8 @@ eight pairs on; the BDDs pay for sorting the $q$s before the $r$s.
 
 ** Contradiction
 
-$p \land \neg p$ on top of the pairs. Every prover that looks at the
-formula before expanding it sees the clash; the truth table still reads
-every row.
+$p \land \neg p$ on top of the pairs. Most provers find the clash in a few
+steps; the truth table still reads every row.
 
 ** Excluded middle
 
@@ -165,8 +165,9 @@ truth table pays $2^n$ rows.
 ** Equivalences
 
 The chain $p_1 \Leftrightarrow \dots \Leftrightarrow p_n$. Easy for the
-lazy tableau, Davis–Putnam and DPLL; the DNF has $2^{n-1}$ disjuncts, and
-the BDD without its computed table walks every path.
+lazy tableau, Davis–Putnam, DPLL and the memoised BDD. The DNF has
+$2^{n-1}$ disjuncts, and the BDD without its computed table walks every
+path.
 
 ** Doubled formulas
 
@@ -177,14 +178,14 @@ it is, through the sharing of [[file:normal-forms.org::#sharing][part 3]], and a
 
 ** Pigeonhole
 
-The family resolution was waiting for. Armin Haken proved in 1985 that any
+Resolution's nemesis. Armin Haken proved in 1985 that any
 resolution refutation of the pigeonhole formulas is exponentially long, in
 [[https://doi.org/10.1016/0304-3975(85)90144-6][/The Intractability of Resolution/]]. The benchmark agrees: unrestricted
 resolution does not finish two holes within a second, ordered resolution
 stops at two, Davis–Putnam at four. DPLL goes further, to seven holes in a
 quarter of a second, but it is not exempt: without learning, a DPLL search
 is a resolution refutation in disguise, and Haken's bound applies to it
-too. It only arrives later. The memoised BDD does best, 72 ms at seven.
+too. It just takes longer to bite. The memoised BDD does best, 72 ms at seven.
 
 #+begin_comment
 Check before publishing: DPLL without learning corresponds to tree-like
@@ -197,7 +198,8 @@ not resolution".
 ** Random 3-CNF
 
 The hard instances of [[file:dpll.org][part 6]]. Everything that works on clauses one
-resolvent at a time gives up at eight atoms. The memoised BDD wins up to
+resolvent at a time gives up by eight atoms, and the lazy tableau with
+them. The memoised BDD wins up to
 about 28 atoms; DPLL wins beyond, as [[file:bdd.org][part 7]] showed.
 
 * Who wins where
