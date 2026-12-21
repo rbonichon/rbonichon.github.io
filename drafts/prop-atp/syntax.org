@@ -49,36 +49,24 @@ per case, all six of them.
 
 #+SNIPPET: :file lib/syntax/ast.rs :title "Formula"
 
-Two Rust details show in this definition.
-
-In Rust, a value's size must be known at compile time. A =PropFormula= holding a
+#+begin_rust
+A value's size must be known at compile time. A =PropFormula= holding a
 =PropFormula= would have infinite size, so the compiler rejects it
 ([[https://doc.rust-lang.org/error_codes/E0072.html][=E0072=]]). A [[https://doc.rust-lang.org/std/boxed/struct.Box.html][=Box=]] is a fixed-size pointer to the heap, which breaks the
 cycle. OCaml does this implicitly: constructor arguments are pointers.
 
 A =Box= owns what it points to, so =clone= copies the whole tree. We will
 revisit this point in the third part, where we will try to avoid this copying.
-
-Each variant of =PropFormula= is marked =#[non_exhaustive]=. Outside the
-crate, a formula can still be matched on, but not built by naming a
-variant: =PropFormula::Not { formula }= does not compile there. The
-constructors are therefore the only way in, which lets them check what
-they build. =#[non_exhaustive]= on variants is the Rust counterpart of an OCaml
-[[https://ocaml.org/manual/latest/privatetypes.html][private type]]. The
-enum itself stays exhaustive, so a =match= outside the crate must still
-cover all six cases.
+#+end_rust
 
 
 * Concrete syntax
 
-** Definition
-
   The /concrete/ syntax corresponds to the characters we write when
-  defining a logical formula. Let's define the concrete syntax by an equivalence
-  table, borrowing elements from the [[https://rocq-prover.org/][Rocq]] syntax.
+  defining a logical formula.
 
-  The following table gives each connective in the three syntaxes. The
-  abstract column shows constructor calls: =atom("p")= stands for
+  The following table gives each connective in the three syntaxes; the
+  concrete one borrows from [[https://rocq-prover.org/][Rocq]]. The abstract column shows constructor calls: =atom("p")= stands for
   =PropFormula::atom("p")=.
 
   #+attr_html: :class syntax-table
@@ -99,12 +87,15 @@ cover all six cases.
 
   An atom, for instance, must be named by an identifier of the concrete
   syntax, or it would not print as something that parses back to it.
-  =atom= panics on any other name; =try_atom= returns an error, for names
-  that come from input.
 
   #+SNIPPET: :file lib/syntax/ast.rs :title "Atom checks"
 
   What an identifier is, [[*Lexer][the lexer]] decides.
+
+  #+begin_rust
+  =atom= panics on any other name; =try_atom= returns an error, for names
+  that come from input.
+  #+end_rust
 
 ** Parsing
 
@@ -158,7 +149,7 @@ cover all six cases.
 
 *** Lexer 
 
-  The lexer cuts the input into the words of the sentence and categorizes
+  The lexer cuts the input into words and categorizes
   each one as a /token/. It skips whitespace, then reads the longest token[fn:5]
   that starts at the current position: an operator such as =<=>= or =/\=, a
   parenthesis, or an identifier (a letter or =_=, followed by letters, digits
@@ -175,24 +166,27 @@ cover all six cases.
 
   #+SNIPPET: :file lib/syntax/parser.rs :folded t
 
-  The parser also refuses to nest deeper than =PropFormula::MAX_HEIGHT=, so
-  that deeply nested input fails with =ParseError::TooDeep= instead of
-  overflowing the stack.
-
   The parser builds each connective node through the public constructors
-  of =PropFormula= (their =try_= versions, which return an error instead of
-  panicking), as any other code would. It builds atoms directly: the lexer
-  only makes identifiers, so their names need no check. =implies= and =iff= keep their
-  connective as it is, rather than rewriting it with the other ones: the
-  procedures of later parts have rules of their own for each.
+  of =PropFormula=, as any other code would. It builds atoms directly: the
+  lexer only makes identifiers, so their names need no check. =implies= and
+  =iff= keep their connective as it is, rather than rewriting it with the
+  other ones: the procedures of later parts have rules of their own for
+  each.
 
   #+SNIPPET: :file lib/syntax/ast.rs :title "Derived connectives"
+
+  #+begin_rust
+  The parser calls the =try_= versions of the constructors, which return an
+  error instead of panicking. It also refuses to nest deeper than
+  =PropFormula::MAX_HEIGHT=, so that deeply nested input fails with
+  =ParseError::TooDeep= instead of overflowing the stack.
+  #+end_rust
   
 ** Printing
 
   Printing is the opposite transformation, from abstract to concrete
-  syntax. Printing has no error case of its own. The printer writes a pair
-  of parentheses only where the parser needs it to rebuild the same tree.
+  syntax. The printer writes a pair of parentheses only where the parser
+  needs it to rebuild the same tree.
 
 
   #+SNIPPET: :file lib/syntax/display.rs :title "impl Display"
@@ -205,6 +199,11 @@ cover all six cases.
   =p => (q => r)= drop them.
 
   #+SNIPPET: :file lib/syntax/display.rs :title "Parenthesising"
+
+  #+begin_rust
+  Printing implements the standard =Display= trait. Its =fmt::Result= only
+  carries the errors of the formatter: printing has no error case of its own.
+  #+end_rust
 
 ** Round trip
 
@@ -235,8 +234,7 @@ cover all six cases.
     #+SNIPPET: :file tests/roundtrip.rs :title "Round-trip property"
 
     The generator, =formula()=, returns a =Strategy= that builds formulas
-    through the public
-    constructors, all six connectives included.
+    through the public constructors, all six connectives included.
 
     On failure, =proptest= /shrinks/ the input to a smallest failing formula,
     and saves it in =tests/roundtrip.proptest-regressions=. This file should be

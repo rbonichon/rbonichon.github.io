@@ -427,6 +427,26 @@ details.snippet > summary .snippet-source {
   font-size: 0.85rem;
 }
 
+/* ─── Content: Rust asides ────────────────────────────────────
+ * #+begin_rust … #+end_rust in a post exports as <div class="rust">:
+ * the Rust-specific remarks of a section, set apart from the logic by
+ * an accent rail and a small-caps label. */
+
+#content div.rust {
+  margin: 1.5rem 0;
+  padding: 0.1rem 0 0.1rem 1rem;
+  border-left: 3px solid var(--accent);
+}
+
+#content div.rust::before {
+  content: "Rust";
+  display: block;
+  margin-top: 0.8rem;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  color: var(--muted-text);
+}
+
 /* ─── Footnotes and sidenotes ─────────────────────────────────
  * The build emits every footnote twice: org's reference + entry in
  * #footnotes, and a tufte sidenote after the reference. Wide screens get
