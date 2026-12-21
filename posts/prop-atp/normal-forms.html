@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-21 Mon 15:18 -->
+<!-- 2026-12-21 Mon 16:32 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Normal forms</title>
@@ -76,9 +76,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-3-normal-forms"><code>part-3-normal-forms</code> branch</a>
 of the <code>prop</code> repository.
 </p>
-<div id="outline-container-org7925b2d" class="outline-2">
-<h2 id="org7925b2d">Normal form</h2>
-<div class="outline-text-2" id="text-org7925b2d">
+<div id="outline-container-org1daac49" class="outline-2">
+<h2 id="org1daac49">Normal form</h2>
+<div class="outline-text-2" id="text-org1daac49">
 <p>
 A normal form is a restricted shape such that every formula has an
 equivalent formula of that shape. Each shape here is also what some
@@ -93,9 +93,9 @@ normal form definition.
 </p>
 </div>
 </div>
-<div id="outline-container-org4cdc1df" class="outline-2">
-<h2 id="org4cdc1df">Negation Normal Form (NNF)</h2>
-<div class="outline-text-2" id="text-org4cdc1df">
+<div id="outline-container-org195c3bb" class="outline-2">
+<h2 id="org195c3bb">Negation Normal Form (NNF)</h2>
+<div class="outline-text-2" id="text-org195c3bb">
 <p>
 A negation normal form of a formula is an equivalent formula built from
 literals with \(\land\) and \(\lor\) only, so negation applies only to atoms. We
@@ -288,7 +288,7 @@ Computing both results together is what lets the rules for \(\Leftrightarrow\)
 convert each operand once, as the next section shows.
 </p>
 
-<div class="rust" id="orgacb1673">
+<div class="rust" id="org3a47850">
 <p>
 The conversion is <code>TryFrom&lt;&amp;PropFormula&gt;</code> and returns an error, <code>TooLarge</code>,
 past <code>Nnf::MAX_SIZE</code> (\(2^{20}\)) nodes. The size is the size of the tree,
@@ -308,7 +308,7 @@ negated. The conversion builds the two results of an operand once, and the
 nodes above point to them. Where the tree had copies, the NNF is a graph.
 </p>
 
-<div class="rust" id="org7a54d44">
+<div class="rust" id="org1c5e835">
 <p>
 <a href="syntax.html#rust-box">Part 1</a> stored the operands of a formula in a <a href="https://doc.rust-lang.org/std/boxed/struct.Box.html"><code>Box</code></a> and left a point to
 revisit. A <code>Box</code> owns what it points to, so <a href="https://doc.rust-lang.org/std/clone/trait.Clone.html#tymethod.clone"><code>clone</code></a> copies the whole tree,
@@ -377,18 +377,18 @@ once per path, which is why <code>Nnf::MAX_SIZE</code> counts the size of the tr
 </div>
 </div>
 </div>
-<div id="outline-container-orga72a4a3" class="outline-2">
-<h2 id="orga72a4a3">Disjunctive Normal Form (DNF)</h2>
-<div class="outline-text-2" id="text-orga72a4a3">
+<div id="outline-container-org4138994" class="outline-2">
+<h2 id="org4138994">Disjunctive Normal Form (DNF)</h2>
+<div class="outline-text-2" id="text-org4138994">
 <p>
 A <i>disjunctive</i> normal form of a formula is an equivalent formula of the form
 \(\bigvee_{i}\bigwedge_{j} L_{ij}\), where each \(L_{ij}\) is a literal. It is a
 disjunction of conjunctions.
 </p>
 </div>
-<div id="outline-container-org63c7eb1" class="outline-3">
-<h3 id="org63c7eb1">From the truth table</h3>
-<div class="outline-text-3" id="text-org63c7eb1">
+<div id="outline-container-org4fbbc17" class="outline-3">
+<h3 id="org4fbbc17">From the truth table</h3>
+<div class="outline-text-3" id="text-org4fbbc17">
 <p>
 We already have a DNF at hand: the truth table gives one. Each row where the formula is true gives a
 conjunction of literals, one per atom, with \(p\) when the row gives it 1 and
@@ -565,7 +565,7 @@ setting its literals true. This is very much the basic tableaux method
 introduced in the <a href="tableaux.html">next part</a>.
 </p>
 
-<div class="rust" id="org3b9ec8f">
+<div class="rust" id="org8e99c66">
 <p>
 <code>BTreeSet&lt;BTreeSet&lt;Literal&gt;&gt;</code> makes duplicates vanish and keeps the same
 order on every run. <code>Signed</code> compares its value before its sign, so that a literal and
@@ -573,7 +573,7 @@ its opposite are neighbours in a set, and <code>complementary</code> only compar
 neighbours. <code>minimal</code> compares each set only with the smaller ones, found by
 sorting the sets by size. That is quadratic in the worst case, and costs no
 comparison at all when every set has the same size. With it, simplification is
-Harrison's <code>simpdnf</code> in full, from §2.6 of his <a href="https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning">Handbook of Practical Logic and
+Harrison's <code>simpdnf</code> in full, from §2.6 of his <a href="https://www.cl.cam.ac.uk/~jrh13/atp/">Handbook of Practical Logic and
 Automated Reasoning</a>.
 </p>
 
@@ -581,9 +581,9 @@ Automated Reasoning</a>.
 </div>
 </div>
 </div>
-<div id="outline-container-orga7b43a1" class="outline-2">
-<h2 id="orga7b43a1">Conjunctive Normal Form (CNF)</h2>
-<div class="outline-text-2" id="text-orga7b43a1">
+<div id="outline-container-cnf" class="outline-2">
+<h2 id="cnf">Conjunctive Normal Form (CNF)</h2>
+<div class="outline-text-2" id="text-cnf">
 <p>
 A <i>conjunctive</i> normal form of a formula is an equivalent formula of the form
 \(\bigwedge_{i}\bigvee_{j} L_{ij}\), where each \(L_{ij}\) is a literal. It is a
@@ -645,9 +645,9 @@ blow-up</a>.
 </p>
 </div>
 </div>
-<div id="outline-container-org78f5b92" class="outline-2">
-<h2 id="org78f5b92">Testing in Rust</h2>
-<div class="outline-text-2" id="text-org78f5b92">
+<div id="outline-container-org2722d9a" class="outline-2">
+<h2 id="org2722d9a">Testing in Rust</h2>
+<div class="outline-text-2" id="text-org2722d9a">
 <p>
 This section covers the tests of this part. It is neither compulsory nor
 exhaustive.
