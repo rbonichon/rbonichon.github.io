@@ -80,6 +80,9 @@ $p = 0$ even when the valuation has no value for $q$.
 #+end_rust
 
 * Satisfiability and validity
+:PROPERTIES:
+:CUSTOM_ID: sat-valid
+:END:
 
 A formula is /satisfiable/ when it is true under at least one valuation,
 called a /model/, and /valid/ when it is true under all of them. Its truth
@@ -246,6 +249,9 @@ This section covers the tests of this part. It is neither compulsory nor
 exhaustive.
 
 ** Statuses in the test set
+:PROPERTIES:
+:CUSTOM_ID: statuses
+:END:
 
 The formulas of the test set from part 1 now carry their status: valid,
 contingent or unsatisfiable.

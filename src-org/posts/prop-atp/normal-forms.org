@@ -211,6 +211,9 @@ $2^n$ rows of $n$ cells, more than =Nnf::MAX_SIZE= from 17 atoms on, and
 =from_truth_table= refuses those up front with =TooLarge=.
 
 ** By distribution
+:PROPERTIES:
+:CUSTOM_ID: distribution
+:END:
 
 The usual way to obtain it, though, starts from the negation normal form and
 applies the following rules:
@@ -303,6 +306,9 @@ Both hold a complementary pair, so simplification drops both. The CNF is the
 empty conjunction, which is true, and the formula is valid.
 
 * Normal forms as decision procedures
+:PROPERTIES:
+:CUSTOM_ID: decision-procedures
+:END:
 
 The two simplified forms decide the questions of [[file:truth-tables.org][part 2]]:
 

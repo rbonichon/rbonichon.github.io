@@ -66,7 +66,7 @@ satisfiability]] and [[file:normal-forms.org][normal forms]].
 
 This part builds the method of /analytic tableaux/, the first prover of the
 series that does not enumerate valuations. We write it twice. The first
-version starts where part 3 stopped. It is the disjunctive normal form in
+version starts where [[file:normal-forms.org::#decision-procedures][part 3 stopped]]. It is the disjunctive normal form in
 disguise, correct, short and slow. The second grows the same tableau lazily
 and stops as soon as it knows.
 
@@ -76,7 +76,8 @@ of the =prop= repository.
 
 * Proving by refutation
 
-A tableau proves a formula $f$ valid by showing that $\neg f$ has no model.
+A tableau proves a formula $f$ valid by showing that $\neg f$ has no model,
+since [[file:truth-tables.org::#sat-valid][validity reduces to satisfiability]].
 It looks for a valuation that makes $f$ false, and fails in every possible
 way. When the search succeeds instead, what it found is a counterexample to
 $f$. Run on $f$ itself, the same search decides satisfiability, and what it
@@ -84,12 +85,14 @@ finds is a model.
 
 * A slow tableau: the DNF
 
-We already have such a search, from part 3. Put $f$ in [[file:normal-forms.org][DNF]] by distribution. Each
-conjunction of the DNF is a way for $f$ to be true, a set of literals to
-make true together. A conjunction holding a literal and its opposite, $p$
-and $\neg p$, is a way that fails; the [[file:normal-forms.org::#simplification][simplification]] of part 3 drops
-it. $f$ is satisfiable when a conjunction survives, and its literals give
-a model. $f$ is valid when no conjunction of the DNF of $\neg f$ survives.
+The previous part already built such a search. Put $f$ in DNF
+[[file:normal-forms.org::#distribution][by distribution]]. Each conjunction of
+the DNF is a way for $f$ to be true, a set of literals to make true together.
+A conjunction holding a literal and its opposite, $p$ and $\neg p$, is a way
+that fails, and [[file:normal-forms.org::#simplification][simplification]]
+drops it. $f$ is satisfiable when a conjunction survives, and its literals
+give a model. $f$ is valid when no conjunction of the DNF of $\neg f$
+survives.
 
 That is a tableau, under other names. Its /branches/ are the conjunctions
 of the DNF. A branch holding a literal and its opposite is /closed/; the
@@ -111,7 +114,7 @@ It is correct, and slow, because it builds every branch before looking at
 any. The
 conjunction $(q_0 \lor r_0) \land \dots \land (q_{n-1} \lor r_{n-1})$ has a
 DNF of $2^n$ conjunctions, all built to find that the first one is already
-a model. Past =Nnf::MAX_SIZE= literals, =ThroughDnf::try_new= refuses to
+a model. Past [[file:normal-forms.org::#nnf][=Nnf::MAX_SIZE=]] literals, =ThroughDnf::try_new= refuses to
 build them and returns =TooLarge=. A contradiction does no better: in
 $p \land \neg p \land g$, every conjunction of the DNF of $g$ is built,
 then extended with $p$ and $\neg p$, then closed.
@@ -135,8 +138,8 @@ $\mathsf{F}\,f$, and to find a model, from $\mathsf{T}\,f$.
 ** Expansion rules
 
 Each signed formula that is not a literal expands by one rule, which
-rewrites it into the signed formulas it asks for. A rule does one step of
-the DNF of part 3, on the outermost connective only.
+rewrites it into the signed formulas it asks for. A rule does one step
+of the [[file:normal-forms.org::#nnf][NNF]] or of distribution, on the outermost connective only.
 
 *** Alpha rules
 
@@ -209,10 +212,9 @@ is the root; the others are the left sides of the 20 splits.
 
 ** Signed formulas and rules in the code
 
-The signs of the [[file:normal-forms.org::#literals][literals of part 3]], =Sign::Positive= and
-=Sign::Negative=, are the $\mathsf{T}$ and $\mathsf{F}$ of the tableau. Part
-3 put them on atom names. The tableau puts them on formulas borrowed from the
-input. A rule says what a signed formula does to its branch. It adds a
+The signs that build [[file:normal-forms.org::#literals][literals]], =Sign::Positive= and
+=Sign::Negative=, are the $\mathsf{T}$ and $\mathsf{F}$ of the tableau.
+There they sign atom names; here they sign formulas borrowed from the input. A rule says what a signed formula does to its branch. It adds a
 literal (a signed atom name), adds an α-rule's parts, or splits into a
 β-rule's two sides.
 
@@ -321,7 +323,7 @@ Each benchmark creates a prover and asks it both questions, =sat= then
 =prove=, on the two families above and two more:
 
 - /excluded middle/, $(p_0 \lor \neg p_0) \land \dots \land (p_{n-1} \lor \neg p_{n-1})$,
-  is valid, so the truth table reads all its rows.
+  is valid, so the [[file:truth-tables.org::#prover][truth table]] reads all its rows.
 - /equivalences/, $p_0 \Leftrightarrow \dots \Leftrightarrow p_{n-1}$, is
   contingent. The lazy tableau makes $n$ expansions per question, while each
   DNF has $2^{n-1}$ conjunctions.
@@ -373,15 +375,15 @@ which is valid, it has to read them all.
 This section covers the tests of this part. It is neither compulsory nor
 exhaustive.
 
-The tableaux agree with the status of every formula of the set, and their
+The tableaux agree with the [[file:truth-tables.org::#statuses][status]] of every formula of the set, and their
 evidence checks out. A model makes the formula true, a counterexample false.
 
 #+SNIPPET: :file tests/tableaux.rs :title "Tableaux on the set"
 
-On random formulas, we check the tableaux against the truth table of part
-2, which is the ground truth:
+On random formulas, we check the tableaux against the [[file:truth-tables.org::#prover][truth table]], which is
+the ground truth:
 
 #+SNIPPET: :file tests/tableaux.rs :title "Tableaux against the truth table"
 
-A third property ties this part to the previous one. A formula has an open
+A third property ties this part to the [[file:normal-forms.org::#decision-procedures][previous one]]. A formula has an open
 branch exactly when its simplified DNF keeps a conjunction.
