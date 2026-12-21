@@ -159,7 +159,45 @@ of each row, column and box and per digit, and propagation sees it at once:
 placing a 5 removes the 5 from every cell that shares a row, a column or a
 box with it. That is how a person starts a Sudoku. The extended encoding
 has 11 988 clauses, nearly four times as many, and the solver is thousands
-of times faster:
+of times faster.
+
+Besides the easy grid of part 9, we try two grids with a reputation. Arto
+Inkala's, sold in the press as the hardest Sudoku in the world, has 21
+givens:
+
+#+begin_example
+8 . . | . . . | . . .
+. . 3 | 6 . . | . . .
+. 7 . | . 9 . | 2 . .
+------+-------+------
+. 5 . | . . 7 | . . .
+. . . | . 4 5 | 7 . .
+. . . | 1 . . | . 3 .
+------+-------+------
+. . 1 | . . . | . 6 8
+. . 8 | 5 . . | . 1 .
+. 9 . | . . . | 4 . .
+#+end_example
+
+and AI Escargot, an earlier claimant to the title, by the same author, has
+23:
+
+#+begin_example
+1 . . | . . 7 | . 9 .
+. 3 . | . 2 . | . . 8
+. . 9 | 6 . . | 5 . .
+------+-------+------
+. . 5 | 3 . . | 9 . .
+. 1 . | . 8 . | . . 2
+6 . . | . . 4 | . . .
+------+-------+------
+3 . . | . . . | . 1 .
+. 4 . | . . . | . . 7
+. . 7 | . . . | 3 . .
+#+end_example
+
+Both have a single solution, checked with a brute-force solver. On the
+three grids:
 
 | Grid | Splits | Time, clauses directly | Time, through the formula |
 |------+--------+------------------------+---------------------------|
@@ -169,11 +207,14 @@ of times faster:
 
 The easy grid needs no split at all: propagation alone fills it. The two
 grids sold as the hardest in the world need a few dozen. Lynce and
-Ouaknine made the same observation in 2006, in [[https://www.cs.ox.ac.uk/people/joel.ouaknine/publications/sudoku06abs.html][/Sudoku as a SAT Problem/]]:
-the extended encoding solves most published puzzles by propagation alone.
+Ouaknine made the same observation in 2006, in [[http://sat.inesc-id.pt/~ines/publications/aimath06.pdf][/Sudoku as a SAT Problem/]]:
+on their set of puzzles, unit propagation over the extended encoding
+solves almost half without a single guess, and slightly stronger
+propagation, the /failed literal/ rule, solves them all. The failed literal
+rule tries a literal, propagates, and when that ends in a conflict, sets
+the literal to the opposite value: a one-step lookahead instead of a split.
 
 #+begin_comment
-TODO(check): the Lynce-Ouaknine URL and claim against references/prop-atp.
 TODO(numbers): confirm the table on part-10-sudoku.
 #+end_comment
 
