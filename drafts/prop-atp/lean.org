@@ -1,0 +1,82 @@
+#+title: Proof traces for Lean
+#+subtitle: Propositional theorem proving in Rust, part 11
+#+series: Propositional theorem proving in Rust
+#+series_part: 11
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+# worktree until lib/syntax/ is committed; then a branch name.
+#+SNIPPET_BRANCH: worktree
+
+#+begin_comment
+NOTE: what goes in.
+
+- Why: so far a prover answers ProofStatus::Proved and we trust it. Make it
+  emit a proof trace that an independent checker, the Lean 4 kernel, accepts.
+  The prover becomes untrusted; only the trace checker (and the translation of
+  the statement) has to be right.
+- Statement: translate a PropFormula into a Lean theorem over Prop atoms,
+  =theorem t (p q : Prop) : ... := ...=. Pretty-printer of part 1 with a Lean
+  syntax target.
+- Truth tables (part 2) as the baseline: Bool atoms and =by decide=, i.e.
+  proof by reflection; the kernel redoes the 2^n enumeration. Shows the cost.
+- Tableaux (part 4): a closed tableau is a proof tree; each branch closure is
+  =absurd h hn=, each β-rule an =Or.elim= / =cases=. Emit a term or a tactic
+  script (=intro=, =by_contra=, =rcases=, =exact absurd=).
+- Resolution (part 5): each resolvent is a lemma over the clauses; the empty
+  clause gives =False=. Clauses as Lean disjunctions, the resolution step as a
+  small generic lemma proved once.
+- DPLL (part 6): the trace is the search tree (decisions + unit propagations);
+  a refutation tree reads like a tableau. Then the industrial route: DRAT /
+  LRAT certificates, and Lean's verified LRAT checker (the one behind
+  =bv_decide=, from memory: check the module names in Std.Sat / Std.Tactic.BVDecide).
+- Sudoku (parts 9 and 10): a uniqueness proof checked by Lean, if the trace sizes
+  allow it.
+- In ~/code/prop: nothing yet; lib/lean.rs to write (statement printer +
+  one trace printer per prover), with a test that runs =lean= on the output
+  when it is installed.
+
+Open questions.
+
+- Term mode or tactic mode output? Terms are closer to the proof tree and
+  don't depend on tactic behaviour across Lean versions; tactics read better.
+- Prop atoms with =Classical= (by_contra, em) or Bool atoms with =decide=?
+  Tableaux on ¬F need classical reasoning either way.
+- Trace format: a Rust enum (ProofTree / Derivation) that each prover returns
+  next to ProofStatus, and printers from it? Or let each prover print directly?
+- Change the Prover trait so prove returns a certificate, or a separate
+  Certifying trait?
+- Size: where does the kernel give up (deep terms, large clause sets)? Measure
+  on the pigeonhole formulas and the Sudoku.
+- Mathlib or core Lean only? Core only keeps the example self-contained.
+- Also emit DIMACS + LRAT from DPLL and check with cake_lpr / drat-trim, as a
+  contrast with the Lean route?
+#+end_comment
+
+This is the eleventh part of a blog series about automated theorem proving for
+propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary decision
+diagrams]], [[file:hash-consing.org][hash consing]] and [[file:sudoku.org][Sudoku]], [[file:sudoku-faster.org][twice]].
+
+* Trusting a prover
+
+* Stating the theorem in Lean
+
+* Truth tables by reflection
+
+* Tableaux as proof terms
+
+* Resolution derivations
+
+* DPLL traces and LRAT
+
+* Implementation
+
+** The certificate type
+
+** Printing Lean
+
+** Checking with =lean=
+
+* Running the checker
+
+* Footnotes
