@@ -147,8 +147,8 @@ AI 9 HX 370), at commit =f708907=.
 * Family by family
 
 Each chart gives the median time for both questions together against the
-size, on a log scale, one line per prover. A line stops where its prover was not run
-further.
+size, on a log scale, one line per prover. The lines the text discusses are
+black, the others grey. A line stops where its prover was not run further.
 
 ** Pairs
 
@@ -243,6 +243,14 @@ smallest size, eight atoms; Davis–Putnam and the lazy tableau stop at eight, a
 #+end_export
 
 * Who wins where
+
+All seven families at once, small and on one time scale, from a
+microsecond to a second. In each, the black lines are those the text above
+discusses; the grey ones are the rest of the field.
+
+#+begin_export html
+<figure><img src="/img/prop-atp/shootout-all.svg" alt="Median time against size for every family, on one time scale, as small multiples" /></figure>
+#+end_export
 
 - The *lazy tableau* is the fastest on small formulas with structure: it
   works on the formula as written, builds no clause form, and splits only

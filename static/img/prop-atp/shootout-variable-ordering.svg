@@ -41,132 +41,90 @@
 <g fill="none" color="#FFFFFF" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M103.64,465.65 L90.89,465.65  '/>	<g transform="translate(79.00,471.18)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >10</tspan><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif"  font-size="13.6" dy="-8.50px">1</tspan><tspan font-size="17.0" dy="8.50"></tspan></text>
+	<path stroke='rgb( 17,  17,  17)'  d='M119.32,382.73 L112.95,382.73  '/>	<g transform="translate(101.06,388.26)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
+		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >100 µs</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M103.64,442.22 L97.27,442.22 M103.64,428.52 L97.27,428.52 M103.64,418.79 L97.27,418.79 M103.64,411.25 L97.27,411.25
-		M103.64,405.09 L97.27,405.09 M103.64,399.88 L97.27,399.88 M103.64,395.36 L97.27,395.36 M103.64,391.38 L97.27,391.38
-		M103.64,387.82 L90.89,387.82  '/>	<g transform="translate(79.00,393.35)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >10</tspan><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif"  font-size="13.6" dy="-8.50px">2</tspan><tspan font-size="17.0" dy="8.50"></tspan></text>
+	<path stroke='rgb( 17,  17,  17)'  d='M119.32,293.42 L112.95,293.42  '/>	<g transform="translate(101.06,298.95)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
+		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >1 ms</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M103.64,364.39 L97.27,364.39 M103.64,350.69 L97.27,350.69 M103.64,340.96 L97.27,340.96 M103.64,333.42 L97.27,333.42
-		M103.64,327.26 L97.27,327.26 M103.64,322.05 L97.27,322.05 M103.64,317.54 L97.27,317.54 M103.64,313.56 L97.27,313.56
-		M103.64,309.99 L90.89,309.99  '/>	<g transform="translate(79.00,315.52)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >10</tspan><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif"  font-size="13.6" dy="-8.50px">3</tspan><tspan font-size="17.0" dy="8.50"></tspan></text>
+	<path stroke='rgb( 17,  17,  17)'  d='M119.32,204.12 L112.95,204.12  '/>	<g transform="translate(101.06,209.65)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
+		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >10 ms</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M103.64,286.57 L97.27,286.57 M103.64,272.86 L97.27,272.86 M103.64,263.14 L97.27,263.14 M103.64,255.59 L97.27,255.59
-		M103.64,249.43 L97.27,249.43 M103.64,244.22 L97.27,244.22 M103.64,239.71 L97.27,239.71 M103.64,235.73 L97.27,235.73
-		M103.64,232.17 L90.89,232.17  '/>	<g transform="translate(79.00,237.70)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >10</tspan><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif"  font-size="13.6" dy="-8.50px">4</tspan><tspan font-size="17.0" dy="8.50"></tspan></text>
+	<path stroke='rgb( 17,  17,  17)'  d='M119.32,114.81 L112.95,114.81  '/>	<g transform="translate(101.06,120.34)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
+		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >100 ms</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M103.64,208.74 L97.27,208.74 M103.64,195.03 L97.27,195.03 M103.64,185.31 L97.27,185.31 M103.64,177.77 L97.27,177.77
-		M103.64,171.60 L97.27,171.60 M103.64,166.39 L97.27,166.39 M103.64,161.88 L97.27,161.88 M103.64,157.90 L97.27,157.90
-		M103.64,154.34 L90.89,154.34  '/>	<g transform="translate(79.00,159.87)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >10</tspan><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif"  font-size="13.6" dy="-8.50px">5</tspan><tspan font-size="17.0" dy="8.50"></tspan></text>
+	<path stroke='rgb( 17,  17,  17)'  d='M119.32,25.51 L112.95,25.51  '/>	<g transform="translate(101.06,31.04)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
+		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >1 s</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M103.64,130.91 L97.27,130.91 M103.64,117.20 L97.27,117.20 M103.64,107.48 L97.27,107.48 M103.64,99.94 L97.27,99.94
-		M103.64,93.78 L97.27,93.78 M103.64,88.57 L97.27,88.57 M103.64,84.05 L97.27,84.05 M103.64,80.07 L97.27,80.07
-		M103.64,76.51 L90.89,76.51  '/>	<g transform="translate(79.00,82.04)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="end">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >10</tspan><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif"  font-size="13.6" dy="-8.50px">6</tspan><tspan font-size="17.0" dy="8.50"></tspan></text>
-	</g>
-</g>
-<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M103.64,465.65 L103.64,478.40  '/>	<g transform="translate(103.64,509.43)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
+	<path stroke='rgb( 17,  17,  17)'  d='M131.60,472.03 L131.60,478.40  '/>	<g transform="translate(131.60,509.43)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
 		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" > 4</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M214.66,465.65 L214.66,478.40  '/>	<g transform="translate(214.66,509.43)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" > 6</tspan></text>
-	</g>
-</g>
-<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M325.68,465.65 L325.68,478.40  '/>	<g transform="translate(325.68,509.43)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
+	<path stroke='rgb( 17,  17,  17)'  d='M336.26,472.03 L336.26,478.40  '/>	<g transform="translate(336.26,509.43)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
 		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" > 8</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M436.70,465.65 L436.70,478.40  '/>	<g transform="translate(436.70,509.43)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" > 10</tspan></text>
-	</g>
-</g>
-<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M547.71,465.65 L547.71,478.40  '/>	<g transform="translate(547.71,509.43)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
+	<path stroke='rgb( 17,  17,  17)'  d='M540.92,472.03 L540.92,478.40  '/>	<g transform="translate(540.92,509.43)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
 		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" > 12</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M658.73,465.65 L658.73,478.40  '/>	<g transform="translate(658.73,509.43)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" > 14</tspan></text>
-	</g>
-</g>
-<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M769.75,465.65 L769.75,478.40  '/>	<g transform="translate(769.75,509.43)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
+	<path stroke='rgb( 17,  17,  17)'  d='M745.58,472.03 L745.58,478.40  '/>	<g transform="translate(745.58,509.43)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
 		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" > 16</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M103.64,76.51 L103.64,465.65 L769.75,465.65 M769.75,76.51 M103.64,76.51  '/>	<g transform="translate(779.26,392.23)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="start">
+	<path stroke='rgb( 17,  17,  17)'  d='M119.32,25.51 L119.32,472.03 L757.86,472.03 M757.86,25.51 M119.32,25.51  '/>	<g transform="translate(752.71,386.97)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="start">
 		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >interleaved</tspan></text>
 	</g>
-	<g transform="translate(779.26,157.14)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="start">
+	<g transform="translate(752.71,117.22)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="start">
 		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >separated</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
 </g>
 	<g id="gnuplot_plot_1"  fill="none"><title>gnuplot_plot_1</title>
-<g fill="none" color="#FFFFFF" stroke="black" stroke-width="1.50" stroke-linecap="butt" stroke-linejoin="miter">
+<g fill="none" color="#FFFFFF" stroke="rgb( 17,  17,  17)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
 </g>
-<g fill="none" color="black" stroke="currentColor" stroke-width="1.50" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='rgb( 17,  17,  17)'  d='M103.64,457.49 L325.68,424.34 L547.71,403.41 L769.75,386.70  '/>	<use xlink:href='#gpPt6' transform='translate(103.64,457.49) scale(2.55)' color='rgb( 17,  17,  17)'/>
-	<use xlink:href='#gpPt6' transform='translate(325.68,424.34) scale(2.55)' color='rgb( 17,  17,  17)'/>
-	<use xlink:href='#gpPt6' transform='translate(547.71,403.41) scale(2.55)' color='rgb( 17,  17,  17)'/>
-	<use xlink:href='#gpPt6' transform='translate(769.75,386.70) scale(2.55)' color='rgb( 17,  17,  17)'/>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 17,  17,  17)'  d='M131.60,462.66 L336.26,424.63 L540.92,400.62 L745.58,381.44  '/>	<use xlink:href='#gpPt6' transform='translate(131.60,462.66) scale(2.23)' color='rgb( 17,  17,  17)'/>
+	<use xlink:href='#gpPt6' transform='translate(336.26,424.63) scale(2.23)' color='rgb( 17,  17,  17)'/>
+	<use xlink:href='#gpPt6' transform='translate(540.92,400.62) scale(2.23)' color='rgb( 17,  17,  17)'/>
+	<use xlink:href='#gpPt6' transform='translate(745.58,381.44) scale(2.23)' color='rgb( 17,  17,  17)'/>
 </g>
 	</g>
 	<g id="gnuplot_plot_2"  fill="none"><title>gnuplot_plot_2</title>
-<g fill="none" color="black" stroke="currentColor" stroke-width="1.50" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='rgb( 17,  17,  17)' stroke-dasharray='3.8,6.0'  d='M103.64,442.25 L325.68,357.94 L547.71,265.34 L769.75,151.61  '/>	<use xlink:href='#gpPt6' transform='translate(103.64,442.25) scale(2.55)' color='rgb( 17,  17,  17)'/>
-	<use xlink:href='#gpPt6' transform='translate(325.68,357.94) scale(2.55)' color='rgb( 17,  17,  17)'/>
-	<use xlink:href='#gpPt6' transform='translate(547.71,265.34) scale(2.55)' color='rgb( 17,  17,  17)'/>
-	<use xlink:href='#gpPt6' transform='translate(769.75,151.61) scale(2.55)' color='rgb( 17,  17,  17)'/>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 17,  17,  17)'  d='M131.60,445.18 L336.26,348.44 L540.92,242.19 L745.58,111.69  '/>	<use xlink:href='#gpPt6' transform='translate(131.60,445.18) scale(2.23)' color='rgb( 17,  17,  17)'/>
+	<use xlink:href='#gpPt6' transform='translate(336.26,348.44) scale(2.23)' color='rgb( 17,  17,  17)'/>
+	<use xlink:href='#gpPt6' transform='translate(540.92,242.19) scale(2.23)' color='rgb( 17,  17,  17)'/>
+	<use xlink:href='#gpPt6' transform='translate(745.58,111.69) scale(2.23)' color='rgb( 17,  17,  17)'/>
 </g>
 	</g>
-<g fill="none" color="#FFFFFF" stroke="rgb( 17,  17,  17)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
-</g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
 </g>
 <g fill="none" color="black" stroke="black" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<path stroke='black'  d='M103.64,76.51 L103.64,465.65 L769.75,465.65 M769.75,76.51 M103.64,76.51  '/>	<g transform="translate(27.18,271.08) rotate(270.00)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >median time (µs)</tspan></text>
+	<path stroke='rgb( 17,  17,  17)'  d='M119.32,25.51 L119.32,472.03 L757.86,472.03 M757.86,25.51 M119.32,25.51  '/>	<g transform="translate(438.59,547.68)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
+		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >pairs</tspan></text>
 	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<g transform="translate(436.69,547.68)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >n</tspan></text>
-	</g>
-</g>
-<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-</g>
-<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
-	<g transform="translate(436.69,43.79)" stroke="none" fill="black" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="middle">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >variable ordering</tspan></text>
-	</g>
 </g>
 <g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
 </g>
