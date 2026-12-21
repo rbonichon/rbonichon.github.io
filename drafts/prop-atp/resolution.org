@@ -19,8 +19,8 @@ NOTE: what goes in.
   clause set from exploding.
 - In ~/code/prop, branch part-5-resolution: FreshAtoms (prop-dc7, 8d2fd19)
   and the clause form (prop-6kr, 9735ff1) are done. Unrestricted
-  given-clause saturation (prop-nih, 3d8e785) is done and written up;
-  ordered resolution (prop-tzq) follows it. The TODO comments in the body mark what waits.
+  given-clause saturation (prop-nih, 3d8e785) and ordered resolution
+  (prop-tzq, e41896a) are done and written up; DIMACS dropped (0b39ef7). The TODO comments in the body mark what waits.
 - Story, as in part 4: unrestricted saturation is the slow version, ordered
   resolution the fix, same loop, subsumption and model, both provers kept,
   resolvents() pinned and benched for each.
@@ -301,14 +301,18 @@ and the prover builds one, as the tableaux read one off an open branch. It
 is a model of the input too: every clause the loop dropped is a tautology,
 or holds a kept clause. The
 construction is due to Leo Bachmair and Harald Ganzinger, in their chapter
-[[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]] of the /Handbook of Automated Reasoning/. It decides the
-atoms one at a time, in increasing order of =AtomId=. An atom becomes true
-when some kept clause needs it: a clause whose largest atom it is, positive,
-and whose other literals are all false under the atoms decided before. Every
-other atom is false.
+[[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]] of the /Handbook of Automated Reasoning/.
 
-On the clauses $p$ and $\neg p \lor q$, the first needs $p$, and then the
-second needs $q$, so both are true. On $\neg p \lor q$ and $\neg q$, no
+It needs an order on the atoms, any order fixed once and for all. The code
+puts the formula's atoms above the fresh ones, for a reason the
+[[*A faster prover: ordered resolution][ordered prover]] makes clear. The construction decides the atoms one at a
+time, from the smallest to the largest. An atom becomes true when some kept
+clause needs it: a clause whose largest atom it is, positive, and whose
+other literals are all false under the atoms decided before. Every other
+atom is false.
+
+With $p$ below $q$, on the clauses $p$ and $\neg p \lor q$, the first needs
+$p$, and then the second needs $q$, so both are true. On $\neg p \lor q$ and $\neg q$, no
 clause needs anything: with $p$ and $q$ false, both hold.
 
 Saturation is what makes every kept clause true. In outline: take the false
@@ -329,15 +333,17 @@ saturates the clause form of the formula, and =prove= the clause form of
 its negation. It counts the resolvents it builds, its measure of the work,
 as the lazy tableau counts its expansions.
 
-#+SNIPPET: :file lib/resolution.rs :title "Resolution"
+#+SNIPPET: :file lib/resolution/unrestricted.rs :title "Resolution"
 
-The loop is short. =resolve= gives one resolvent per atom that the two
-clauses hold with opposite signs.
+The loop is short. It takes the resolution rule as a parameter, a =Rule=,
+so that the faster prover reuses it whole. Here the rule is =resolve=, which
+gives one resolvent per atom that the two clauses hold with opposite signs.
 
 #+SNIPPET: :file lib/resolution.rs :title "Given clause"
 
 The model follows the description above. It groups the kept clauses by their
-largest atom, then decides the atoms in increasing order.
+largest atom, then decides the atoms from the smallest to the largest. The
+order itself is a single function, =largest=, shown with the faster prover.
 
 #+SNIPPET: :file lib/resolution.rs :title "Model construction"
 
@@ -355,10 +361,9 @@ are tautologies: resolving $p \lor q$ with $\neg p \lor \neg q$ on $p$
 leaves $q \lor \neg q$. They are built, counted, and dropped when their turn
 comes.
 
-The largest literal of a clause is its =last=, since a clause is sorted and
-=Signed= compares its atom before its sign. The model groups clauses by that
-atom, whatever its sign. That loses nothing: a clause holding both $p$ and
-$\neg p$ is a tautology, which the loop has dropped.
+The model groups clauses by their largest atom, whatever its sign. That
+loses nothing: a clause holding both $p$ and $\neg p$ is a tautology, which
+the loop has dropped.
 #+end_rust
 
 ** A worked example
@@ -390,9 +395,8 @@ clauses, but saturation builds some 4 000 resolvents at 8 doublings and
 per question.
 
 #+begin_comment
-TODO (prop-tzq): pin these counts in a test (they are in a doc comment of
-tests/resolution.rs and in commit 3d8e785); the bench counts at 8: pairs
-528 421 resolvents, equivalences 1 150 704.
+TODO: these counts are in a doc comment of tests/resolution.rs, not pinned;
+remeasured 2026-12-21 (release): 3 995 at 8, 34 875 at 16, 291 963 at 32.
 #+end_comment
 
 The work grows much faster than the clause form. We need fewer pairs, not a
@@ -400,14 +404,48 @@ faster loop.
 
 * A faster prover: ordered resolution
 
-Ordered resolution puts an order on the atoms, here their =AtomId=, and
-places $\neg p$ just above $p$. It resolves two clauses only on the
-/largest/ literal of each. Every other pair is skipped. The loop, the
-subsumption and the model stay as they were.
+Ordered resolution uses the order of the model construction. It resolves
+two clauses only on the /largest/ atom of both, positive in one and
+negative in the other. Every other pair is skipped. Two clauses give at most
+one resolvent, where unrestricted resolution gives one per clashing atom.
+The loop, the subsumption and the model stay as they were.
 
 The restriction keeps the rule refutation complete: a set without a model
-still yields the empty clause. It only removes routes. A clause is resolved
-on one atom, its largest, rather than on each of its atoms in turn.
+still yields the empty clause. It only removes routes. The model
+construction is the proof, again. Its argument above resolves two clauses
+on their largest atom, and on nothing else, so it holds for a set saturated
+by the ordered rule alone.
+
+** The order
+
+The clause form numbers the formula's atoms first, then the fresh ones.
+Ordered by /decreasing/ =AtomId=, the formula's atoms are the largest. A
+clause is a sorted set, so its largest literal is its first one. The sign
+never decides: once tautologies are gone, a clause holds no atom twice.
+
+#+SNIPPET: :file lib/resolution.rs :title "Atom order"
+
+The rule is then a few lines. It looks at the largest literal of each
+clause, and resolves when they are opposite.
+
+#+SNIPPET: :file lib/resolution/ordered.rs :title "Ordered resolution"
+
+On $p \land \neg p$, with $p$ above the fresh atom $x$, =sat= now builds two
+resolvents instead of four. $\neg x \lor \neg p$ and $x$ have no ordered
+resolvent, since the largest atom of the first is $p$. $\neg x \lor p$ and
+$\neg x \lor \neg p$ resolve on $p$ into $\neg x$, which subsumes both, and
+$\neg x$ meets $x$ in the empty clause.
+
+** Why this order
+
+The order is not a detail. Put the fresh atoms above the formula's, and
+ordered resolution resolves the definitions away first. It replaces each
+fresh atom by what it stands for, which unfolds the formula, and rebuilds
+the distributive CNF that the clause form was there to avoid. With that
+order, eight equivalences take 11 478 resolvents instead of 50, and at 16
+none of the four families below finishes in 25 seconds. With the formula's
+atoms on top, the definitions stay folded until the formula's atoms are
+resolved away.
 
 Ordering is not the only way to restrict resolution. Positive and semantic
 resolution, the set of support and hyperresolution cut the search in other
@@ -415,18 +453,57 @@ ways. Harrison covers them in §3.13 of the Handbook. Ordered resolution,
 and the model construction that comes with it, are in Bachmair and
 Ganzinger's chapter [[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]].
 
-#+begin_comment
-TODO (prop-tzq): the code; resolvents() of both provers on the same
-families, pinned and benched; an example where the unrestricted loop
-resolves a pair the ordered one skips.
-#+end_comment
+* Running the provers
 
-* Running the prover
+=Resolution= and =OrderedResolution= count their resolvents, and the lazy
+tableau its expansions. The two units differ, but each counts one step of
+its prover's search. Each prover answers both =sat= and =prove=, on the
+families of [[file:tableaux.org::#slow-and-lazy][part 4]] and on $p$ doubled $n$ times:
+
+#+attr_html: :class syntax-table
+| Family          | $n$ | Lazy tableau | Unrestricted | Ordered |
+|-----------------+-----+--------------+--------------+---------|
+| pairs           |   1 |            3 |            3 |       0 |
+|                 |   4 |            9 |        1 697 |      12 |
+|                 |   8 |           17 |      528 421 |      28 |
+|                 |  16 |           33 |            — |      60 |
+| contradiction   |   1 |            4 |            9 |       5 |
+|                 |   4 |            7 |           27 |      14 |
+|                 |   8 |           11 |           51 |      26 |
+|                 |  16 |           19 |           99 |      50 |
+| excluded middle |   1 |            3 |            4 |       2 |
+|                 |   4 |           12 |           23 |      19 |
+|                 |   8 |           24 |           91 |      43 |
+|                 |  16 |           48 |          835 |      91 |
+| equivalences    |   1 |            2 |            0 |       0 |
+|                 |   4 |            8 |          976 |      18 |
+|                 |   8 |           16 |    1 150 704 |      50 |
+|                 |  16 |           32 |            — |     114 |
+| doubled         |   8 |            2 |        3 995 |     168 |
+|                 |  16 |            2 |       34 875 |     376 |
+|                 |  32 |            2 |      291 963 |     792 |
+|                 |  64 |            2 |            — |   1 624 |
+
+A dash marks a run left out: eight pairs already take unrestricted
+resolution well over ten seconds, where ordered resolution answers sixteen
+in half a millisecond.
+
+Unrestricted resolution copes with the contradiction and excluded middle,
+and drowns on the contingent families, pairs and equivalences. There, =sat=
+has a model to find, so it must saturate, and it derives every consequence
+of the clauses on the way. Ordered resolution grows about linearly on every
+family. The lazy tableau's counts are smaller still, though an expansion
+and a resolvent are not the same step. None of these families was ever
+hard, only easy to make hard.
 
 #+begin_comment
-TODO (prop-tzq): the proposition set; resolvents of both provers
-and benchmarks against the truth table and the lazy tableau, as in part 4
-(pairs, contradiction, excluded middle, equivalences, doublings).
+TODO: counts measured 2026-12-21 with a scratch program on part-5-resolution
+(e41896a), release build, sat then prove; the bench comments of
+benches/provers.rs agree (pairs 528 421 at 8, equivalences 1 150 704 at 8,
+ordered 60/50/91/114 at 16). Criterion medians to add, as in part 4.
+Wrong order (largest = last, model ascending), resolvents: pairs 59/687 at
+4/8, contradiction 69/813, excluded 81/1 297, equivalences 86/11 478; all
+four > 25 s at 16.
 #+end_comment
 
 * Testing in Rust
@@ -463,9 +540,12 @@ subsumption, the shortest clause going first. A property checks the model
 construction. On random sets of clauses over four atoms, the model of a
 saturated set satisfies every clause, and a refuted set has no model at all.
 
-#+begin_comment
-TODO (prop-tzq): the same tests for ordered resolution.
-#+end_comment
+Ordered resolution runs through the same two tests, and through the
+model property, with its own rule. One more test compares the two provers:
+the same answers, and fewer resolvents for the ordered one.
+
+#+SNIPPET: :file tests/resolution.rs :title "Ordered against unrestricted"
+
 
 * Footnotes
 
