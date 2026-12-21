@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-21 Mon 14:37 -->
+<!-- 2026-12-21 Mon 15:18 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Truth tables and SAT</title>
@@ -82,9 +82,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-2-truth-tables"><code>part-2-truth-tables</code> branch</a>
 of the <code>prop</code> repository.
 </p>
-<div id="outline-container-orgb1e0586" class="outline-2">
-<h2 id="orgb1e0586">Valuations and evaluation</h2>
-<div class="outline-text-2" id="text-orgb1e0586">
+<div id="outline-container-org87c8bf6" class="outline-2">
+<h2 id="org87c8bf6">Valuations and evaluation</h2>
+<div class="outline-text-2" id="text-org87c8bf6">
 <p>
 A <i>valuation</i> gives a truth value, true or false, to each atom. Under a
 valuation, every formula gets a truth value too, computed from the truth
@@ -243,7 +243,7 @@ pub fn eval(&amp;self, valuation: &amp;Valuation) -&gt; Option&lt;bool&gt; {
 </div>
 </details>
 
-<div class="rust" id="org14fb8e3">
+<div class="rust" id="org80fd094">
 <p>
 <code>Valuation</code> is a <code>BTreeMap</code> and <code>atoms</code> returns a <code>BTreeSet</code>, both sorted,
 rather than their hash-based counterparts: the atoms, and so the columns and
@@ -260,9 +260,9 @@ stop at their left operand when it decides, so <code>p /\ q</code> is false unde
 </div>
 </div>
 </div>
-<div id="outline-container-org6cd1541" class="outline-2">
-<h2 id="org6cd1541">Satisfiability and validity</h2>
-<div class="outline-text-2" id="text-org6cd1541">
+<div id="outline-container-sat-valid" class="outline-2">
+<h2 id="sat-valid">Satisfiability and validity</h2>
+<div class="outline-text-2" id="text-sat-valid">
 <p>
 A formula is <i>satisfiable</i> when it is true under at least one valuation,
 called a <i>model</i>, and <i>valid</i> when it is true under all of them. Its truth
@@ -355,18 +355,18 @@ there, \(q\) holds, and \(p\) does not.
 </p>
 </div>
 </div>
-<div id="outline-container-org3da8fdd" class="outline-2">
-<h2 id="org3da8fdd">Truth tables</h2>
-<div class="outline-text-2" id="text-org3da8fdd">
+<div id="outline-container-org9250bb7" class="outline-2">
+<h2 id="org9250bb7">Truth tables</h2>
+<div class="outline-text-2" id="text-org9250bb7">
 <p>
 A formula with \(n\) atoms has \(2^n\) valuations of them, one per row of its
 truth table. The rows come in binary counting order, the first atom being the
 most significant bit: 00, 01, 10, 11 for \(p\) and \(q\).
 </p>
 </div>
-<div id="outline-container-org7137133" class="outline-3">
-<h3 id="org7137133">Counting the rows</h3>
-<div class="outline-text-3" id="text-org7137133">
+<div id="outline-container-org38dd842" class="outline-3">
+<h3 id="org38dd842">Counting the rows</h3>
+<div class="outline-text-3" id="text-org38dd842">
 <p>
 The obvious way to enumerate the rows is to count from \(0\) to \(2^n - 1\) and
 read the bits of each number:
@@ -410,9 +410,9 @@ So we need a row without this limit: a bitvector.
 </p>
 </div>
 </div>
-<div id="outline-container-org46f2ed6" class="outline-3">
-<h3 id="org46f2ed6">A bitvector-based odometer</h3>
-<div class="outline-text-3" id="text-org46f2ed6">
+<div id="outline-container-org4af8edc" class="outline-3">
+<h3 id="org4af8edc">A bitvector-based odometer</h3>
+<div class="outline-text-3" id="text-org4af8edc">
 <p>
 The version the code keeps holds the current row as a bitvector. This bitvector
 is incremented like an odometer: from the right, a 1 becomes 0 and carries, a 0
@@ -468,7 +468,7 @@ impl FusedIterator for Valuations {}
 </div>
 </details>
 
-<div class="rust" id="orge8d0194">
+<div class="rust" id="org6263980">
 <p>
 <code>Valuations</code> implements <code>Iterator</code>, so it produces rows only when asked: a
 <code>find</code> or an <code>any</code> on it reads rows until it has its answer and goes no
@@ -676,7 +676,7 @@ impl Prover for TruthTable {
 </div>
 </details>
 
-<div class="rust" id="org37cc020">
+<div class="rust" id="org577246f">
 <p>
 <code>SatStatus</code> and <code>ProofStatus</code> are <code>#[non_exhaustive]</code>: later provers may add
 answers, such as giving up after a time limit, without breaking the code that
@@ -687,9 +687,9 @@ wildcard arm.
 </div>
 </div>
 </div>
-<div id="outline-container-org1c31a7d" class="outline-2">
-<h2 id="org1c31a7d">Printing truth tables</h2>
-<div class="outline-text-2" id="text-org1c31a7d">
+<div id="outline-container-org2113d18" class="outline-2">
+<h2 id="org2113d18">Printing truth tables</h2>
+<div class="outline-text-2" id="text-org2113d18">
 <p>
 The tables of this post come from the code: <code>Printout</code> lays out the truth
 table of a few formulas over the union of their atoms<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup><span class="sidenote-number"></span><span class="sidenote">
@@ -764,7 +764,7 @@ terminal, with headers in the concrete syntax of part 1:
 </code></pre>
 </div>
 
-<pre class="example" id="org9cf7a3a">
+<pre class="example" id="orged4a8c5">
 | p | q | p =&gt; q | (p =&gt; q) =&gt; q =&gt; p |
 | 0 | 0 |   1    |         1          |
 | 0 | 1 |   1    |         0          |
@@ -773,9 +773,9 @@ terminal, with headers in the concrete syntax of part 1:
 </pre>
 </div>
 </div>
-<div id="outline-container-org4340843" class="outline-2">
-<h2 id="org4340843">Truth tables do not scale</h2>
-<div class="outline-text-2" id="text-org4340843">
+<div id="outline-container-org1545475" class="outline-2">
+<h2 id="org1545475">Truth tables do not scale</h2>
+<div class="outline-text-2" id="text-org1545475">
 <p>
 Truth tables take time exponential in the number of atoms.
 </p>
@@ -794,17 +794,17 @@ forms</a> of the next part are where they start.
 </p>
 </div>
 </div>
-<div id="outline-container-org3c2f499" class="outline-2">
-<h2 id="org3c2f499">Testing in Rust</h2>
-<div class="outline-text-2" id="text-org3c2f499">
+<div id="outline-container-orgf0225f0" class="outline-2">
+<h2 id="orgf0225f0">Testing in Rust</h2>
+<div class="outline-text-2" id="text-orgf0225f0">
 <p>
 This section covers the tests of this part. It is neither compulsory nor
 exhaustive.
 </p>
 </div>
-<div id="outline-container-orgc051814" class="outline-3">
-<h3 id="orgc051814">Statuses in the test set</h3>
-<div class="outline-text-3" id="text-orgc051814">
+<div id="outline-container-statuses" class="outline-3">
+<h3 id="statuses">Statuses in the test set</h3>
+<div class="outline-text-3" id="text-statuses">
 <p>
 The formulas of the test set from part 1 now carry their status: valid,
 contingent or unsatisfiable.
@@ -926,9 +926,9 @@ fn the_truth_table_confirms_the_status(#[case] prop: Prop) {
 </details>
 </div>
 </div>
-<div id="outline-container-org7a9f1bb" class="outline-3">
-<h3 id="org7a9f1bb">Validity against satisfiability</h3>
-<div class="outline-text-3" id="text-org7a9f1bb">
+<div id="outline-container-org0c9da2e" class="outline-3">
+<h3 id="org0c9da2e">Validity against satisfiability</h3>
+<div class="outline-text-3" id="text-org0c9da2e">
 <p>
 The duality between validity and satisfiability is a property, checked on
 random formulas over four atoms, at most 16 rows each:
