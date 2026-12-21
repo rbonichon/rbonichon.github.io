@@ -163,8 +163,9 @@ build them and returns =TooLarge=.
 The second version grows the tableau one branch at a time, depth first. It
 closes a branch the moment it holds a literal and its opposite, without
 expanding the rest, and stops at the first branch that stays open. On the
-conjunction of 20 pairs, it finds the model $q_0, \dots, q_{19}$ on its first
-branch.
+conjunction of 20 pairs, it finds the model $q_0, \dots, q_{19}$ on its
+leftmost branch, after expanding 21 branches: the starting one, then the
+left side of each of the 20 splits.
 
 ** Signed formulas and rules
 
@@ -192,8 +193,8 @@ sides, and the left one is expanded first.
 
 =Tableaux= implements the [[file:truth-tables.org::#prover][=Prover= trait]] of part 2: =sat= grows the
 tableau of the formula, =prove= the tableau of its negation. An open branch
-is the evidence: its literals give a model, or a counterexample, and the
-atoms it does not mention can take any value.
+is the evidence: its literals give a model, or a counterexample. The atoms
+it does not mention can take any value, and the code gives them false.
 
 #+SNIPPET: :file lib/tableaux.rs :title "Tableaux"
 
@@ -215,8 +216,11 @@ without trouble.
 :CUSTOM_ID: slow-and-lazy
 :END:
 
-Both versions find the same open branches, and both take exponential time
-in the worst case: a valid formula still closes every branch of the tableau
+Both versions reach the same verdicts, though not always with the same
+evidence: on $q \lor p$, the lazy tableau answers =sat= with its leftmost
+open branch, $q$ true and $p$ false, while =ThroughDnf= takes the first open
+conjunction in the order of its set, $p$ true and $q$ false. Both take
+exponential time in the worst case: a valid formula still closes every branch of the tableau
 of its negation. The lazy version wins when an answer comes early: an open
 branch ends =sat=, and a contradiction high in the tree closes every branch
 below it at once.
@@ -224,12 +228,17 @@ below it at once.
 ** Counting branches
 
 The number of branches each version goes through, to answer both =sat= and
-=prove=, shows where the time goes. Two families make the point:
+=prove=, shows where the time goes. The lazy tableau counts a branch each
+time it expands one: the starting branch, and each side of a split it goes
+into. =ThroughDnf= counts the conjunctions it builds. Two families make the
+point:
 
 - /pairs/, $(q_0 \lor r_0) \land \dots \land (q_{n-1} \lor r_{n-1})$:
-  contingent, its first branch is open;
+  contingent: =sat= stops at its first open branch, and =prove= finds an
+  open branch of the negation, a counterexample, $n$ branches later;
 - /contradiction/, $p \land \neg p \land$ the pairs: unsatisfiable, and
-  the lazy tableau closes its first branch before any split.
+  the lazy tableau closes its first branch before any split, and =prove=
+  finds a counterexample after one split per conjunction.
 
 #+attr_html: :class syntax-table
 | $n$ | Pairs, lazy | Pairs, through the DNF | Contradiction, lazy | Contradiction, through the DNF |

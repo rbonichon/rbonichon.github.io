@@ -14,8 +14,9 @@ NOTE: Harrison (Handbook, from memory, check numbers).
 - §2.6: DNF read off the truth table first (the rows that evaluate to true,
   allsatvaluations), then by rewriting (purednf, simpdnf). Follow that order:
   part 2's truth tables make DNF obvious before the rewriting rules.
-- simpdnf drops conjunctions containing complementary literals: exactly
-  Branch::close in ~/code/prop, i.e. the tableaux of part 4.
+- simpdnf drops conjunctions containing complementary literals (dnf::complementary
+  in ~/code/prop), the closing of branches in the tableaux of part 4; and
+  subsumed ones (dnf::minimal).
 - §2.8: definitional CNF (Tseitin, defcnf), right after normal forms and
   before DP. Open question: end of this article, or start of part 5?
 #+end_comment
@@ -98,8 +99,7 @@ holds literals, conjunctions and disjunctions only:
 #+SNIPPET: :file lib/nnf.rs :title "Nnf"
 
 A value of =Nnf= is in negation normal form by construction: the procedures
-that need one, DNF, CNF and the tableaux of the next part, take an =Nnf= and
-never check.
+that need one, DNF and CNF by distribution, take an =Nnf= and never check.
 
 The conversion does not rewrite until no rule applies. It walks the formula
 once, bottom up, and returns two results for each subformula: its NNF, and
@@ -203,7 +203,9 @@ those rows. Exclusive or, $(p \lor q) \land \neg (p \land q)$, is true on rows
 #+SNIPPET: :file lib/dnf.rs :title "DNF from the truth table"
 
 This DNF has one conjunction per true row: up to $2^n$ conjunctions of $n$
-literals, whatever the shape of the formula.
+literals, whatever the shape of the formula. The truth table it reads has
+$2^n$ rows of $n$ cells, more than =Nnf::MAX_SIZE= from 17 atoms on, and
+=from_truth_table= refuses those up front with =TooLarge=.
 
 ** By distribution
 

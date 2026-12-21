@@ -22,131 +22,18 @@ The code of this part is on the
 of the =prop= repository.
 
 #+begin_comment
-NOTE: design of the Rust truth-table enumerator (~/code/prop).
-
-Plan: put 1-3 in a new lib/truth_table.rs with // snippet: markers for this
-article, add examples/truth_table.rs (4), and proptest checks such as
-is_tautology(f) == !is_satisfiable(¬f).
+NOTE: the design below is implemented on part-2-truth-tables (~/code/prop),
+and the snippets of this post are the source of truth:
+- lib/semantics.rs: Valuation (BTreeMap), atoms (BTreeSet), eval returning
+  Option<bool>;
+- lib/truth_table.rs: valuations by counter (test module, u64), the odometer
+  Valuations, the checkers, the TruthTable prover;
+- examples/truth_table.rs: the org-table generator;
+- tests/truth_table.rs: the status check and the properties.
 
 Harrison (Handbook, from memory, check numbers): §2.2-2.3 is this article:
 eval, atoms, onallvaluations, print_truthtable, tautology, satisfiable.
-print_truthtable is the counterpart of the org-table generator (4): cite it.
-
-1. Atoms and evaluation. Use Set (BTreeSet) rather than a HashSet so the atom
-   order, and therefore the column and row order, is deterministic.
-
-   pub type Valuation = BTreeMap<Var, bool>;
-
-   impl PropFormula {
-       pub fn atoms(&self) -> Set<Var> {
-           match self {
-               Self::Atom { name } => Set::from([name.clone()]),
-               Self::Not { formula } => formula.atoms(),
-               Self::And { lhs, rhs } | Self::Or { lhs, rhs } => {
-                   let mut atoms = lhs.atoms();
-                   atoms.extend(rhs.atoms());
-                   atoms
-               }
-           }
-       }
-
-       pub fn eval(&self, v: &Valuation) -> bool {
-           match self {
-               Self::Atom { name } => v[name],
-               Self::Not { formula } => !formula.eval(v),
-               Self::And { lhs, rhs } => lhs.eval(v) && rhs.eval(v),
-               Self::Or { lhs, rhs } => lhs.eval(v) || rhs.eval(v),
-           }
-       }
-   }
-
-2. Enumeration: one valuation per table row, counting from 0 to 2^n and
-   reading the bits; the first atom is the most significant bit, so rows read
-   00, 01, 10, 11.
-
-   pub fn valuations(atoms: &Set<Var>) -> impl Iterator<Item = Valuation> + '_ {
-       let n = atoms.len();
-       assert!(n < 64, "{n} atoms: 2^{n} rows");
-       (0..1u64 << n).map(move |row| {
-           atoms
-               .iter()
-               .enumerate()
-               .map(|(i, atom)| (atom.clone(), (row >> (n - 1 - i)) & 1 == 1))
-               .collect()
-       })
-   }
-
-   Why this over Harrison's recursive onallvaluations: lazy (find stops at
-   the first falsifying row); idiomatic Rust (the recursive version threads a
-   closure through the recursion: clean in OCaml, awkward in Rust); the
-   assert! and 1 << n show the exponential cost, which leads into part 3 and
-   to DPLL later. Mention the recursive version as a remark: it is the
-   textbook presentation.
-
-   Beyond 64 atoms: not big integers. Finishing a 2^64-row table is out of
-   reach anyway (~600 years at 10^9 rows/s); the point of going past 64 is
-   that find / any can stop early: a 100-atom formula may be falsified on
-   row 0, and the assert! rejects it before looking at a row. So drop the
-   integer and keep the current row as a Vec<bool>, incremented like an
-   odometer. Same rows, same order; no bound, no dependency; the empty
-   formula still gets its single row.
-
-   pub fn valuations(atoms: &Set<Var>) -> impl Iterator<Item = Valuation> + '_ {
-       let mut next = Some(vec![false; atoms.len()]);
-       std::iter::from_fn(move || {
-           let mut bits = next.take()?;
-           let valuation = atoms.iter().cloned().zip(bits.iter().copied()).collect();
-           // Binary increment: the rightmost false becomes true, everything to
-           // its right goes back to false. All true: that was the last row.
-           if let Some(i) = bits.iter().rposition(|b| !b) {
-               bits[i] = true;
-               bits[i + 1..].fill(false);
-               next = Some(bits);
-           }
-           Some(valuation)
-       })
-   }
-
-   u128 only moves the limit; num-bigint adds a crate for what this 8-line
-   increment does. Article order: show the u64 version first (the obvious
-   one), then motivate the odometer with the 100-atom formula falsified on
-   row 0: laziness pays off before explaining why truth tables do not scale.
-
-3. The checkers fall out of the iterator:
-
-   pub fn counterexample(f: &PropFormula) -> Option<Valuation> {
-       valuations(&f.atoms()).find(|v| !f.eval(v))
-   }
-
-   pub fn is_tautology(f: &PropFormula) -> bool {
-       counterexample(f).is_none()
-   }
-
-   pub fn is_satisfiable(f: &PropFormula) -> bool {
-       valuations(&f.atoms()).any(|v| f.eval(&v))
-   }
-
-   counterexample maps onto ProofStatus::Countered. A TruthTable(PropFormula)
-   struct implementing Prover puts it next to Tableaux in
-   examples/tautologies.rs: a free cross-check, the truth table being ground
-   truth.
-
-4. Org-table generator: examples/truth_table.rs, formulas as arguments.
-
-   cargo run --example truth_table -- 'P /\ Q' 'P /\ Q => P'
-
-   Prints the #+attr_html: :class truth-table line, the | / | … > | < | … |
-   marker row (> on the last atom, < on the first formula), the header, a
-   rule, then 0/1 rows. Columns: the union of the atoms of all formulas.
-
-   Header: the AST keeps Implies and Iff (part 1), so Display prints a
-   formula back as written, up to parentheses. Build the header from the
-   formula itself, converted (/\ → \land, => → \Rightarrow, …) and
-   wrapped in $…$.
-
-   Keep small (2-3 atom) tables hand-written; generate the larger ones and
-   paste or babel-include the output here. n < 64 is not a real limit: 20
-   atoms is already a million rows.
+print_truthtable is the counterpart of the org-table generator: cite it.
 #+end_comment
 
 * Valuations and evaluation
