@@ -4,7 +4,7 @@
 #+series_part: 8
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-#+SNIPPET_BRANCH: part-7-bdd
+#+SNIPPET_BRANCH: part-8-shootout
 
 #+begin_comment
 NOTE: what goes in. A light post: little or no new code. Ticket: see the
@@ -17,8 +17,32 @@ prop backlog, label post-8.
   prop session adds DPLL, BDDs and the seeded random 3-CNF. One Criterion
   run, on the same laptop as parts 4 and 5 (AMD Ryzen AI 9 HX 370), at a
   pinned commit.
-- Maybe one harder family: pigeonhole (resolution needs exponentially long
-  refutations, Haken 1985; check the reference). Only if cheap.
+- Branch part-8-shootout, pinned commit f708907 (off part-7-bdd). A full
+  cargo bench --bench provers run at f708907 is under way in the prop
+  session; it sends the results path when done. Every family has its own
+  sizes and per-prover caps, each measured and commented: the largest size
+  where one run stays under about a second.
+- New families, one Criterion group each:
+  - "doubled", 16 / 32 / 48 / 64; truth table and unrestricted resolution
+    capped at 16. The truth table walks every path (2^n) and takes seconds
+    at 32 with a single atom; lazy tableau and BDDs take tens of µs at 64.
+  - "pigeonhole", n + 1 pigeons in n holes, n = 2 to 7, unsatisfiable. Caps:
+    tableaux 3; unrestricted resolution never (3.2 s at 2); ordered
+    resolution 2; davis-putnam 4; bdd 5; truth table 3 (atom limit); DNF
+    tableau refuses past 2. DPLL and memoised BDD at every size: 0.24 s and
+    72 ms at 7. Snippet "Pigeonhole" (benches/provers.rs). Fits Haken,
+    The intractability of resolution (1985),
+    https://doi.org/10.1016/0304-3975(85)90144-6 (checked): both
+    resolutions die first.
+  - "random 3-cnf", 8 / 16 / 24 / 32 atoms, every prover now. Caps:
+    tableaux 8; both resolutions never (over 10 s at 8); davis-putnam 8;
+    bdd 24; truth table 16 atoms; DNF tableau refuses every size. Part 7's
+    numbers: memoised BDD wins up to about 28 atoms, DPLL beyond.
+- The "BDDs against DPLL" snippet is gone on this branch (random 3-CNF is a
+  family now); bdd.org pins part-7-bdd and keeps it.
+- Teaser line for parts 10 and 11: the short Sudoku story drafted
+  2026-12-21 (in the conversation; fix "three hundred-odd clauses": the
+  full encoding adds about 8 700).
 - Charts (Richard, 2026-12-21): time against size, log scale, one chart
   per family, one line per prover. SVG made by gnuplot from Criterion's
   estimates (target/criterion/<group>/<prover>/<n>/new/estimates.json),
