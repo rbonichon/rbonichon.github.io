@@ -201,7 +201,9 @@ minute.
 
 ** A real grid: 9×9
 
-The first puzzle of Project Euler's Sudoku problem, rated easy:
+The first of the fifty grids of Project Euler's [[https://projecteuler.net/problem=96][problem 96]], the example on the
+problem's page, which calls it easy "because it can be solved by straight
+forward direct deduction":
 
 #+begin_example
 . . 3 | . 2 . | 6 . .

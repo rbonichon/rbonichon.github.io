@@ -76,7 +76,7 @@ TODO: the branch is local until part 10 is pushed.
 * What part 9 left
 
 Only DPLL solved anything, a 4×4 grid, in milliseconds. On the easy 9×9 of
-Project Euler, every prover ran out of time, DPLL after fifteen minutes.
+Project Euler's [[https://projecteuler.net/problem=96][problem 96]], every prover ran out of time, DPLL after fifteen minutes.
 Part 9 named a cause for each failure:
 
 - every clause-based prover went through the clause form of [[file:resolution.org][part 5]], which
