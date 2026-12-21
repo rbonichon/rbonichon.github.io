@@ -4,7 +4,8 @@
 #+series_part: 9
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-# worktree until lib/syntax/ is committed; then a branch name.
+# worktree until part-9-sudoku is committed (prop-z29, awaiting Richard's
+# approval in the prop session); then part-9-sudoku.
 #+SNIPPET_BRANCH: worktree
 
 #+begin_comment
@@ -34,8 +35,18 @@ can help at all.
   part-9-sudoku from part-8-shootout): Grid, encode, decode, is_solution,
   an example binary over every prover, a timeout recipe. Grids: 4x4
   1004000000000320 (unique solution 1234341221434321, checked by brute
-  force), 9x9 Project Euler's first. Every TODO(numbers) below waits for
-  its measurements; SNIPPET_BRANCH becomes part-9-sudoku.
+  force), 9x9 Project Euler's first. Numbers and snippets in (below);
+  SNIPPET_BRANCH becomes part-9-sudoku once committed.
+- From the prop session, 2026-12-21, part-9-sudoku (uncommitted): API
+  constraints(&grid) -> Vec<PropFormula>, encode = and_all of it (Option),
+  decode(&puzzle, &model); atoms r<row>c<col>d<digit> from 1; snippets
+  Encode, Decode (lib/sudoku.rs), "Sudoku with DPLL" (tests/sudoku.rs);
+  `just sudoku` with timeouts. Counts pinned by tests: 4x4 164 constraints,
+  64 atoms, clause form 1 354 / 515; 9x9 3 272 / 729, clause form 26 338 /
+  9 508. Sat only, release: 4x4 truth table, tableau, ordered resolution,
+  DP > 60 s; DPLL 0.020 s; memoised BDD 2.1 s. 9x9: all > 120 s (DPLL
+  > 900 s earlier). DP took 27 s on the old four-solution grid, > 60 s on
+  this one.
 - Counts by hand: 4x4 minimal encoding 16 + 96 + 48 = 160 clauses, plus 4
   givens = 164 over 64 atoms; 9x9 81 + 2 916 + 243 = 3 240, plus 32 givens
   = 3 272 over 729 atoms.
@@ -145,10 +156,10 @@ clauses, plus four givens.
 
 ** Building the formula
 
-#+begin_comment
-TODO(snippet): #+SNIPPET: :file <sudoku module> :title "Encode", once
-prop-z29 is committed.
-#+end_comment
+Each constraint is a formula, built directly rather than parsed. An atom
+is named after its cell and digit, =r1c3d5= for a 5 in row 1, column 3:
+
+#+SNIPPET: :file lib/sudoku.rs :title "Encode"
 
 The first attempt wrote the clauses as text, joined them with =/\= and
 handed the result to the parser of [[file:syntax.org][part 1]]. It refused, with
@@ -178,26 +189,23 @@ The warm-up grid, with four givens and a single solution:
 . 3 | 2 .
 #+end_example
 
-#+begin_comment
-TODO(numbers): the table, prover by prover, from prop-z29's run on
-1004000000000320. The scratch run on another 4x4 (four solutions) gave
-DPLL 18 ms, Davis-Putnam 27 s, lazy tableau and ordered resolution over
-60 s; the truth table needs 2^64 rows.
-#+end_comment
+The formula has 164 clauses over 64 atoms. Each prover gets a minute, and
+answers =sat= only, in a release build:
 
-| Prover | Time |
-|--------+------|
-| truth table | — |
-| lazy tableau | |
-| ordered resolution | |
-| Davis–Putnam | |
-| DPLL | |
-| memoised BDD | |
+#+attr_html: :class syntax-table
+| Prover             | Time    |
+|--------------------+---------|
+| truth table        | > 1 min |
+| lazy tableau       | > 1 min |
+| ordered resolution | > 1 min |
+| Davis–Putnam       | > 1 min |
+| DPLL               | 20 ms   |
+| memoised BDD       | 2.1 s   |
 
 Sixty-four atoms already put the truth table out of the race: $2^{64}$ rows
-are the 585 years of [[file:truth-tables.org][part 2]]. DPLL solves the grid in milliseconds.
-Davis–Putnam gets there in seconds. The others do not finish within a
-minute.
+are the 585 years of [[file:truth-tables.org][part 2]]. DPLL solves the grid in 20 ms, and the
+memoised BDD of [[file:bdd.org][part 7]] in two seconds. Nothing else finishes within a
+minute, on sixteen cells.
 
 ** A real grid: 9×9
 
@@ -219,11 +227,19 @@ forward direct deduction":
 . . 5 | . 1 . | 3 . .
 #+end_example
 
-#+begin_comment
-TODO(numbers): prop-z29's run, BDD included.
-#+end_comment
+Now 3 272 clauses over 729 atoms, and two minutes per prover:
 
-No prover solves it within two minutes. DPLL, the best of the $4 \times 4$,
+#+attr_html: :class syntax-table
+| Prover             | Time                          |
+|--------------------+-------------------------------|
+| truth table        | > 2 min                       |
+| lazy tableau       | > 2 min                       |
+| ordered resolution | > 2 min                       |
+| Davis–Putnam       | > 2 min                       |
+| DPLL               | > 2 min, and > 15 min alone   |
+| memoised BDD       | > 2 min                       |
+
+No prover solves it. DPLL, the best of the $4 \times 4$,
 was left running for fifteen minutes and had not finished either. A
 puzzle that people solve with a pencil over coffee is out of reach of the
 whole series.
@@ -270,17 +286,28 @@ satisfiable formula of this size would need.
 
 ** Davis–Putnam
 
-#+begin_comment
-TODO(check): after the clause form, are the givens still unit clauses, or
-units only through the definitional atoms? Say what the run shows.
-#+end_comment
+Davis–Putnam has DPLL's unit rule, so it starts as DPLL does. When the
+units run out, it does not guess: it eliminates an atom, and each
+elimination replaces the clauses on that atom by all their resolvents. On
+the clause form of a grid, with thousands of clauses on the fresh atoms,
+the clauses multiply faster than the atoms disappear, as on the pigeonhole
+formulas of the shootout. Even the $4 \times 4$ grid does not finish within
+a minute.
 
-Davis–Putnam starts well: the givens are unit clauses, and each removes a
-digit from its row, column and box. When the units run out, it eliminates
-an atom, and each elimination replaces the clauses on that atom by all
-their resolvents. On the $4 \times 4$ grid that is affordable; on the $9
-\times 9$, the clauses multiply faster than the atoms disappear, as on the
-pigeonhole formulas of the shootout.
+** Binary decision diagrams
+
+The memoised BDD solves the $4 \times 4$ grid, in two seconds. It is the
+only prover here that skips the clause form: it builds the diagram of the
+formula as written, one constraint at a time, and the final
+diagram is small: the grid has a single solution, so the diagram is a
+single path. The diagrams on the way are not. Halfway through the
+constraints, a diagram describes every grid that satisfies them so far,
+and there are many. On $9 \times 9$ they grow past what two minutes allow.
+The order of the atoms and of the constraints decides how big they get, as
+[[file:bdd.org][part 7]] showed. The prover orders atoms by name, so =r1c1d1= to
+=r1c1d9= come first: cell by cell, row by row, the nine digits of a cell
+together. That is a reasonable order; the order of the constraints, which
+nobody chose, is the next suspect, and [[file:sudoku-faster.org][part 10]] takes it up.
 
 ** DPLL
 
@@ -295,10 +322,7 @@ the time. The method is fine; its data structures are not.
 
 * Decoding the model
 
-#+begin_comment
-TODO(snippet): Decode, once prop-z29 is committed. Show the 4x4 solution
-as decoded from DPLL's model.
-#+end_comment
+#+SNIPPET: :file lib/sudoku.rs :title "Decode"
 
 When a prover answers, its model is a valuation of the atoms, fresh ones
 included. Decoding ignores the fresh atoms and reads, for each cell, the
@@ -317,21 +341,18 @@ The $4 \times 4$ grid comes back as:
 
 * Testing in Rust
 
-#+begin_comment
-TODO(snippet): the tests of prop-z29: decoded DPLL answer is a solution;
-encoding counts pinned.
-#+end_comment
+DPLL solves the small grid, and the decoded model is its solution:
 
-Two tests guard the example. The first decodes DPLL's model of the $4
-\times 4$ grid and checks it against the rules and the givens, without
-trusting the encoding: a separate function checks rows, columns and boxes
-directly. The second pins the number of clauses and atoms of both
-encodings, so that a change to the encoding shows up as a failing count
-rather than as a different running time.
+#+SNIPPET: :file tests/sudoku.rs :title "Sudoku with DPLL"
+
+Other tests pin the number of constraints and atoms of both grids, and of
+their clause forms, so that a change to the encoding shows up as a failing
+count rather than as a different running time. The rest check that grids
+parse and print, and that only a correct grid counts as a solution.
 
 * What next
 
-Only DPLL gets anywhere, and only on the small grid. Each failure has a
+Only DPLL and the BDD get anywhere, and only on the small grid. Each failure has a
 cause we can name, and [[file:sudoku-faster.org][part 10]] takes them one by one: whether a better
 clause form, a faster DPLL, or a better encoding would help each prover,
 and whether anything can help some of them at all.
