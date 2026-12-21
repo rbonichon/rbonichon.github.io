@@ -46,9 +46,8 @@ Snippets (branch part-4-tableaux).
 
 Open questions.
 
-- Present tableaux as the classic tree expansion (α/β rules) first, then
-  ThroughDnf as the DNF in disguise? Or start from the DNF, since part 3
-  just built it, and show the lazy version as the fix?
+- Decided: start from the DNF, since part 3 just built it (ThroughDnf),
+  and show the lazy version, with the α/β rules, as the fix.
 - Draw trees: which tool fits the site (org table? SVG? graphviz via babel)?
 - How much proof theory: soundness / completeness stated, proved, or linked?
 
@@ -67,8 +66,9 @@ satisfiability]] and [[file:normal-forms.org][normal forms]].
 
 This part builds the method of /analytic tableaux/, the first prover of the
 series that does not enumerate valuations. We write it twice. The first
-version is the normal forms of part 3 in disguise, correct, short and slow.
-The second grows the same tableau lazily and stops as soon as it knows.
+version starts where part 3 stopped. It is the disjunctive normal form in
+disguise, correct, short and slow. The second grows the same tableau lazily
+and stops as soon as it knows.
 
 The code of this part is on the
 [[https://github.com/rbonichon/prop/tree/part-4-tableaux][=part-4-tableaux= branch]]
@@ -82,23 +82,66 @@ way. When the search succeeds instead, what it found is a counterexample to
 $f$. Run on $f$ itself, the same search decides satisfiability, and what it
 finds is a model.
 
-* Tableaux
+* A slow tableau: the DNF
+
+Part 3 already holds such a search. Put $f$ in [[file:normal-forms.org][DNF]] by distribution. Each
+conjunction of the DNF is a way for $f$ to be true, a set of literals to
+make true together. A conjunction holding a literal and its opposite, $p$
+and $\neg p$, is a way that fails; the [[file:normal-forms.org::#simplification][simplification]] of part 3 drops
+it. $f$ is satisfiable when a conjunction survives, and its literals give
+a model. $f$ is valid when no conjunction of the DNF of $\neg f$ survives.
+
+That is a tableau, under other names. Its /branches/ are the conjunctions
+of the DNF. A branch holding a literal and its opposite is /closed/; the
+others are /open/. Peirce's law,
+$((p \Rightarrow q) \Rightarrow p) \Rightarrow p$, is valid. Its negation
+has the DNF
+
+$$(p \land \neg q \land \neg p) \lor (p \land \neg p)$$
+
+and both branches close on $p$.
+
+=ThroughDnf= is this prover. It builds the DNF of the formula and the DNF
+of its negation, by distribution, when it is created. =sat= then looks for
+an open branch in the first, and =prove= looks for one in the second.
+
+#+SNIPPET: :file lib/tableaux/through_dnf.rs :title "Tableaux through the DNF"
+
+It is correct, and slow, because it builds every branch before looking at
+any. The
+conjunction $(q_0 \lor r_0) \land \dots \land (q_{n-1} \lor r_{n-1})$ has a
+DNF of $2^n$ conjunctions, all built to find that the first one is already
+a model. Past =Nnf::MAX_SIZE= literals, =ThroughDnf::try_new= refuses to
+build them and returns =TooLarge=. A contradiction does no better: in
+$p \land \neg p \land g$, every conjunction of the DNF of $g$ is built,
+then extended with $p$ and $\neg p$, then closed.
+
+* A lazy tableau
+
+Distribution finishes its work before closure starts. A tableau interleaves
+them. It grows the DNF one branch at a time, depth first, from the formula
+itself rather than from its normal form. It closes a branch the moment it
+holds a literal and its opposite, without expanding the rest, and stops at
+the first branch that stays open.
+
+** Signed formulas
 
 A tableau works on /signed/ formulas. $\mathsf{T}\,A$ asserts that $A$ is
 true, $\mathsf{F}\,A$ that it is false. Signs stand in for negation, so the
 search never builds $\neg f$. To refute $f$, it starts from
-$\mathsf{F}\,f$.
+$\mathsf{F}\,f$, and to find a model, from $\mathsf{T}\,f$.
 
 ** Expansion rules
 
-Applying the rules grows a tree, and each path from its root is a /branch/.
-Each signed formula that is not a literal expands by one rule, which rewrites
-it into the signed formulas it asks for.
+Each signed formula that is not a literal expands by one rule, which
+rewrites it into the signed formulas it asks for. A rule does one step of
+the DNF of part 3, on the outermost connective only.
 
 *** Alpha rules
 
 An /α-rule/ asserts all of its parts; $\mathsf{T}\,(A \land B)$ needs both
-$A$ and $B$ true. It extends the branch with every formula of its result.
+$A$ and $B$ true. It extends the branch with every formula of its result, as
+a conjunction of the DNF grows by its literals.
 
 #+attr_html: :class rule-table
 |---------------------------------+-------------------+--------------------------------|
@@ -114,7 +157,8 @@ $A$ and $B$ true. It extends the branch with every formula of its result.
 *** Beta rules
 
 A /β-rule/ offers a choice. $\mathsf{T}\,(A \lor B)$ needs $A$ true or $B$
-true, and the search must try both. It splits the branch in two.
+true, and the search must try both. It splits the branch in two, as
+distribution doubles the conjunctions of the DNF.
 
 #+attr_html: :class rule-table
 |-------------------------------------+-------------------+--------------------------------+--------+--------------------------------|
@@ -133,19 +177,18 @@ $\neg A \lor \neg B$, a choice.
 
 ** Closed and open branches
 
+Applying the rules grows a tree, and each path from its root is a branch.
 An α-rule extends the current branch, a β-rule splits it in two. Each branch
 collects literals. A branch that holds a literal and its opposite,
-$\mathsf{T}\,p$ and $\mathsf{F}\,p$, asserts something impossible. It
-/closes/, and the search abandons it. A branch that stays open once every
-formula on it is expanded describes a model. Its literals give the atoms
-their values.
+$\mathsf{T}\,p$ and $\mathsf{F}\,p$, closes, and the search abandons it. A
+branch that stays open once every formula on it is expanded describes a
+model. Its literals give the atoms their values.
 
 So $f$ is valid when every branch of the tableau of $\mathsf{F}\,f$ closes,
 and satisfiable when the tableau of $\mathsf{T}\,f$ keeps a branch open.
 
-Peirce's law shows a closed tableau. The tableau of
-$\mathsf{F}\,(((p \Rightarrow q) \Rightarrow p) \Rightarrow p)$ splits once,
-and both branches close on $p$:
+The tableau of Peirce's law splits once. Its two branches are the two
+conjunctions of the DNF above, and both close on $p$:
 
 #+begin_src text
 F (((p => q) => p) => p)
@@ -159,38 +202,11 @@ F p
     closed: T p, F p
 #+end_src
 
-* A slow tableau: DNF and closure
+On the conjunction of 20 pairs, the lazy tableau finds the model
+$q_0, \dots, q_{19}$ on its leftmost branch after 21 expansions. The first
+is the root; the others are the left sides of the 20 splits.
 
-The branches of a fully expanded tableau come from part 3. Each branch is a
-conjunction of literals, and the tableau is their disjunction, the
-[[file:normal-forms.org][DNF]] of the formula computed by distribution. Closing a branch is the
-[[file:normal-forms.org::#simplification][simplification]] of part 3, which drops a conjunction holding a literal and
-its opposite.
-
-So part 3 already holds a tableau prover. =ThroughDnf= builds the DNF of the
-formula and the DNF of its negation, by distribution, when it is created.
-=sat= then looks for an open branch, a conjunction without a literal and its
-opposite, in the first. =prove= looks for one in the second.
-
-#+SNIPPET: :file lib/tableaux/through_dnf.rs :title "Tableaux through the DNF"
-
-It is correct, and slow, because it builds every branch before looking at
-any. The
-conjunction $(q_0 \lor r_0) \land \dots \land (q_{n-1} \lor r_{n-1})$ has a
-DNF of $2^n$ conjunctions, all built to find that the first one is already
-a model. Past =Nnf::MAX_SIZE= literals, =ThroughDnf::try_new= refuses to
-build them and returns =TooLarge=.
-
-* A lazy tableau
-
-The second version grows the tableau one branch at a time, depth first. It
-closes a branch the moment it holds a literal and its opposite, without
-expanding the rest, and stops at the first branch that stays open. On the
-conjunction of 20 pairs, it finds the model $q_0, \dots, q_{19}$ on its
-leftmost branch after 21 expansions. The first is the root; the others are
-the left sides of the 20 splits.
-
-** Signed formulas and rules
+** Signed formulas and rules in the code
 
 The signs of the [[file:normal-forms.org::#literals][literals of part 3]], =Sign::Positive= and
 =Sign::Negative=, are the $\mathsf{T}$ and $\mathsf{F}$ of the tableau. Part
