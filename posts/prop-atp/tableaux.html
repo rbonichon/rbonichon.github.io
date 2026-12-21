@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-21 Mon 14:35 -->
+<!-- 2026-12-21 Mon 14:37 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Tableaux</title>
@@ -130,18 +130,21 @@ an open branch in the first, and <code>prove</code> looks for one in the second.
 
 <details class="snippet" open><summary>Tableaux through the DNF</summary>
 <div class="org-src-container">
-<pre class="src src-rust"><code>/// The tableaux of a formula in two steps, the slow way: build every branch,
-/// then close them.
+<pre class="src src-rust"><code>/// The first tableau prover, the slow one: the DNF of part 3, built whole,
+/// then searched.
 ///
-/// The branches of a fully expanded tableau are the conjunctions of the DNF
-/// of part 3.  [`ThroughDnf::try_new`] builds them all, by distribution,
-/// for the formula and for its negation; [`Prover::sat`] and
-/// [`Prover::prove`] then look for one without a literal and its opposite.
-/// The verdicts are those of [`Tableaux`](super::Tableaux), though the evidence
-/// can differ: the open branch found first is the first set of the DNF in its
-/// order, not the first open branch of the lazy search.  And every branch is
-/// built, even when the first one settles the question or when a contradiction
-/// high in the tree would have closed thousands at once.
+/// The branches of the tableau are the conjunctions of the DNF, built by
+/// distribution, and a branch closes when it holds a literal and its
+/// opposite.  [`ThroughDnf::try_new`] builds every branch, for the formula and
+/// for its negation; [`Prover::sat`] and [`Prover::prove`] then look for one
+/// that stays open.  That is correct, and slow: every branch is built, even
+/// when the first one settles the question or when a contradiction high in
+/// the formula would close thousands at once.
+///
+/// [`Tableaux`](super::Tableaux) is the fix: it grows the same branches one at
+/// a time and stops as soon as it knows.  The verdicts are the same, though the
+/// evidence can differ: the open branch found here is the first set of the DNF
+/// in its order, not the first open branch of the lazy search.
 #[derive(Debug, Clone)]
 pub struct ThroughDnf {
     /// The formula decided.
@@ -706,7 +709,7 @@ impl Prover for Tableaux {
 </div>
 </details>
 
-<div class="rust" id="orgfc2f7ba">
+<div class="rust" id="org8b97ae1">
 <p>
 A signed formula, <code>Signed&lt;&amp;PropFormula&gt;</code>, holds a reference rather than a
 copy. The rules hand out subformulas of the input, and no formula is ever

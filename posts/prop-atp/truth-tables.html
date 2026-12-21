@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-21 Mon 14:35 -->
+<!-- 2026-12-21 Mon 14:37 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Truth tables and SAT</title>
@@ -243,7 +243,7 @@ pub fn eval(&amp;self, valuation: &amp;Valuation) -&gt; Option&lt;bool&gt; {
 </div>
 </details>
 
-<div class="rust" id="org7703e1e">
+<div class="rust" id="org14fb8e3">
 <p>
 <code>Valuation</code> is a <code>BTreeMap</code> and <code>atoms</code> returns a <code>BTreeSet</code>, both sorted,
 rather than their hash-based counterparts: the atoms, and so the columns and
@@ -468,7 +468,7 @@ impl FusedIterator for Valuations {}
 </div>
 </details>
 
-<div class="rust" id="orgeb94736">
+<div class="rust" id="orge8d0194">
 <p>
 <code>Valuations</code> implements <code>Iterator</code>, so it produces rows only when asked: a
 <code>find</code> or an <code>any</code> on it reads rows until it has its answer and goes no
@@ -676,7 +676,7 @@ impl Prover for TruthTable {
 </div>
 </details>
 
-<div class="rust" id="org99e6ac2">
+<div class="rust" id="org37cc020">
 <p>
 <code>SatStatus</code> and <code>ProofStatus</code> are <code>#[non_exhaustive]</code>: later provers may add
 answers, such as giving up after a time limit, without breaking the code that
@@ -764,7 +764,7 @@ terminal, with headers in the concrete syntax of part 1:
 </code></pre>
 </div>
 
-<pre class="example" id="org9d2b697">
+<pre class="example" id="org9cf7a3a">
 | p | q | p =&gt; q | (p =&gt; q) =&gt; q =&gt; p |
 | 0 | 0 |   1    |         1          |
 | 0 | 1 |   1    |         0          |
