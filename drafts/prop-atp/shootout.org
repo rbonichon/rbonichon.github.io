@@ -66,31 +66,167 @@ Open questions.
 - Units of work: one chart, or a table only (the units differ)?
 #+end_comment
 
+#+begin_comment
+TODO: the full Criterion run at f708907 is under way (prop session); the
+tables and charts below wait for it. Charts: drafts/prop-atp/charts/
+bench-charts.py into static/img/prop-atp/shootout-<family>.svg, embedded as
+HTML img (an SVG as <img> cannot use the page's et-book: give gnuplot a
+serif fallback). Numbers quoted in the prose now come from the bench's
+one-run cap comments, not medians: replace them.
+#+end_comment
+
 This is the eighth part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]] and [[file:bdd.org][binary
 decision diagrams]].
 
-* Seven provers
+Seven parts, nine provers. Each post measured its prover against the one
+before, on the families of formulas that suited the story. This one puts
+them all on the same track, on every family, and lets the stopwatch talk.
+There is no new prover here, and almost no new code: one benchmark, run
+once, and a few charts.
 
-* The benchmarks
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-8-shootout][=part-8-shootout= branch]]
+of the =prop= repository.
+
+#+begin_comment
+TODO: the branch is local until part 8 is pushed.
+#+end_comment
+
+* The contestants
+
+| Prover               | Part | Counts                     |
+|----------------------+------+----------------------------|
+| truth table          | [[file:truth-tables.org][2]]    | rows                       |
+| tableau via the DNF  | [[file:tableaux.org][4]]    | expansions                 |
+| lazy tableau         | [[file:tableaux.org][4]]    | expansions                 |
+| resolution           | [[file:resolution.org][5]]    | resolvents                 |
+| ordered resolution   | [[file:resolution.org][5]]    | resolvents                 |
+| Davis–Putnam         | [[file:dpll.org][6]]    | resolvents                 |
+| DPLL                 | [[file:dpll.org][6]]    | splits                     |
+| BDD                  | [[file:bdd.org][7]]    | applications               |
+| memoised BDD         | [[file:bdd.org][7]]    | applications               |
+
+Each counts its work in its own unit, and the units do not compare: an
+expansion, a resolvent and a split are different steps. Time is the one
+measure they share, so this part is about time.
+
+* The benchmark
+
+Every prover answers both questions, =sat= and =prove=, on every family, at
+every size, with [[https://github.com/bheisler/criterion.rs][Criterion]]. The families are those of the earlier parts,
+plus three:
+
+- /doubled/: $p$ conjoined with itself $n$ times. One atom, $2n$ nodes,
+  $2^n$ paths;
+- /pigeonhole/: $n + 1$ pigeons in $n$ holes, unsatisfiable;
+- /random 3-CNF/: $n$ atoms and $4.26\,n$ clauses of three literals, from
+  a fixed seed, the ratio where such formulas are hardest.
+
+The pigeonhole principle says that $n + 1$ pigeons do not fit in $n$ holes,
+one per hole. As a formula, every pigeon sits in some hole, and no hole
+holds two:
+
+#+SNIPPET: :file benches/provers.rs :title "Pigeonhole"
+
+A prover that cannot finish one run in about a second at some size is not
+measured past it. The cutoffs are measured too, and commented in the
+benchmark, so a dash in the tables below means "takes a second or more",
+not "forgotten".
+
+The medians are from one run on the laptop of the earlier parts (AMD Ryzen
+AI 9 HX 370), at commit =f708907=.
 
 * Family by family
 
+#+begin_comment
+TODO: one chart per family (median time against size, log scale, one line
+per prover), and a short table of the largest size each prover reached.
+#+end_comment
+
 ** Pairs
+
+The contingent family of [[file:tableaux.org::#slow-and-lazy][part 4]], $(q_1 \lor r_1) \land \dots$. The lazy
+tableau finds an open branch at once. Unrestricted resolution drowns from
+eight pairs on; the BDDs pay for sorting the $q$s before the $r$s.
 
 ** Contradiction
 
+$p \land \neg p$ on top of the pairs. Every prover that looks at the
+formula before expanding it sees the clash; the truth table still reads
+every row.
+
 ** Excluded middle
+
+Valid, and a conjunction of small independent parts. Everyone copes; the
+truth table pays $2^n$ rows.
 
 ** Equivalences
 
+The chain $p_1 \Leftrightarrow \dots \Leftrightarrow p_n$. Easy for the
+lazy tableau, Davis–Putnam and DPLL; the DNF has $2^{n-1}$ disjuncts, and
+the BDD without its computed table walks every path.
+
 ** Doubled formulas
+
+One atom, sixty-four times over. The truth table evaluates the formula
+along every path, $2^n$ of them, and takes seconds at 32 for a formula with
+a single atom. The lazy tableau and both BDDs walk the formula as the graph
+it is, through the sharing of [[file:normal-forms.org::#sharing][part 3]], and answer in microseconds at 64.
+
+** Pigeonhole
+
+The family resolution was waiting for. Armin Haken proved in 1985 that any
+resolution refutation of the pigeonhole formulas is exponentially long, in
+[[https://doi.org/10.1016/0304-3975(85)90144-6][/The Intractability of Resolution/]]. The benchmark agrees: unrestricted
+resolution does not finish two holes within a second, ordered resolution
+stops at two, Davis–Putnam at four. DPLL goes further, to seven holes in a
+quarter of a second, but it is not exempt: without learning, a DPLL search
+is a resolution refutation in disguise, and Haken's bound applies to it
+too. It only arrives later. The memoised BDD does best, 72 ms at seven.
+
+#+begin_comment
+Check before publishing: DPLL without learning corresponds to tree-like
+resolution (Haken's bound covers general resolution, so a fortiori). BDDs
+and pigeonhole: Atserias, Kolaitis and Vardi (2004), OBDD refutations of
+PHP are polynomial; check the reference before saying more than "BDDs are
+not resolution".
+#+end_comment
 
 ** Random 3-CNF
 
+The hard instances of [[file:dpll.org][part 6]]. Everything that works on clauses one
+resolvent at a time gives up at eight atoms. The memoised BDD wins up to
+about 28 atoms; DPLL wins beyond, as [[file:bdd.org][part 7]] showed.
+
 * Who wins where
 
+- The *lazy tableau* is the fastest on small formulas with structure: it
+  works on the formula as written, builds no clause form, and splits only
+  where it must.
+- *DPLL* is the safe choice on clauses, and the only one that scales on
+  random 3-CNF.
+- The *memoised BDD* wins when the formula has a small BDD in the order
+  given: equivalences, doubled formulas, pigeonhole. It loses badly when
+  the order is wrong (pairs) or the intermediate BDDs blow up (large random
+  3-CNF).
+- *Ordered resolution* is always better than unrestricted, and never the
+  best. It earns its keep elsewhere, in first-order logic, where the
+  others have no direct equivalent.
+- *Davis–Putnam* sits between ordered resolution and DPLL: fine until an
+  elimination multiplies the clauses.
+- The *truth table* and the *DNF tableau* are the baselines they were
+  meant to be.
+
 * What the numbers do not say
+
+The families are small and few, and chosen to tell the stories of the
+earlier parts. Each prover is the plain version from its post: no clause
+learning, no variable reordering, no indexing. Real solvers differ from
+these by orders of magnitude, and in which of them wins.
+
+And none of them solves a newspaper Sudoku yet. That story waits for
+[[file:sudoku.org][part 10]], after [[file:hash-consing.org][hash consing]] in part 9.
 
 * Footnotes
