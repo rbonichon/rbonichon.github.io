@@ -544,7 +544,7 @@ millisecond or so on every family, where unrestricted resolution needs
 milliseconds from four pairs on. The lazy tableau is faster still, by an
 order of magnitude: it works on the formula directly, with no clause form
 to build, and splits rather than derives. Clauses pay off when a problem
-comes as clauses to begin with, as the Sudoku of part 9 will.
+comes as clauses to begin with, as the Sudoku of part 10 will.
 
 #+begin_comment
 TODO: counts measured 2026-12-21 with a scratch program on part-5-resolution

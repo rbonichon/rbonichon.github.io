@@ -1,7 +1,7 @@
 #+title: Proof traces for Lean
-#+subtitle: Propositional theorem proving in Rust, part 11
+#+subtitle: Propositional theorem proving in Rust, part 12
 #+series: Propositional theorem proving in Rust
-#+series_part: 11
+#+series_part: 12
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # worktree until lib/syntax/ is committed; then a branch name.
@@ -29,7 +29,7 @@ NOTE: what goes in.
   a refutation tree reads like a tableau. Then the industrial route: DRAT /
   LRAT certificates, and Lean's verified LRAT checker (the one behind
   =bv_decide=, from memory: check the module names in Std.Sat / Std.Tactic.BVDecide).
-- Sudoku (parts 9 and 10): a uniqueness proof checked by Lean, if the trace sizes
+- Sudoku (parts 10 and 11): a uniqueness proof checked by Lean, if the trace sizes
   allow it.
 - In ~/code/prop: nothing yet; lib/lean.rs to write (statement printer +
   one trace printer per prover), with a test that runs =lean= on the output
@@ -52,10 +52,10 @@ Open questions.
   contrast with the Lean route?
 #+end_comment
 
-This is the eleventh part of a blog series about automated theorem proving for
+This is the twelfth part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary decision
-diagrams]], [[file:hash-consing.org][hash consing]] and [[file:sudoku.org][Sudoku]], [[file:sudoku-faster.org][twice]].
+diagrams]], a [[file:shootout.org][shootout]], [[file:hash-consing.org][hash consing]] and [[file:sudoku.org][Sudoku]], [[file:sudoku-faster.org][twice]].
 
 * Trusting a prover
 

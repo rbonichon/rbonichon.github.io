@@ -46,7 +46,7 @@ NOTE: what goes in.
 - SAT-MICRO (Conchon, Kanig, Lescuyer) as the reference implementation;
   OCamlPro's Rust port: https://github.com/OCamlPro/sat_micro_rust
 - Same corpus and cross-check; first prover able to handle the Sudoku of
-  part 9 (prop-z29).
+  part 10 (prop-z29).
 
 Open questions.
 

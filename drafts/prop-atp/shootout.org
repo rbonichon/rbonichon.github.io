@@ -1,0 +1,72 @@
+#+title: A prover shootout
+#+subtitle: Propositional theorem proving in Rust, part 8
+#+series: Propositional theorem proving in Rust
+#+series_part: 8
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+#+SNIPPET_BRANCH: part-7-bdd
+
+#+begin_comment
+NOTE: what goes in. A light post: little or no new code. Ticket: see the
+prop backlog, label post-8.
+
+- Every prover of parts 2 to 7 side by side: truth table, slow and lazy
+  tableaux, unrestricted and ordered resolution, Davis-Putnam, DPLL, BDDs.
+  The comparison is the stated goal of prop's announcement.
+- Data: benches/provers.rs already runs every prover on every family; the
+  prop session adds DPLL, BDDs and the seeded random 3-CNF. One Criterion
+  run, on the same laptop as parts 4 and 5 (AMD Ryzen AI 9 HX 370), at a
+  pinned commit.
+- Maybe one harder family: pigeonhole (resolution needs exponentially long
+  refutations, Haken 1985; check the reference). Only if cheap.
+- Charts (Richard, 2026-12-21): time against size, log scale, one chart
+  per family, one line per prover. SVG made by gnuplot from Criterion's
+  estimates (target/criterion/<group>/<prover>/<n>/new/estimates.json),
+  into static/img/prop-atp/; the script lives next to the drafts
+  (drafts/prop-atp/charts/). Plain, Tufte-like: no grid, direct labels if
+  gnuplot allows, the site's serif. Also each prover's own unit of work
+  (expansions, resolvents, splits, BDD applications), where it has one.
+- Story: who wins where and why, each prover's worst family in a line with
+  a link to the post that explains it:
+  - lazy tableau on small formulas, no clause form to build;
+  - DPLL on random 3-CNF;
+  - BDDs on equivalences, unless the order is wrong (pairs sorted by name);
+  - resolution only ordered; Davis-Putnam linear here, explodes on 3-CNF.
+- Teaser for parts 10 and 11: none of them solves a 9x9 Sudoku yet.
+- Hash consing (part 9) comes after, so this is the "before" picture.
+
+Open questions.
+
+- Charts for parts 4 and 5 too, retrofitted, or only here?
+- Sizes: the bench's 4, 8, 12, 16, or more points for smoother lines?
+- Units of work: one chart, or a table only (the units differ)?
+#+end_comment
+
+This is the eighth part of a blog series about automated theorem proving for
+propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]] and [[file:bdd.org][binary
+decision diagrams]].
+
+* Seven provers
+
+* The benchmarks
+
+* Family by family
+
+** Pairs
+
+** Contradiction
+
+** Excluded middle
+
+** Equivalences
+
+** Doubled formulas
+
+** Random 3-CNF
+
+* Who wins where
+
+* What the numbers do not say
+
+* Footnotes
