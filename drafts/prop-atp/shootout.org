@@ -67,12 +67,10 @@ Open questions.
 #+end_comment
 
 #+begin_comment
-TODO: the full Criterion run at f708907 is under way (prop session); the
-tables and charts below wait for it. Charts: drafts/prop-atp/charts/
-bench-charts.py into static/img/prop-atp/shootout-<family>.svg, embedded as
-HTML img (an SVG as <img> cannot use the page's et-book: give gnuplot a
-serif fallback). Numbers quoted in the prose now come from the bench's
-one-run cap comments, not medians: replace them.
+Numbers: Criterion medians of the full run at f708907 (prop session,
+2026-12-21), copied to drafts/prop-atp/charts/data/shootout-f708907/.
+Charts: python3 drafts/prop-atp/charts/bench-charts.py
+drafts/prop-atp/charts/data/shootout-f708907 static/img/prop-atp shootout
 #+end_comment
 
 This is the eighth part of a blog series about automated theorem proving for
@@ -141,40 +139,66 @@ AI 9 HX 370), at commit =f708907=.
 
 * Family by family
 
-#+begin_comment
-TODO: one chart per family (median time against size, log scale, one line
-per prover), and a short table of the largest size each prover reached.
-#+end_comment
+Each chart gives the median time of both questions against the size, on a
+log scale, one line per prover. A line stops where its prover was not run
+further.
 
 ** Pairs
 
 The contingent family of [[file:tableaux.org::#slow-and-lazy][part 4]], $(q_1 \lor r_1) \land \dots$. The lazy
-tableau finds an open branch at once. Unrestricted resolution drowns from
-eight pairs on; the BDDs pay for sorting the $q$s before the $r$s.
+tableau finds an open branch at once: 16 µs at sixteen pairs. Unrestricted
+resolution stops at four. The BDDs pay for sorting every $q$ before every
+$r$, the bad order of [[file:bdd.org][part 7]]: 84 ms memoised, 120 ms without the table.
+
+#+begin_export html
+<figure><img src="/img/prop-atp/shootout-pairs.svg" alt="Median time against the number of pairs, for every prover" /></figure>
+#+end_export
 
 ** Contradiction
 
 $p \land \neg p$ on top of the pairs. Most provers find the clash in a few
-steps; the truth table still reads every row.
+steps, the lazy tableau in 4.2 µs at sixteen. The truth table stops at four
+pairs, nine atoms, and reads every row; the DNF tableau builds the DNF
+first, and stops at twelve.
+
+#+begin_export html
+<figure><img src="/img/prop-atp/shootout-contradiction.svg" alt="Median time against the number of pairs under the contradiction, for every prover" /></figure>
+#+end_export
 
 ** Excluded middle
 
-Valid, and a conjunction of small independent parts. Everyone copes; the
-truth table pays $2^n$ rows.
+Valid, and a conjunction of small independent parts. Everyone copes, the
+lazy tableau and the BDDs in microseconds. The truth table must read all
+$2^n$ rows to prove it: 63 ms at sixteen atoms.
+
+#+begin_export html
+<figure><img src="/img/prop-atp/shootout-excluded-middle.svg" alt="Median time against the number of conjuncts of excluded middle, for every prover" /></figure>
+#+end_export
 
 ** Equivalences
 
-The chain $p_1 \Leftrightarrow \dots \Leftrightarrow p_n$. Easy for the
-lazy tableau, Davis–Putnam, DPLL and the memoised BDD. The DNF has
-$2^{n-1}$ disjuncts, and the BDD without its computed table walks every
-path.
+The chain $p_1 \Leftrightarrow \dots \Leftrightarrow p_n$, and a surprise:
+the truth table wins, 3.4 µs at sixteen atoms. The formula is contingent,
+and both answers, a model and a counterexample, sit in the first rows. The
+lazy tableau follows at 7.9 µs. The DNF tableau builds $2^{n-1}$ disjuncts,
+568 ms, and the BDD without its computed table walks every path, 7.8 ms.
+
+#+begin_export html
+<figure><img src="/img/prop-atp/shootout-equivalences.svg" alt="Median time against the length of the chain of equivalences, for every prover" /></figure>
+#+end_export
 
 ** Doubled formulas
 
 One atom, sixty-four times over. The truth table evaluates the formula
 along every path, $2^n$ of them, and takes seconds at 32 for a formula with
-a single atom. The lazy tableau and both BDDs walk the formula as the graph
-it is, through the sharing of [[file:normal-forms.org::#sharing][part 3]], and answer in microseconds at 64.
+a single atom: it stops at sixteen. The lazy tableau and both BDDs walk the
+formula as the graph it is, through the sharing of [[file:normal-forms.org::#sharing][part 3]], and answer in
+under 30 µs at 64. The clause-based provers sit in between, in
+milliseconds: their clause form names each node once.
+
+#+begin_export html
+<figure><img src="/img/prop-atp/shootout-doubled.svg" alt="Median time against the number of doublings, for every prover" /></figure>
+#+end_export
 
 ** Pigeonhole
 
@@ -182,10 +206,14 @@ Resolution's nemesis. Armin Haken proved in 1985 that any
 resolution refutation of the pigeonhole formulas is exponentially long, in
 [[https://doi.org/10.1016/0304-3975(85)90144-6][/The Intractability of Resolution/]]. The benchmark agrees: unrestricted
 resolution does not finish two holes within a second, ordered resolution
-stops at two, Davis–Putnam at four. DPLL goes further, to seven holes in a
-quarter of a second, but it is not exempt: without learning, a DPLL search
-is a resolution refutation in disguise, and Haken's bound applies to it
-too. It just takes longer to bite. The memoised BDD does best, 72 ms at seven.
+stops at two, Davis–Putnam at four. DPLL goes further, to seven holes in
+240 ms, but it is not exempt: without learning, a DPLL search is a
+resolution refutation in disguise, and Haken's bound applies to it too. It
+just takes longer to bite. The memoised BDD does best, 38.5 ms at seven.
+
+#+begin_export html
+<figure><img src="/img/prop-atp/shootout-pigeonhole.svg" alt="Median time against the number of holes, for every prover" /></figure>
+#+end_export
 
 #+begin_comment
 Check before publishing: DPLL without learning corresponds to tree-like
@@ -197,10 +225,15 @@ not resolution".
 
 ** Random 3-CNF
 
-The hard instances of [[file:dpll.org][part 6]]. Everything that works on clauses one
-resolvent at a time gives up by eight atoms, and the lazy tableau with
-them. The memoised BDD wins up to
-about 28 atoms; DPLL wins beyond, as [[file:bdd.org][part 7]] showed.
+The hard instances of [[file:dpll.org][part 6]]. Both resolution provers give up before
+eight atoms; Davis–Putnam and the lazy tableau stop at eight, at 29 ms and
+593 ms. At eight atoms the truth table, with 256 rows, beats everyone:
+15 µs. The memoised BDD then leads up to 24 atoms, and DPLL takes over by
+32, at 37 ms against 193 ms, as [[file:bdd.org][part 7]] showed.
+
+#+begin_export html
+<figure><img src="/img/prop-atp/shootout-random-3-cnf.svg" alt="Median time against the number of atoms of a random 3-CNF, for every prover" /></figure>
+#+end_export
 
 * Who wins where
 
@@ -209,6 +242,9 @@ about 28 atoms; DPLL wins beyond, as [[file:bdd.org][part 7]] showed.
   where it must.
 - *DPLL* is the safe choice on clauses, and the only one that scales on
   random 3-CNF.
+- The *truth table* wins when an answer sits in its first rows: on
+  equivalences, and on the smallest random 3-CNF. It loses everywhere it
+  must read every row.
 - The *memoised BDD* wins when the formula has a small BDD in the order
   given: equivalences, doubled formulas, pigeonhole. It loses badly when
   the order is wrong (pairs) or the intermediate BDDs blow up (large random
@@ -218,8 +254,7 @@ about 28 atoms; DPLL wins beyond, as [[file:bdd.org][part 7]] showed.
   others have no direct equivalent.[fn:fol]
 - *Davis–Putnam* sits between ordered resolution and DPLL: fine until an
   elimination multiplies the clauses.
-- The *truth table* and the *DNF tableau* are the baselines they were
-  meant to be.
+- The *DNF tableau* is the baseline it was meant to be.
 
 * What the numbers do not say
 
