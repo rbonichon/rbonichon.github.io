@@ -30,6 +30,15 @@ can help at all.
   why the height limit exists.
 - Then the clause form of part 5 names every subformula: thousands of
   fresh atoms on top of the 729, for a formula that was clauses already.
+- Code: requested from the prop session 2026-12-21 (prop-z29, branch
+  part-9-sudoku from part-8-shootout): Grid, encode, decode, is_solution,
+  an example binary over every prover, a timeout recipe. Grids: 4x4
+  1004000000000320 (unique solution 1234341221434321, checked by brute
+  force), 9x9 Project Euler's first. Every TODO(numbers) below waits for
+  its measurements; SNIPPET_BRANCH becomes part-9-sudoku.
+- Counts by hand: 4x4 minimal encoding 16 + 96 + 48 = 160 clauses, plus 4
+  givens = 164 over 64 atoms; 9x9 81 + 2 916 + 243 = 3 240, plus 32 givens
+  = 3 272 over 729 atoms.
 - Measured 2026-12-21 on a scratch example, part-6-dpll 24e3359, sat only:
   - 4x4 grid 1200000000340000 (64 atoms; not a unique solution, pick a
     proper 4x4 for the post): DPLL 18 ms, Davis-Putnam 27 s,
@@ -68,38 +77,261 @@ propositional logic. The previous instalments covered [[file:syntax.org][syntax]
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary decision
 diagrams]] and a [[file:shootout.org][shootout]] of them all.
 
+The shootout pitted the provers against each other on small families made
+to tell a story. This part hands them something they were not built for: a
+newspaper Sudoku. We write the rules of the puzzle as a formula, give it to
+every prover exactly as it stands, and read the solution off the model. No
+prover changes. Most of them fail, and the interesting part is why.
+
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-9-sudoku][=part-9-sudoku= branch]]
+of the =prop= repository.
+
+#+begin_comment
+TODO: the branch is local until part 9 is pushed.
+#+end_comment
+
 * Sudoku as a satisfiability problem
+
+A Sudoku grid has $9 \times 9$ cells, grouped in nine rows, nine columns and
+nine $3 \times 3$ boxes. Some cells come filled, the /givens/. The puzzle
+asks for a digit from 1 to 9 in every other cell, so that each row, each
+column and each box holds every digit exactly once.
+
+That is a satisfiability question. A filled grid is a valuation of the
+right atoms, the rules are a formula, and a solution is a model of it. A
+puzzle worth the name has exactly one model; a grid with no model is a
+misprint. The same rules work at any size $n = b^2$, with boxes of $b \times
+b$ cells: the $4 \times 4$ grid, with $2 \times 2$ boxes, will be our warm-up.
 
 * Encoding
 
 ** Atoms
 
+One atom per cell and digit: $x_{r,c,d}$ is true when the cell in row $r$
+and column $c$ holds $d$. That is $9^3 = 729$ atoms for a $9 \times 9$ grid,
+and $4^3 = 64$ for a $4 \times 4$ one.
+
+Every rule then becomes a clause about these atoms. The whole formula is a
+conjunction of clauses: it is in clause form from the start.
+
 ** Cells, rows, columns and boxes
+
+Each cell holds at least one digit, one clause per cell:
+\[ x_{r,c,1} \lor x_{r,c,2} \lor \dots \lor x_{r,c,9} \]
+and at most one, one clause per cell and pair of digits $d < e$:
+\[ \neg x_{r,c,d} \lor \neg x_{r,c,e} \]
+Each digit appears at least once in each row, once in each column and once
+in each box. For row $r$ and digit $d$:
+\[ x_{r,1,d} \lor x_{r,2,d} \lor \dots \lor x_{r,9,d} \]
+and likewise for columns and boxes.
+
+That is enough. A row of nine cells, each holding exactly one digit, in
+which every digit appears, holds every digit exactly once: there is no room
+for a repeat. We could also say "at most once per row, column and box",
+and many encodings do. It adds clauses that a good solver uses to propagate
+sooner, and [[file:sudoku-faster.org][part 10]] comes back to it. Here we keep the minimal version.
 
 ** The givens
 
+Each given is a unit clause: a 5 in row 1, column 3 is the clause
+$x_{1,3,5}$.
+
+Counting, for $9 \times 9$: 81 clauses for "at least one digit", $81
+\times 36 = 2\,916$ for "at most one", $3 \times 81 = 243$ for rows, columns
+and boxes, and one per given. The grid we use below has 32 givens: 3 272
+clauses over 729 atoms. The $4 \times 4$ grid has $16 + 96 + 48 = 160$
+clauses, plus four givens.
+
 ** Building the formula
+
+#+begin_comment
+TODO(snippet): #+SNIPPET: :file <sudoku module> :title "Encode", once
+prop-z29 is committed.
+#+end_comment
+
+The first attempt wrote the clauses as text, joined them with =/\= and
+handed the result to the parser of [[file:syntax.org][part 1]]. It refused, with
+=ParseError::TooDeep=. A chain of 3 272 conjunctions, nested to the right,
+is a tree 3 272 levels deep, and every recursive function of the series
+would overflow its stack on it. Part 1 put a height limit in the parser for
+that reason; this is the first formula of the series to reach it.
+
+The way around is to build the conjunction as a balanced tree,
+=PropFormula::and_all=: 3 272 clauses make a tree about twelve levels deep.
 
 * Every prover, unchanged
 
+Each prover gets the same formula and a time limit. "Unchanged" means what
+it says: the truth table counts rows, the tableaux split, the resolution
+provers saturate, as in their own posts.
+
 ** A small grid: 4×4
+
+The warm-up grid, with four givens and a single solution:
+
+#+begin_example
+1 . | . 4
+. . | . .
+----+----
+. . | . .
+. 3 | 2 .
+#+end_example
+
+#+begin_comment
+TODO(numbers): the table, prover by prover, from prop-z29's run on
+1004000000000320. The scratch run on another 4x4 (four solutions) gave
+DPLL 18 ms, Davis-Putnam 27 s, lazy tableau and ordered resolution over
+60 s; the truth table needs 2^64 rows.
+#+end_comment
+
+| Prover | Time |
+|--------+------|
+| truth table | — |
+| lazy tableau | |
+| ordered resolution | |
+| Davis–Putnam | |
+| DPLL | |
+| memoised BDD | |
+
+Sixty-four atoms already put the truth table out of the race: $2^{64}$ rows
+are the 585 years of [[file:truth-tables.org][part 2]]. DPLL solves the grid in milliseconds.
+Davis–Putnam gets there in seconds. The others do not finish within a
+minute.
 
 ** A real grid: 9×9
 
+The first puzzle of Project Euler's Sudoku problem, rated easy:
+
+#+begin_example
+. . 3 | . 2 . | 6 . .
+9 . . | 3 . 5 | . . 1
+. . 1 | 8 . 6 | 4 . .
+------+-------+------
+. . 8 | 1 . 2 | 9 . .
+7 . . | . . . | . . 8
+. . 6 | 7 . 8 | 2 . .
+------+-------+------
+. . 2 | 6 . 9 | 5 . .
+8 . . | 2 . 3 | . . 9
+. . 5 | . 1 . | 3 . .
+#+end_example
+
+#+begin_comment
+TODO(numbers): prop-z29's run, BDD included.
+#+end_comment
+
+No prover solves it within two minutes. DPLL, the best of the $4 \times 4$,
+was left running for fifteen minutes and had not finished either. A
+puzzle that people solve with a pencil over coffee is out of reach of the
+whole series.
+
 * Why they fail
+
+The failures are not surprising once each prover is held against what its
+own post showed. None of the reasons is "Sudoku is hard": the grid above
+needs no guessing at all from a person, only the rule "this cell can hold a
+single digit".
+
+** The clause form
+
+First, what every clause-based prover sees. The formula is already a
+conjunction of clauses, but the clause form of [[file:resolution.org][part 5]] does not know that:
+it names every subformula with a fresh atom. The 3 272 clauses over 729
+atoms become 26 338 clauses over 9 508 atoms. The conversion itself is
+fast, 7.7 ms; the provers then search a problem thirteen times larger in
+atoms than the one we wrote.
 
 ** Truth tables
 
+Rows: $2^{729}$ of them on $9 \times 9$, and $2^{64}$ already on $4 \times
+4$. A truth table finds a model fast only when one sits in the first rows,
+as on the equivalences of the shootout. Here exactly one row of $2^{64}$ is
+a model.
+
 ** Tableaux
+
+The lazy tableau of [[file:tableaux.org][part 4]] splits on a disjunction and closes a branch when
+it finds an atom with both signs. Each "at least one digit" clause is a
+nine-way split; nothing tells the tableau that a given already rules most
+of the branches out. It closes them one by one, after splitting on them.
+There is no propagation: a given only closes the branches it contradicts,
+and only once the branch has reached it.
 
 ** Resolution
 
+A solvable grid is satisfiable, and resolution proves satisfiability by
+saturating: it stops when no new clause can be derived. On 26 338 clauses,
+that is the slow end of every resolution story of [[file:resolution.org][part 5]]. Ordering cuts the
+number of resolvents, as it did there, but it cannot cut them to what a
+satisfiable formula of this size would need.
+
 ** Davis–Putnam
+
+#+begin_comment
+TODO(check): after the clause form, are the givens still unit clauses, or
+units only through the definitional atoms? Say what the run shows.
+#+end_comment
+
+Davis–Putnam starts well: the givens are unit clauses, and each removes a
+digit from its row, column and box. When the units run out, it eliminates
+an atom, and each elimination replaces the clauses on that atom by all
+their resolvents. On the $4 \times 4$ grid that is affordable; on the $9
+\times 9$, the clauses multiply faster than the atoms disappear, as on the
+pigeonhole formulas of the shootout.
 
 ** DPLL
 
+DPLL has the right method. Unit propagation is what a person does first,
+"this cell can only be a 7", and a split is a guess, undone when it leads
+nowhere. On this grid, propagation alone should go a long way.
+
+The cost is in the implementation of [[file:dpll.org][part 6]]: each assignment builds a new
+clause set, simplified by the new literal. On 64 atoms that is cheap. On
+26 338 clauses, rebuilding the set at every step of the search takes all
+the time. The method is fine; its data structures are not.
+
 * Decoding the model
 
+#+begin_comment
+TODO(snippet): Decode, once prop-z29 is committed. Show the 4x4 solution
+as decoded from DPLL's model.
+#+end_comment
+
+When a prover answers, its model is a valuation of the atoms, fresh ones
+included. Decoding ignores the fresh atoms and reads, for each cell, the
+one digit $d$ with $x_{r,c,d}$ true. The encoding guarantees there is
+exactly one.
+
+The $4 \times 4$ grid comes back as:
+
+#+begin_example
+1 2 | 3 4
+3 4 | 1 2
+----+----
+2 1 | 4 3
+4 3 | 2 1
+#+end_example
+
 * Testing in Rust
+
+#+begin_comment
+TODO(snippet): the tests of prop-z29: decoded DPLL answer is a solution;
+encoding counts pinned.
+#+end_comment
+
+Two tests guard the example. The first decodes DPLL's model of the $4
+\times 4$ grid and checks it against the rules and the givens, without
+trusting the encoding: a separate function checks rows, columns and boxes
+directly. The second pins the number of clauses and atoms of both
+encodings, so that a change to the encoding shows up as a failing count
+rather than as a different running time.
+
+* What next
+
+Only DPLL gets anywhere, and only on the small grid. Each failure has a
+cause we can name, and [[file:sudoku-faster.org][part 10]] takes them one by one: whether a better
+clause form, a faster DPLL, or a better encoding would help each prover,
+and whether anything can help some of them at all.
 
 * Footnotes
