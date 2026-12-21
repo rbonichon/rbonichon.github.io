@@ -1,9 +1,10 @@
-#+title: Automated theorem proving for propositional logic
-#+subtitle: Part 1: syntax, parsing and pretty-printing
+#+title: Syntax, parsing and pretty-printing
+#+subtitle: Propositional theorem proving in Rust, part 1
+#+series: Propositional theorem proving in Rust
+#+series_part: 1
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-# worktree until lib/syntax/ is committed; then a branch name.
-#+SNIPPET_BRANCH: worktree
+#+SNIPPET_BRANCH: part-1-syntax
 
 This is the first part of a series covering automated theorem proving techniques
 for propositional logic. The series aims at being a foundational and practical
@@ -136,6 +137,8 @@ implication and the biconditional.
 
   The simplification to a more reduced logical core is done through construction
   functions[fn:2].[fn:3]
+
+  #+SNIPPET: :file lib/syntax/ast.rs :title "Derived connectives"
   
 ** Printing
 
@@ -158,6 +161,68 @@ implication and the biconditional.
    parentheses but permit omitting them, we can only enforce the weaker
    relation. The same goes for any input using ==>= or =<=>=: since the
    parser desugars them, the printer never writes them back.
+
+   #+SNIPPET: :file tests/roundtrip.rs :title "Weak round trip"
+
+* Rust notes
+
+  Rust-specific details of this part. The rest of the series does not depend
+  on them.
+
+** =Box= in a recursive type
+
+   A value's size must be known at compile time. A =PropFormula= holding a
+   =PropFormula= would have infinite size, so the compiler rejects it
+   (=E0072=). A =Box= is a fixed-size pointer to the heap, which breaks the
+   cycle. OCaml does this implicitly: constructor arguments are pointers.
+
+   A =Box= owns what it points to, so =clone= copies the whole tree. This is
+   why =PropFormula::iff=, which clones both operands, makes chains of $\iff$
+   grow so fast.
+
+** Testing
+
+*** Property-based tests with =proptest=
+
+    The round trip is a /property/: it must hold for every formula.
+    [[https://docs.rs/proptest][proptest]] checks it on randomly generated
+    formulas.
+
+    #+SNIPPET: :file tests/roundtrip.rs :title "Round-trip property"
+
+    The generator, a =Strategy=, builds formulas through the public
+    constructors, so =implies= and =iff= appear in their desugared shapes.
+
+    On failure, =proptest= /shrinks/ the input to a smallest failing formula,
+    and saves it in =tests/roundtrip.proptest-regressions=. Commit that file:
+    later runs replay its cases first.
+
+*** Table-driven tests with =rstest=
+
+    [[https://docs.rs/rstest][rstest]] turns one function into one test per
+    =#[case]=:
+
+    #+begin_src rust
+      #[rstest]
+      #[case::redundant_parentheses(r"(P /\ Q) \/ R", r"P /\ Q \/ R")]
+      #[case::implication(r"P => Q", r"~P \/ Q")]
+      fn printing_rewrites_the_string(#[case] input: &str, #[case] printed: &str) {
+          // …
+      }
+    #+end_src
+
+    Unlike a loop, each case passes or fails on its own, under its own name:
+    =cargo test implication= runs one case.
+
+    To share cases between tests, [[https://docs.rs/rstest_reuse][rstest_reuse]]
+    declares them once as a /template/. The test propositions of the series
+    are one:
+
+    #+SNIPPET: :file tests/common.rs :title "Proposition set"
+
+    A test takes them with =#[apply(props)]=. The template is a macro that
+    pastes its =#[case]= lines into the applying file, hence the full
+    =crate::common::= paths.
 
 * Footnotes
 [fn:5] As for most programming languages: this is the /longest match/ rule.
