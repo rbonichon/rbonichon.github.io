@@ -416,6 +416,23 @@ construction is the proof, again. Its argument above resolves two clauses
 on their largest atom, and on nothing else, so it holds for a set saturated
 by the ordered rule alone.
 
+** Fewer routes to the same clause
+
+Unrestricted resolution reaches most clauses many times over, by different
+routes. Take $p \lor q$, $\neg p \lor r$ and $\neg q \lor s$. Resolving on
+$p$ then on $q$ gives $q \lor r$, then $r \lor s$. Resolving on $q$ then on
+$p$ gives $p \lor s$, then $r \lor s$ again. A clause whose atoms can be
+resolved away in any order can have as many routes as there are orders, and
+the loop builds every one before subsumption throws the copies away.
+
+An order on the atoms keeps one route. With $p$ above $q$, the clauses
+$p \lor q$ and $\neg q \lor s$ do not resolve: the largest atom of the first
+is $p$, not $q$. Only the route that removes $p$ first is left. In general,
+both parents hold only atoms below the one they resolve on, so their
+resolvent does too. Each step moves down the order, and atoms are removed
+largest first, much as one eliminates the variables of a system of
+equations in a fixed order.
+
 ** The order
 
 The clause form numbers the formula's atoms first, then the fresh ones.
