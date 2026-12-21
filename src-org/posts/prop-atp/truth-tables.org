@@ -128,18 +128,23 @@ read the bits of each number:
 
 #+SNIPPET: :file lib/semantics.rs :title "Valuations by counter"
 
-This version stops at 63 atoms, since =1 << 64= overflows a =u64=. That looks
-harmless, since nobody reads the $2^{64}$ rows of a 64-atom table, which would take about 585
-years at a billion rows per second. But a search rarely reads every row. A
-conjunction of 100 atoms is false on its very first row, where every atom is
-false, and the counter refuses its 100 atoms before reading a row.
+This version stops at 63 atoms, since =1 << 64= overflows a =u64=. Reading the
+$2^{64}$ rows of a 64-atom table would take about 585 years at a billion rows
+per second, so nobody does.
 
-** An odometer
+We could make do with this limit and call it a day. But a search rarely needs
+every row. A conjunction of 100 atoms is false on its very first row, where
+every atom is false. The counter still panics on those 100 atoms before reading
+a single row.
 
-The version the code keeps holds the current row as a vector of bits, and
-increments it like an odometer: from the right, a 1 becomes 0 and carries, a 0
-becomes 1 and stops. It produces the same rows in the same order, with no
-bound on the number of atoms.
+So we need something without this obivous limit a bitvector.
+
+** A bitvector-based odometer
+
+The version the code keeps holds the current row as a bitvector. This bitvector
+is incremented like an odometer: from the right, a 1 becomes 0 and carries, a 0
+becomes 1 and stops. It produces the same rows in the same order, with no bound
+on the number of atoms.
 
 #+SNIPPET: :file lib/semantics.rs :title "Valuations"
 
@@ -150,10 +155,7 @@ further. =FusedIterator= promises that an exhausted iterator stays
 exhausted.
 
 A wider counter, =u128= or a big integer, would only move the limit, or add a
-dependency for what the odometer does in a few lines. Harrison's OCaml
-version, =onallvaluations=, is a recursion that threads a function through
-the atoms: natural in OCaml, awkward in Rust, where an iterator is the usual
-shape for a lazy sequence.
+dependency for what the odometer does in a few lines.
 #+end_rust
 
 * Satisfiability and validity checkers
@@ -168,32 +170,34 @@ first row that falsifies the formula, =is_tautology= checks there is none, and
 
 #+SNIPPET: :file lib/truth_table.rs :title "Checkers"
 
-Each stops at the first row that answers. The 100-atom conjunction is refuted
-on row 0, and a disjunction of 100 atoms is satisfied on row 1, where only
-the last atom is true. Only a valid
-formula, for =is_tautology=, or an unsatisfiable one, for =is_satisfiable=,
-needs all $2^n$ rows.
+Each stops at the first row that answers. The 100-atom conjunction is thus
+directly refuted
+on row 0. Similarly, a disjunction of 100 atoms is satisfied on row 1, where only
+the last atom is true.
+
+Only valid formulas, for =is_tautology=, or unsatisfiable ones, for
+=is_satisfiable=, need all $2^n$ rows.
 
 * The =Prover= trait
 :PROPERTIES:
 :CUSTOM_ID: prover
 :END:
 
-Every decision procedure of the series answers the same two questions, so
-they share an interface. Each answer carries its evidence when there is one:
-a model for a satisfiable formula, a counterexample for an invalid one.
-Evidence is cheap to check: one evaluation tells whether a valuation is a
-model.
+Every decision procedure of the series aims at answering the same two questions.
+This means they share an interface. Each answer carries its evidence when there
+is one: a model for a satisfiable formula, a counterexample for an invalid one.
+Evidence is cheap to check: one evaluation tells whether a valuation is a model.
 
 #+SNIPPET: :file lib/logic.rs :title "Prover"
 
 =Proved= carries nothing: here, the only way to check it is to read the whole
 table again.
 
-The truth table is the first =Prover=. It reads the rows lazily and remembers
-the first row it finds true and the first it finds false. Whichever question
-comes second reads only the rows the first did not, and none at all when the
-first question already passed a row that answers the second.
+The truth table is our first =Prover=, albeit a very simple one. It reads the
+rows lazily and remembers the first row it finds true and the first it finds
+false. Whichever question comes second reads only the rows the first did not,
+and none at all when the first question already passed a row that answers the
+second.
 
 #+SNIPPET: :file lib/truth_table.rs :title "TruthTable" :folded t
 
@@ -207,8 +211,7 @@ wildcard arm.
 * Printing truth tables
 
 The tables of this post come from the code: =Printout= lays out the truth
-table of a few formulas over the union of their atoms, and an example program
-turns it into an org table, headers in TeX.
+table of a few formulas over the union of their atoms[fn:2].
 
 #+begin_src shell
 cargo run --example truth_table -- '~p' 'p /\ q' 'p \/ q' 'p => q' 'p <=> q'
@@ -216,12 +219,30 @@ cargo run --example truth_table -- '~p' 'p /\ q' 'p \/ q' 'p => q' 'p <=> q'
 
 #+SNIPPET: :file examples/truth_table.rs :title "Truth table generator" :folded t
 
-* Why truth tables do not scale
+With =--text=, the example prints the same table as plain text for the
+terminal, with headers in the concrete syntax of part 1:
 
-Each new atom doubles the table: 10 atoms make about a thousand rows, 20 about
-a million, 30 about a billion. A truth table can stop early when it finds what
-it looks for, but proving a formula valid, the question this series is about,
-reads every row.
+#+begin_src shell
+cargo run --example truth_table -- --text 'p => q' '(p => q) => q => p'
+#+end_src
+
+#+begin_example
+| p | q | p => q | (p => q) => q => p |
+| 0 | 0 |   1    |         1          |
+| 0 | 1 |   1    |         0          |
+| 1 | 0 |   0    |         1          |
+| 1 | 1 |   1    |         1          |
+#+end_example
+
+* Truth tables do not scale
+
+Is is easy to see how truth tables get you into trouble quickly to prove
+theorems. The process is exponential!
+
+Indeed, each new atom doubles the table: while 10 atoms make about a thousand
+rows, and 20 about a million, 30 reach about a billion lines. Sure, a truth table can
+stop early when it finds what it looks for. But for proving a formula valid, the
+question this series is about, it needs to read every row.
 
 The procedures of the next parts avoid most of this work. They do not look at
 valuations one by one; they transform the formula itself, and the [[file:normal-forms.org][normal
@@ -252,6 +273,9 @@ random formulas over four atoms, at most 16 rows each:
 
 * Footnotes
 
+[fn:2] The actual version is a little bit more involved for easy inclusion in my
+blog generation machinery (org-mode, latex). Feel free to disregard the added
+complexities!
 [fn:1] This row is the truth-table side of /ex falso quodlibet/: from a
 contradiction, anything follows. It is why proof assistants care so much about
 the soundness of their trusted kernel. One proof of a formula that is not
