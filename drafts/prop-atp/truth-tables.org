@@ -141,7 +141,7 @@ print_truthtable is the counterpart of the org-table generator (4): cite it.
 
    Header caveat: the AST has no Implies / Iff node, so Display prints
    P => Q desugared as ~P \/ Q. Use the input string as the header,
-   converted (/\ → \land, => → \implies, …) and wrapped in $…$.
+   converted (/\ → \land, => → \Rightarrow, …) and wrapped in $…$.
 
    Keep small (2-3 atom) tables hand-written; generate the larger ones and
    paste or babel-include the output here. n < 64 is not a real limit: 20
@@ -150,7 +150,7 @@ print_truthtable is the counterpart of the org-table generator (4): cite it.
 
 #+attr_html: :class truth-table
 | /   | >   | <           |                      |
-| $P$ | $Q$ | $P \land Q$ | $P \land Q \implies P$ |
+| $P$ | $Q$ | $P \land Q$ | $P \land Q \Rightarrow P$ |
 |-----+-----+-------------+----------------------|
 | 0   | 0   | 0           | 1                    |
 | 0   | 1   | 0           | 1                    |

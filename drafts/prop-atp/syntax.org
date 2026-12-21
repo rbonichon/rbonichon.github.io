@@ -27,7 +27,7 @@ The code of this part is on the
 
 Let's start by giving a mathematical definition of the syntax of propositional
 logic. It is an /inductive/ definition where the base case is the /atom/, and
-each connective $\neg, \vee, \land, \implies, \iff$ builds a formula from
+each connective $\neg, \vee, \land, \Rightarrow, \Leftrightarrow$ builds a formula from
 smaller ones:
 
 \begin{equation*}
@@ -36,8 +36,8 @@ smaller ones:
                 & \mid & \neg\, \mathit{prop} \\
                 & \mid & \mathit{prop} \vee \mathit{prop} \\
                 & \mid & \mathit{prop} \land \mathit{prop} \\
-                & \mid & \mathit{prop} \implies \mathit{prop} \\
-                & \mid & \mathit{prop} \iff \mathit{prop}
+                & \mid & \mathit{prop} \Rightarrow \mathit{prop} \\
+                & \mid & \mathit{prop} \Leftrightarrow \mathit{prop}
 \end{array}
 \end{equation*}
 
@@ -59,6 +59,16 @@ cycle. OCaml does this implicitly: constructor arguments are pointers.
 A =Box= owns what it points to, so =clone= copies the whole tree. We will
 revisit this point later, where we will try to avoid this copying to be somewhat
 more memory-efficient.
+
+Each variant of =PropFormula= is marked =#[non_exhaustive]=. Outside the
+crate, a formula can still be matched on, but not built by naming a
+variant: =PropFormula::Not { formula }= does not compile there. The
+constructors are therefore the only way in, which lets them check what
+they build. The enum itself stays exhaustive, so a =match= outside the
+crate must still cover all six cases. This is the closest Rust gets to an
+OCaml [[https://ocaml.org/manual/latest/privatetypes.html][private type]], but
+it is weaker: a match through =&mut= reaches the fields, and writing to them
+skips the checks of the constructors.
 #+end_rust
 
 
@@ -72,16 +82,16 @@ more memory-efficient.
   =PropFormula::atom("p")=.
 
   #+attr_html: :class syntax-table
-  |----------------+----------+---------------------------------|
-  | Mathematical   | Concrete | Abstract                        |
-  |----------------+----------+---------------------------------|
-  | $p$            | =p=      | =atom("p")=                     |
-  | $\neg p$       | =~p=     | =not(atom("p"))=                |
-  | $p \vee q$     | =p \/ q= | =or(atom("p"), atom("q"))=      |
-  | $p \land q$    | =p /\ q= | =and(atom("p"), atom("q"))=     |
-  | $p \implies q$ | =p => q=  | =implies(atom("p"), atom("q"))= |
-  | $p \iff q$     | =p <=> q= | =iff(atom("p"), atom("q"))=     |
-  |----------------+----------+---------------------------------|
+  |-----------------------+-----------+---------------------------------|
+  | Mathematical          | Concrete  | Abstract                        |
+  |-----------------------+-----------+---------------------------------|
+  | $p$                   | =p=       | =atom("p")=                     |
+  | $\neg p$              | =~p=      | =not(atom("p"))=                |
+  | $p \vee q$            | =p \/ q=  | =or(atom("p"), atom("q"))=      |
+  | $p \land q$           | =p /\ q=  | =and(atom("p"), atom("q"))=     |
+  | $p \Rightarrow q$     | =p => q=  | =implies(atom("p"), atom("q"))= |
+  | $p \Leftrightarrow q$ | =p <=> q= | =iff(atom("p"), atom("q"))=     |
+  |-----------------------+-----------+---------------------------------|
 
 
   Using the constructors keeps the column readable, at least to my
@@ -90,7 +100,7 @@ more memory-efficient.
   An atom, for instance, must be named by an identifier of the concrete
   syntax, or it would not print as something that parses back to it.
 
-  #+SNIPPET: :file lib/syntax/ast.rs :title "Atom checks"
+  #+SNIPPET: :file lib/syntax/ast.rs :title "Atom checks" :folded t
 
   What an identifier is, [[*Lexer][the lexer]] decides.
 
@@ -107,26 +117,26 @@ more memory-efficient.
   We will roll our own [[https://en.wikipedia.org/wiki/Recursive_descent_parser][recursive descent parser]]. It encodes the binding
   power and the grouping of each connective, as follows:
 
-  |------------+-----------------------+------------|
-  | Connective | Binding (1 = loosest) | Grouping   |
-  |------------+-----------------------+------------|
-  | =<=>=      |                     1 | left       |
-  | ==>=       |                     2 | right      |
-  | =\/=       |                     3 | left       |
-  | =/\=       |                     4 | left       |
-  | =~=        |                     5 | prefix     |
-  |------------+-----------------------+------------|
+  |------------+-----------------------+----------|
+  | Connective | Binding (1 = loosest) | Grouping |
+  |------------+-----------------------+----------|
+  | =<=>=      |                     1 | left     |
+  | ==>=       |                     2 | right    |
+  | =\/=       |                     3 | left     |
+  | =/\=       |                     4 | left     |
+  | =~=        |                     5 | prefix   |
+  |------------+-----------------------+----------|
 
   The biconditional groups to the left, like $\land$ and $\lor$. Nothing is
-  lost semantically, since $\iff$ is associative: both groupings of
-  $p \iff q \iff r$ hold exactly when an even number of $p, q, r$ are false.
-  Keeping $\iff$ as a node of its own also keeps chains of it small.
-  Rewritten as $(p \implies q) \land (q \implies p)$, each $\iff$ would
+  lost semantically, since $\Leftrightarrow$ is associative: both groupings of
+  $p \Leftrightarrow q \Leftrightarrow r$ hold exactly when an even number of $p, q, r$ are false.
+  Keeping $\Leftrightarrow$ as a node of its own also keeps chains of it small.
+  Rewritten as $(p \Rightarrow q) \land (q \Rightarrow p)$, each $\Leftrightarrow$ would
   mention both its operands twice, and a chain of $n$ of them would copy some
   operands $2^n$ times.
 
   Implication is the odd one out: grouping it to the right matches the usual
-  reading of $p \implies q \implies r$ as $p \implies (q \implies r)$.
+  reading of $p \Rightarrow q \Rightarrow r$ as $p \Rightarrow (q \Rightarrow r)$.
   Parentheses reset the binding: their contents parse as a complete formula.
 
   The parser follows this grammar, one method per production:
@@ -160,14 +170,15 @@ more memory-efficient.
   tokens: =~p= lexes as =NOT IDENT=, =(p /\ q)= as
   =LPAREN IDENT AND IDENT RPAREN=.
 
-  #+SNIPPET: :file lib/syntax/lexer.rs :folded t
+  #+SNIPPET: :file lib/syntax/lexer.rs :title "lib/syntax/lexer.rs" :folded t
 
 *** Parser 
 
   The parser implements the [[semi_formal_parser][grammar]] above.
 
-  #+SNIPPET: :file lib/syntax/parser.rs :folded t
+  #+SNIPPET: :file lib/syntax/parser.rs :title "lib/syntax/parser.rs" :folded t
 
+  #+attr_html: :id implication-equivalence
   The parser builds each connective node through the public constructors
   of =PropFormula=, as any other code would. It builds atoms directly: the
   lexer only makes identifiers, so their names need no check. =implies= and
@@ -175,7 +186,7 @@ more memory-efficient.
   other ones: the procedures of later parts have rules of their own for
   each.
 
-  #+SNIPPET: :file lib/syntax/ast.rs :title "Derived connectives"
+  #+SNIPPET: :file lib/syntax/ast.rs :title "Implication and equivalence"
 
   #+begin_rust
   The parser calls the =try_= versions of the constructors, which return an
@@ -233,7 +244,7 @@ more memory-efficient.
     [[https://docs.rs/proptest][proptest]] checks it on randomly generated
     formulas.
 
-    #+SNIPPET: :file tests/roundtrip.rs :title "Round-trip property"
+    #+SNIPPET: :file tests/roundtrip.rs :title "Round-trip property" :folded t
 
     The generator, =formula()=, returns a =Strategy= that builds formulas
     through the public constructors, all six connectives included.
@@ -243,6 +254,9 @@ more memory-efficient.
     committed since later runs replay its cases first.
 
 ** Table-driven tests with =rstest=
+   :PROPERTIES:
+   :CUSTOM_ID: test-set
+   :END:
 
     [[https://docs.rs/rstest][rstest]] turns one function into one test per
     =#[case]=, as =printing_rewrites_the_string= in the "Weak round trip"
@@ -254,7 +268,7 @@ more memory-efficient.
     declares them once as a [[https://docs.rs/rstest_reuse/latest/rstest_reuse/attr.template.html][/template/]]. The series declares its test
     propositions as a template:
 
-    #+SNIPPET: :file tests/common/set.rs :title "Proposition set"
+    #+SNIPPET: :file tests/common/set.rs :title "Proposition set" :folded t
 
     A test takes them with =#[apply(props)]=. The template is a macro that
     pastes its =#[case]= lines into the applying file, hence the full
