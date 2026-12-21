@@ -2,12 +2,16 @@
 """Charts for the prop-atp posts: median time against size, one SVG per
 family, one line per prover, from Criterion's estimates.
 
-Usage: bench-charts.py CRITERION_DIR OUT_DIR PREFIX [PROVER ...]
+Usage: bench-charts.py [--baseline NAME] CRITERION_DIR OUT_DIR PREFIX [PROVER ...]
 
 CRITERION_DIR is prop's target/criterion; OUT_DIR gets PREFIX-FAMILY.svg.
 With PROVER names, only those provers are drawn, in that order.
+--baseline reads the Criterion baseline NAME, <n>/NAME/estimates.json,
+instead of "new", the latest run of each benchmark. A group with no
+estimate under NAME is skipped.
 Needs gnuplot on the PATH.
 """
+import argparse
 import json
 import math
 import subprocess
@@ -19,13 +23,13 @@ SERIF = "et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif"
 DASHES = ["1", "2", "3", "4", "5", "(10,4,2,4)", "(2,6)", "(12,6)"]
 
 
-def medians(group: Path) -> dict[str, list[tuple[int, float]]]:
-    """Median time in microseconds, by prover, by size."""
+def medians(group: Path, baseline: str) -> dict[str, list[tuple[int, float]]]:
+    """Median time in microseconds, by prover, by size, from `baseline`."""
     lines = {}
     for prover in sorted(p for p in group.iterdir() if p.is_dir() and p.name != "report"):
         points = []
         for size in prover.iterdir():
-            estimates = size / "new" / "estimates.json"
+            estimates = size / baseline / "estimates.json"
             if size.name.isdigit() and estimates.exists():
                 median = json.loads(estimates.read_text())["median"]["point_estimate"]
                 points.append((int(size.name), median / 1000))
@@ -115,14 +119,24 @@ plot {', '.join(plots)}
 
 
 def main() -> None:
-    criterion, out_dir, prefix, *keep = sys.argv[1:]
-    out_dir = Path(out_dir)
-    for group in sorted(Path(criterion).iterdir()):
+    parser = argparse.ArgumentParser(description="Charts from Criterion's estimates.")
+    parser.add_argument("--baseline", default="new", help='Criterion baseline to read (default "new", the latest run)')
+    parser.add_argument("criterion", help="prop's target/criterion")
+    parser.add_argument("out_dir", help="where the SVGs go")
+    parser.add_argument("prefix", help="file name prefix: PREFIX-FAMILY.svg")
+    parser.add_argument("keep", nargs="*", metavar="PROVER", help="only these provers, in this order")
+    args = parser.parse_args()
+    out_dir = Path(args.out_dir)
+    prefix = args.prefix
+    for group in sorted(Path(args.criterion).iterdir()):
         if not group.is_dir() or group.name == "report":
             continue
-        lines = medians(group)
-        if keep:
-            lines = {p: lines[p] for p in keep if p in lines}
+        lines = medians(group, args.baseline)
+        if args.keep:
+            lines = {p: lines[p] for p in args.keep if p in lines}
+        if not lines:
+            print(f"skipped {group.name}: no estimates under {args.baseline}", file=sys.stderr)
+            continue
         chart(TITLES.get(group.name, group.name), lines, out_dir / f"{prefix}-{group.name.replace(' ', '-')}.svg")
         print(out_dir / f"{prefix}-{group.name.replace(' ', '-')}.svg")
 
