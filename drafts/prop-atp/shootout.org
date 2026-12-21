@@ -71,6 +71,11 @@ Numbers: Criterion medians of the full run at f708907 (prop session,
 2026-12-21), copied to drafts/prop-atp/charts/data/shootout-f708907/.
 Charts: python3 drafts/prop-atp/charts/bench-charts.py
 drafts/prop-atp/charts/data/shootout-f708907 static/img/prop-atp shootout
+In prop (part-8-shootout): `just charts` runs the bench as a baseline named
+after HEAD and redraws from prop's target/criterion; `just draw` only
+redraws. Both overwrite static/img/prop-atp/shootout-*.svg: after one, the
+numbers in the prose must be updated too, or redraw from the pinned copy
+above. Keep bench-charts.py's arguments (CRITERION_DIR OUT_DIR PREFIX).
 #+end_comment
 
 This is the eighth part of a blog series about automated theorem proving for
