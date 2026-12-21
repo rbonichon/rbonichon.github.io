@@ -1,82 +1,592 @@
-#+title: Proof traces for Lean
+#+title: Proof certificates for Lean
 #+subtitle: Propositional theorem proving in Rust, part 12
 #+series: Propositional theorem proving in Rust
 #+series_part: 12
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-# worktree until lib/syntax/ is committed; then a branch name.
-#+SNIPPET_BRANCH: worktree
+#+SNIPPET_BRANCH: part-12-lean
 
 #+begin_comment
-NOTE: what goes in.
+NOTE: what went in, and where the numbers come from.
 
-- Why: so far a prover answers ProofStatus::Proved and we trust it. Make it
-  emit a proof trace that an independent checker, the Lean 4 kernel, accepts.
-  The prover becomes untrusted; only the trace checker (and the translation of
-  the statement) has to be right.
-- Statement: translate a PropFormula into a Lean theorem over Prop atoms,
-  =theorem t (p q : Prop) : ... := ...=. Pretty-printer of part 1 with a Lean
-  syntax target.
-- Truth tables (part 2) as the baseline: Bool atoms and =by decide=, i.e.
-  proof by reflection; the kernel redoes the 2^n enumeration. Shows the cost.
-- Tableaux (part 4): a closed tableau is a proof tree; each branch closure is
-  =absurd h hn=, each β-rule an =Or.elim= / =cases=. Emit a term or a tactic
-  script (=intro=, =by_contra=, =rcases=, =exact absurd=).
-- Resolution (part 5): each resolvent is a lemma over the clauses; the empty
-  clause gives =False=. Clauses as Lean disjunctions, the resolution step as a
-  small generic lemma proved once.
-- DPLL (part 6): the trace is the search tree (decisions + unit propagations);
-  a refutation tree reads like a tableau. Then the industrial route: DRAT /
-  LRAT certificates, and Lean's verified LRAT checker (the one behind
-  =bv_decide=, from memory: check the module names in Std.Sat / Std.Tactic.BVDecide).
-- Sudoku (parts 9 and 10): a uniqueness proof checked by Lean, if the trace sizes
-  allow it.
-- In ~/code/prop: nothing yet; lib/lean.rs to write (statement printer +
-  one trace printer per prover), with a test that runs =lean= on the output
-  when it is installed.
-
-Open questions.
-
-- Term mode or tactic mode output? Terms are closer to the proof tree and
-  don't depend on tactic behaviour across Lean versions; tactics read better.
-- Prop atoms with =Classical= (by_contra, em) or Bool atoms with =decide=?
-  Tableaux on ¬F need classical reasoning either way.
-- Trace format: a Rust enum (ProofTree / Derivation) that each prover returns
-  next to ProofStatus, and printers from it? Or let each prover print directly?
-- Change the Prover trait so prove returns a certificate, or a separate
-  Certifying trait?
-- Size: where does the kernel give up (deep terms, large clause sets)? Measure
-  on the pigeonhole formulas and the Sudoku.
-- Mathlib or core Lean only? Core only keeps the example self-contained.
-- Also emit DIMACS + LRAT from DPLL and check with cake_lpr / drat-trim, as a
-  contrast with the Lean route?
+- Code: ~/code/prop, branch part-12-lean, from part-8-shootout (parts 9
+  to 11 are built in parallel and not needed). Commits: b84664f
+  (clause_form definitions), d833391 (Certifying, refutations), 06407dc
+  (lean module, tests), 1c8a972 (elaborator limits, rewrite not rw),
+  ff54100 (examples/lean_sizes.rs, `just lean-sizes`). Ticket prop-d7b.
+- Decided, open questions of the outline:
+  - term mode for the tableaux and resolution, a short tactic block only
+    for the transfer of the truth table; terms follow the proof tree and
+    do not depend on what a tactic does (rw closing a goal by rfl, simp
+    simplifying p <-> p, both met here);
+  - Prop atoms in the statement, classical logic where needed
+    (byContradiction, byCases, em); Bool atoms only inside the truth
+    table's reflection, carried over by decide p;
+  - a separate Certifying trait and a Certificate enum: Prover and
+    ProofStatus unchanged, so the snippets of parts 2 to 8 stay valid;
+    printers from the enum, the provers print nothing;
+  - core Lean only, no Mathlib: `lean file.lean`;
+  - DPLL, LRAT, cake_lpr / drat-trim: not built, described only. Sudoku:
+    future work, it lives on parts 9 and 10.
+- Lean 4.35.0 (lean --version), from ~/.nix-profile/bin; the flake's dev
+  shell keeps the user's PATH, so `nix develop -c just check` runs lean.
+  The tests skip the lean checks when lean is not on the PATH (checked
+  with a PATH without it: 52 tests pass in 0.01 s).
+- Verified in the 4.35.0 sources ($(lean --print-prefix)/src/lean):
+  Std/Tactic/BVDecide/LRAT/Checker.lean (LRAT.check, LRAT.check_sound),
+  LRAT/Actions.lean (Action: addEmpty, addRup, addRat, del; IntAction),
+  Std/Sat/CNF (CNF, Unsat), Init/Tactics.lean (bv_decide, bv_check,
+  bv_decide? docstrings; decide +kernel and +native docstrings),
+  SynthInstance.lean (synthInstance.maxSize default 128), Prelude
+  (defaultMaxRecDepth 512), CoreM.lean (maxHeartbeats 200000);
+  `cadical` is in $(lean --print-prefix)/bin. #print axioms on a
+  bv_decide proof of a small pigeonhole-like Bool goal: propext,
+  Classical.choice, Quot.sound and t._native.bv_decide.ax_1_5.
+- Numbers: `just lean-sizes` at ff54100 (target/release/examples/lean_sizes
+  target/lean-sizes 300), one run, AMD Ryzen AI 9 HX 370, the machine
+  otherwise idle; times are wall clock of one `lean` process, start-up
+  included (0.13-0.14 s for an empty file, 0.21-0.22 s for the preamble
+  alone, three runs each). The pigeonhole caps in lean_sizes.rs did not
+  take the edit meant for them: nothing runs at n = 4, unrestricted
+  resolution stops at 1. Full output (family, n, prover, prover s,
+  lines, bytes, lean s, verdict), real 9m50s:
+    family n prover prover s lines bytes lean s verdict
+    excluded-middle 2 table 0.000 14 595 0.14 ok
+    excluded-middle 2 tableaux 0.000 19 810 0.14 ok
+    excluded-middle 2 resolution 0.000 139 7667 0.25 ok
+    excluded-middle 2 ordered 0.000 139 7662 0.26 ok
+    excluded-middle 4 table 0.000 16 833 0.17 ok
+    excluded-middle 4 tableaux 0.000 35 1868 0.17 ok
+    excluded-middle 4 resolution 0.000 157 10031 0.29 ok
+    excluded-middle 4 ordered 0.000 157 10028 0.29 ok
+    excluded-middle 8 table 0.000 20 1309 0.18 ok
+    excluded-middle 8 tableaux 0.000 67 4863 0.17 ok
+    excluded-middle 8 resolution 0.000 193 15217 0.43 ok
+    excluded-middle 8 ordered 0.000 193 15212 0.43 ok
+    excluded-middle 12 table 0.004 24 1808 0.28 ok
+    excluded-middle 12 tableaux 0.000 99 9035 0.19 ok
+    excluded-middle 12 resolution 0.000 229 20743 0.59 ok
+    excluded-middle 12 ordered 0.000 229 20738 0.60 ok
+    excluded-middle 14 table 0.013 26 2066 0.68 ok
+    excluded-middle 14 tableaux 0.000 115 11579 0.20 ok
+    excluded-middle 14 resolution 0.000 247 23645 0.70 ok
+    excluded-middle 14 ordered 0.000 247 23640 0.71 ok
+    excluded-middle 16 table 0.057 28 2324 2.38 ok
+    excluded-middle 16 tableaux 0.000 131 14427 0.23 ok
+    excluded-middle 16 resolution 0.001 265 26635 0.82 ok
+    excluded-middle 16 ordered 0.000 265 26630 0.81 ok
+    excluded-middle 18 table 0.251 30 2582 9.47 ok
+    excluded-middle 18 tableaux 0.000 147 17579 0.22 ok
+    excluded-middle 18 resolution 0.001 283 29743 0.97 ok
+    excluded-middle 18 ordered 0.000 283 29738 0.95 ok
+    contradiction 2 table 0.000 17 825 0.16 ok
+    contradiction 2 tableaux 0.000 16 670 0.14 ok
+    contradiction 2 resolution 0.000 144 8337 0.26 ok
+    contradiction 2 ordered 0.000 144 8335 0.26 ok
+    contradiction 4 table 0.000 21 1181 0.18 ok
+    contradiction 4 tableaux 0.000 20 1026 0.15 ok
+    contradiction 4 resolution 0.000 158 10281 0.31 ok
+    contradiction 4 ordered 0.000 158 10279 0.36 ok
+    contradiction 8 table 0.076 29 1893 4.03 ok
+    contradiction 8 tableaux 0.000 28 1966 0.17 ok
+    contradiction 8 resolution 0.000 186 14341 0.47 ok
+    contradiction 8 ordered 0.000 186 14339 0.48 ok
+    contradiction 16 tableaux 0.000 44 4801 0.18 ok
+    contradiction 16 resolution 0.000 242 23454 0.99 ok
+    contradiction 16 ordered 0.000 242 23452 1.01 ok
+    contradiction 32 tableaux 0.000 76 14337 0.25 ok
+    contradiction 32 resolution 0.000 354 46263 2.80 ok
+    contradiction 32 ordered 0.000 354 46261 2.83 ok
+    equivalences 2 table 0.000 14 577 0.15 ok
+    equivalences 2 tableaux 0.000 50 2422 0.17 ok
+    equivalences 2 resolution 0.000 149 8577 0.28 ok
+    equivalences 2 ordered 0.000 147 8414 0.26 ok
+    equivalences 4 table 0.000 16 809 0.17 ok
+    equivalences 4 tableaux 0.000 386 25909 0.24 ok
+    equivalences 4 resolution 0.005 240 18563 0.52 ok
+    equivalences 4 ordered 0.000 225 18194 0.52 ok
+    equivalences 6 table 0.000 18 1041 0.17 ok
+    equivalences 6 tableaux 0.000 2306 196825 0.69 ok
+    equivalences 6 resolution 0.015 314 27904 0.76 ok
+    equivalences 6 ordered 0.001 425 49101 1.45 ok
+    equivalences 8 table 0.000 20 1273 0.19 ok
+    equivalences 8 tableaux 0.002 12290 1268797 3.49 ok
+    equivalences 8 ordered 0.018 1129 177881 6.58 ok
+    equivalences 10 table 0.001 22 1508 0.25 ok
+    equivalences 10 tableaux 0.004 61442 7525883 20.56 ok
+    equivalences 10 ordered 0.703 3849 761868 66.24 ok
+    equivalences 12 table 0.003 24 1760 0.55 ok
+    equivalences 12 ordered 21.865 14633 3388111 300.03 timeout
+    pigeonhole 1 table 0.000 14 624 0.14 ok
+    pigeonhole 1 tableaux 0.000 19 740 0.14 ok
+    pigeonhole 1 resolution 0.000 141 7788 0.24 ok
+    pigeonhole 1 ordered 0.000 139 7671 0.24 ok
+    pigeonhole 2 table 0.000 18 1373 0.17 ok
+    pigeonhole 2 tableaux 0.062 289 15926 0.19 ok
+    pigeonhole 2 ordered 0.001 203 17820 0.48 ok
+    pigeonhole 3 table 0.002 24 2791 0.79 ok
+    pigeonhole 3 tableaux 0.061 167714 17434715 119.63 ok
+    pigeonhole 3 ordered 2.015 372 52560 1.70 ok
+    
+- Truth table beyond the run, same commit: excluded middle, 20 atoms,
+  printed by `target/debug/examples/lean table '<formula>'`: 37.7 s, one
+  run. decide against decide +kernel, the files of target/lean-sizes with
+  `decide +kernel` replaced by `decide`, one run each:
+  12: 0.26 / 0.37 s; 14: 0.62 / 1.16 s; 16: 2.28 / 4.67 s; 18: 8.98 /
+  20.3 s (+kernel / plain).
+- Examples in the post: `cargo run --example lean -- tableaux
+  '((p => q) => p) => p'` and `-- resolution 'p \/ ~p'` at ff54100, the
+  theorem renamed from `certified`. #print axioms appended to those two
+  and to the table of Peirce's law.
+- bv_decide axioms: 4 pigeons in 3 holes over 12 Bool variables as a
+  conjunction = false, `bv_decide`, `#print axioms t`: [propext,
+  Classical.choice, Quot.sound, t._native.bv_decide.ax_1_5]; the 3-clause
+  goal ¬((a || b) && (!a || c) && (!b || c) && !c): the three only.
+- Links checked 2026-12-21: DOI 10.1007/978-3-319-63046-5_14 is "Efficient
+  Certified RAT Verification" (Cruz-Filipe, Heule, Hunt, Kaufmann,
+  Schneider-Kamp, CADE-26) on Crossref; github.com/tanyongkiam/cake_lpr
+  answers 200, and Crossref has "cake_lpr: Verified Propagation Redundancy
+  Checking in CakeML" (and its STTT version, 10.1007/s10009-022-00690-y).
 #+end_comment
 
-This is the twelfth part of a blog series about automated theorem proving for
-propositional logic. The previous instalments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
-satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary decision
-diagrams]], a [[file:shootout.org][shootout]], [[file:sudoku.org][Sudoku]], [[file:sudoku-faster.org][twice]], and [[file:hash-consing.org][hash consing]].
+This is the twelfth and last part of a blog series about automated theorem
+proving for propositional logic. The previous instalments covered
+[[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]],
+[[file:dpll.org][DPLL]], [[file:bdd.org][binary decision diagrams]], a [[file:shootout.org][shootout]], [[file:sudoku.org][Sudoku]], [[file:sudoku-faster.org][twice]], and [[file:hash-consing.org][hash
+consing]].
+
+Every prover of the series answers =ProofStatus::Proved= when a formula is
+valid, and we have taken its word for it. This part makes four of them
+hand over their proof as well, and has the kernel of the [[https://lean-lang.org/][Lean 4]] proof
+assistant check it.
+
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-12-lean][=part-12-lean= branch]]
+of the =prop= repository.
+
+#+begin_comment
+TODO: the branch is local until part 12 is pushed.
+#+end_comment
 
 * Trusting a prover
 
+When a prover says a formula is not valid, it shows a counterexample, and
+anyone can evaluate the formula under it. When it says the formula is
+valid, it shows nothing. The tests of the series compare every prover with
+the truth table, on a fixed set of propositions and on random formulas,
+and they have caught bugs. They cannot show there are none left.
+
+The usual answer, in proof assistants, is to separate finding a proof from
+checking it. The prover may be as clever, as fast and as buggy as it
+likes, as long as it hands over a /certificate/, a proof in a form that a
+small, independent checker can verify step by step. If the certificate is
+wrong, the checker rejects it. We then trust the checker, and the
+statement of what it checked, but no longer the prover.
+
+Our checker is the kernel of Lean 4, version 4.35.0. Each certificate is
+printed as a Lean file: a theorem that states the formula, and a proof of
+it built from the certificate. =lean file.lean= checks it, with core Lean
+only, no [[https://leanprover-community.github.io/mathlib4_docs/][Mathlib]]. The printer of the proof need not be trusted either:
+a wrong proof is rejected like a wrong certificate. The printer of the
+statement must be right, since Lean checks the theorem it is given, not
+the one we meant.
+
+Four provers certify: the [[file:truth-tables.org][truth table]], the lazy [[file:tableaux.org][tableau]], and both
+[[file:resolution.org][resolutions]]. Each gives a different kind of proof.
+
 * Stating the theorem in Lean
+
+A formula becomes a theorem over propositions, one per atom:
+
+#+begin_src lean
+theorem peirce (p q : Prop) : ((p → q) → p) → p
+#+end_src
+
+The atoms are the parameters of the theorem, so it holds for every
+proposition $p$ and $q$: this is what validity means. The statement is
+printed by the printer of [[file:syntax.org][part 1]], with Lean's notations and Lean's
+binding powers. These are not quite ours. Lean's =∧=, =∨= and =→= nest to
+the right, where our =/\= and =\/= fold to the left; =↔= does not chain at
+all, so =p <=> q <=> r= needs parentheses; and =¬= binds tighter than any
+binary connective, as our =~= does.
+
+#+SNIPPET: :file lib/lean/syntax.rs :title "Lean precedences"
+
+#+SNIPPET: :file lib/lean/syntax.rs :title "Lean syntax"
+
+So =p /\ q /\ r=, which is =(p /\ q) /\ r=, prints as =(p ∧ q) ∧ r=, and
+=(p => q) <=> (~q => ~p)= as =p → q ↔ ¬q → ¬p=. An atom may be named like a
+Lean keyword, =fun=, or like a name the proofs use, =Classical=; it then
+takes a prime, =fun'=, which no atom of our syntax can have.
 
 * Truth tables by reflection
 
+The truth table has nothing to hand over: its proof is the table. Lean can
+read the table again, by /reflection/: state the formula over Boolean
+atoms, for which Lean knows a decision procedure, and let the kernel run
+it.
+
+#+begin_src lean
+set_option synthInstance.maxSize 100000000 in
+theorem peirce_table : ∀ (p q : Bool), ((p → q) → p) → p := by decide +kernel
+#+end_src
+
+=decide= looks for a =Decidable= instance of the statement, built here from
+the instances of =∀= over =Bool= and of each connective, and the kernel
+evaluates it to =true=, row by row. The plain =decide= evaluates the
+instance twice, once in the elaborator and once in the kernel; =+kernel=
+leaves it to the kernel alone. The option raises a limit of the instance
+search, 128 instances by default, which a conjunction of six excluded
+middles already exceeds.
+
+The theorem is about Boolean atoms, and we want it about propositions. In
+classical logic every proposition $p$ is decidable, and =decide p= is the
+Boolean that says whether it holds. Applying the table to these Booleans
+and rewriting =decide p = true= back into =p= gives the statement:
+
+#+begin_src lean
+open Classical in
+theorem peirce (p q : Prop) : ((p → q) → p) → p := by
+  have h' := peirce_table (decide p) (decide q)
+  rewrite [decide_eq_true_eq (p := p)] at h'
+  rewrite [decide_eq_true_eq (p := q)] at h'
+  exact h'
+#+end_src
+
+Two tactics that look equivalent would have been wrong here, and the tests
+caught both. =simp only [decide_eq_true_eq]= also simplifies the formula,
+=p ↔ p= into =True=, and the hypothesis no longer matches the statement.
+=rw= tries to close the goal by reflexivity after rewriting, and does
+close =(p ↔ q) ↔ (p ↔ q)= without the table, before the second rewrite
+finds no goal. =rewrite= does what it says and no more.
+
+The kernel now does the work of the truth table: $2^n$ rows for $n$
+atoms. On the conjunction of $n$ excluded middles, $(p_1 \lor \neg p_1)
+\land \dots$, =lean= checks the file in 0.28 s at twelve atoms, 2.4 s at
+sixteen, 9.5 s at eighteen and 38 s at twenty: from fourteen atoms on, each
+atom doubles the time, as it doubles the rows. The plain =decide= takes
+about twice as long, 20 s at eighteen atoms. The certificate stays a few
+lines long; the table is in the checking, not in the file.
+
 * Tableaux as proof terms
+
+A closed tableau of $\neg F$ is a proof of $F$ by contradiction, and it
+reads as one almost line by line. Every signed formula on a branch is a
+hypothesis: a formula signed positive is a proof of it, a formula signed
+negative a proof of its negation. The root is the hypothesis $\neg F$.
+
+- An α-rule adds its parts to the branch: one =have= per part, derived
+  from the hypothesis it expands. From =h : A ∧ B=, the parts are =h.1= and
+  =h.2=.
+- A β-rule splits the branch: a case analysis, whose two cases are the two
+  sides. From =h : A ∨ B=, it is =Or.elim h=; from =h : ¬(A ∧ B)=, a case
+  on =A=: if =A= holds, =¬B= does.
+- A branch closes on a literal and its opposite, =hp : p= and =hn : ¬p=:
+  =absurd hp hn= proves anything, here =False=.
+
+Peirce's law, printed from the tableau of [[file:tableaux.org][part 4]]:
+
+#+begin_src lean
+theorem peirce (p q : Prop) : ((p → q) → p) → p :=
+  Classical.byContradiction fun h₀ =>
+  have h₁ : (p → q) → p := Classical.byContradiction fun n' => h₀ fun a' => absurd a' n'
+  have h₂ : ¬p := fun b' => h₀ fun _ => b'
+  Classical.byCases
+    (fun a' : p → q =>
+      have h₆ : p := h₁ a'
+      absurd h₆ h₂)
+    (fun h₃ : ¬(p → q) =>
+      have h₄ : p := Classical.byContradiction fun n' => h₃ fun a' => absurd a' n'
+      have h₅ : ¬q := fun b' => h₃ fun _ => b'
+      absurd h₄ h₂)
+#+end_src
+
+The root =h₀= is the negated implication, an α-rule: it gives =h₁=, the
+premise, and =h₂=, the negated conclusion. =h₁= is an implication, a
+β-rule: either its premise holds, and then so does its conclusion =h₆=, or
+it fails, =h₃=, an α-rule again, whose first part is =h₄=. Both sides close
+on =p= against =h₂=. The hypotheses are numbered in the order the search
+met them, which is why =h₆= comes last; =h₅= is a part the search added
+and did not need.
+
+The proof is classical, as it must be: Peirce's law has no intuitionistic
+proof. =Classical.byContradiction= turns the closed tableau of $\neg F$
+into a proof of $F$, and recovers =A= from =¬¬A= and from =¬(A → B)=.
+=Classical.byCases= splits on a proposition, where the tableau splits a
+negated conjunction, an implication or an equivalence.
+
+We print terms rather than tactic scripts. A term is the proof tree
+itself, a =have= per node and a =fun= per case, and the kernel checks it
+as it is. A tactic script would read better, =intro=, =cases=, =exact=,
+but tactics compute their proof, and the two surprises of the truth table
+show they do not always compute the one we expect.
 
 * Resolution derivations
 
+Resolution refutes the [[file:resolution.org][clause form]] of $\neg F$: it derives the empty
+clause from it. Two things stand between such a refutation and a proof of
+$F$.
+
+The first is the clause form itself. It names every binary subformula with
+a fresh atom, and states the definition with three or four clauses: $x
+\Leftrightarrow (p \land q)$ becomes $\neg x \lor p$, $\neg x \lor q$ and
+$x \lor \neg p \lor \neg q$. The clauses are satisfiable exactly when $\neg
+F$ is, but they are not $\neg F$, and Lean has never heard of $x$. The
+second is the order of the literals. A resolvent is a set, and Lean's =∨=
+is not: =p ∨ q= and =q ∨ p= are different propositions, and every step
+would need its literals shuffled into place.
+
+Both go away if Lean sees the clauses as /data/. A literal is an atom's
+number and a sign, a clause a list of literals, and a valuation =v= says
+which proposition each atom stands for:
+
+#+SNIPPET: :file lib/lean/Cert.lean :title "Clauses as data"
+
+Resolution becomes one theorem, proved once. Its side condition, that the
+resolvent holds every other literal of both clauses, is a Boolean function
+on lists, which the kernel evaluates: a small reflection at every step.
+
+#+SNIPPET: :file lib/lean/Cert.lean :title "Resolution rule"
+
+The valuation maps each atom of the formula to itself, and each fresh atom
+to the subformula it names. Under it, every definition holds: $x$ /is/ $p
+\land q$, and $\neg x \lor p$ is true for every $p$ and $q$. One theorem per
+clause of each connective says so, thirteen in all. The clause form folds
+a negation into the sign of a literal, so the literal of $\neg G$ stands
+for =¬G= through one more theorem, =not_iff=:
+
+#+SNIPPET: :file lib/lean/Cert.lean :title "Definitions"
+
+The unit clause of the negated formula follows from the hypothesis $\neg F$,
+and the refutation does the rest. For excluded middle, after the preamble:
+
+#+begin_src lean
+theorem excluded_middle (p : Prop) : p ∨ ¬p :=
+  Classical.byContradiction fun h' =>
+  let v' : Nat → Prop := fun i => [p, p ∨ ¬p].getD i True
+  have c₀ : Cert.holds v' [(1, false), (0, true), (0, false)] := Cert.or₁ 1 (0, true) (0, false) Iff.rfl (Cert.not_iff (l := (0, true)) Iff.rfl) Iff.rfl
+  have c₁ : Cert.holds v' [(1, true), (0, false)] := Cert.or₂ 1 (0, true) (0, false) Iff.rfl (Cert.not_iff (l := (0, true)) Iff.rfl) Iff.rfl
+  have c₂ : Cert.holds v' [(1, true), (0, true)] := Cert.or₃ 1 (0, true) (0, false) Iff.rfl (Cert.not_iff (l := (0, true)) Iff.rfl) Iff.rfl
+  have c₃ : Cert.holds v' [(1, false)] := Cert.root (l := (1, true)) Iff.rfl h'
+  have r₀ : Cert.holds v' [(0, false)] := Cert.resolve 1 _ c₁ c₃ rfl
+  have r₁ : Cert.holds v' [(0, true)] := Cert.resolve 1 _ c₂ c₃ rfl
+  Cert.resolve 0 [] r₁ r₀ rfl
+#+end_src
+
+Atom =0= is =p=; the fresh atom =1= names =p ∨ ¬p=. The clauses =c₀= to
+=c₂= define it, =c₃= denies it, and three resolution steps derive the empty
+clause, whose =holds= is =False=. Every =rfl= is the kernel evaluating
+=within= on the lists. The proof never reasons about =p ∨ ¬p= itself: the
+lemmas =or₁= to =or₃= did that once, for every =A= and =B=.
+
+These theorems make a preamble of about a hundred and twenty lines, which
+every resolution certificate carries. Lean checks a file holding only the
+preamble in 0.21 to 0.22 s, against 0.13 to 0.14 s for an empty file.
+
 * DPLL traces and LRAT
+
+[[file:dpll.org][DPLL]] does not certify here. Its refutation is a tree of splits, and each
+branch ends when a clause has all its literals false; a unit clause
+propagated on the way is a resolution step with the clause that forced it.
+Printed like the tableau, a split would be a =Classical.byCases= on the
+atom, and each branch a chain of unit resolutions. Our DPLL keeps the
+clauses left on a branch, not which clause forced which literal, and
+recording that is more than this part can take: it is left for later,
+together with the [[file:sudoku.org][Sudoku]] grids of parts 9 and 10, whose uniqueness proofs
+would be the first large certificates worth checking.
+
+Industrial solvers took another route. They learn clauses, and their
+certificates list the learnt clauses in order, each one implied by the
+earlier ones through unit propagation alone. In the [[https://doi.org/10.1007/978-3-319-63046-5_14][LRAT]] format, each
+added clause also lists the clauses its propagation uses, so the checker
+does not search for them. Checking such a certificate is a loop over
+clauses, and it has been verified: [[https://github.com/tanyongkiam/cake_lpr][=cake_lpr=]] in CakeML, for instance.
+
+Lean 4.35.0 ships one too, in its standard library. The module
+=Std.Tactic.BVDecide.LRAT.Checker= defines
+
+#+begin_src lean
+def check (lratProof : Array IntAction) (cnf : CNF Nat) : Bool
+theorem check_sound (lratProof : Array IntAction) (cnf : CNF Nat) :
+    check lratProof cnf → cnf.Unsat
+#+end_src
+
+where an =IntAction= is an LRAT step, =addEmpty=, =addRup=, =addRat= or
+=del=, and =CNF= comes from =Std.Sat=. It serves the =bv_decide= tactic,
+which turns goals about bit vectors and Booleans into clauses, calls a SAT
+solver, by default the CaDiCaL binary shipped next to =lean=, and checks
+its LRAT certificate: =verifyCert= in =Std.Tactic.BVDecide.Reflect= parses
+the certificate and calls =check=, and its correctness theorem rests on
+=check_sound=. =bv_check "proof.lrat"= takes a certificate stored on disk
+instead of calling the solver, and =bv_decide?= suggests that call, to
+cache the certificate.
+
+The difference with our certificates is where the evaluation happens.
+The documentation of =bv_decide= notes that it trusts the code generator
+and adds an axiom asserting the result: =check= runs as compiled code, not
+in the kernel. On four pigeons in three holes, stated over twelve
+Booleans, =#print axioms= lists, beside the three axioms of classical
+logic, one named =t._native.bv_decide.ax_1_5=, the result of that run. On
+a smaller goal, which its preprocessing settled without CaDiCaL, the list
+had the three axioms only. Our certificates
+need only the kernel: =#print axioms= on the three theorems of this post,
+Peirce's law from the tableau and from the table, excluded middle from
+resolution, lists =propext=, =Classical.choice= and =Quot.sound=, and
+nothing else.
 
 * Implementation
 
 ** The certificate type
 
+The =Prover= trait of [[file:truth-tables.org::#prover][part 2]] stays as it is. A prover that can show its
+proofs implements a second trait, whose answer mirrors =ProofStatus=, with
+a certificate where =Proved= had nothing:
+
+#+SNIPPET: :file lib/certificate.rs :title "Certifying"
+
+The truth table records nothing. The tableau records the tree it builds,
+every signed formula numbered as a hypothesis:
+
+#+SNIPPET: :file lib/tableaux/closed.rs :title "Closed tableau"
+
+It is grown by the same search as the lazy tableau of part 4, in the same
+order, so it finds the same open branch when there is one. The lazy
+tableau keeps a stack of branches and forgets the closed ones; this one
+recurses on each split and keeps both sides:
+
+#+SNIPPET: :file lib/tableaux/closed.rs :title "Recording the tableau"
+
+A refutation is the clause set and the steps, each with its pivot and its
+two premises, an input clause or an earlier step:
+
+#+SNIPPET: :file lib/resolution/refutation.rs :title "Refutation"
+
+The given-clause loop of part 5 had to remember where each clause comes
+from. A rule now gives the literals to resolve on rather than the
+resolvents, so the pivot is known when the resolvent is built, and every
+clause kept goes into a history with its origin. When the empty clause
+comes out, its origin leads back through the history to the input
+clauses; only the steps on the way are kept.
+
+#+SNIPPET: :file lib/resolution.rs :title "Given clause"
+
+The clause form also keeps, for each fresh atom, the subformula it names
+and the literals of its operands, which the printer needs for the
+valuation and the definitions:
+
+#+SNIPPET: :file lib/clause_form.rs :title "Definition"
+
 ** Printing Lean
+
+=Theorem= prints a formula and its certificate as a Lean file:
+
+#+SNIPPET: :file lib/lean.rs :title "Theorem"
+
+The α-rules of the tableau translate one by one, each part a term built
+from the hypothesis it expands:
+
+#+SNIPPET: :file lib/lean/tableau.rs :title "Alpha rules as terms"
+
+The printer trusts the certificate: it does not check that a part is the
+part of its rule, or that a closed branch holds an atom and its negation.
+It need not. A wrong certificate prints a wrong proof, and Lean rejects
+it.
+
+The refutation prints the valuation, a =have= per input clause, a =have=
+per step, and the last step on its own, the proof of =False=:
+
+#+SNIPPET: :file lib/lean/resolution.rs :title "Refutation as a proof"
 
 ** Checking with =lean=
 
+The tests run every certifying prover on the proposition set of the
+series. A valid proposition must get a certificate, which =lean= must
+accept without a single message; any other must get a counterexample.
+Without =lean= on the =PATH=, the checks are skipped:
+
+#+SNIPPET: :file tests/lean.rs :title "Checking with lean"
+
+A property test adds random formulas, in the form $G \lor \neg G$, which
+puts every subformula of $G$ under both signs and through every rule of
+the tableau and every definition of the clause form. It found the =simp=
+problem of the truth table on its seventh case, $(p \Leftrightarrow p)
+\lor \neg (p \Leftrightarrow p)$. It runs eight cases each time; 150 in a
+row passed once.
+
+Large certificates met two more limits, both of the elaborator, which
+reads the file before the kernel checks it: a recursion depth of 512, and
+200 000 "heartbeats" of allocation per theorem. Every file lifts both,
+=maxRecDepth= and =maxHeartbeats=, so that only time limits the check.
+
 * Running the checker
 
-* Footnotes
+How large are the certificates, and how long does Lean take? =just
+lean-sizes= runs the four certifying provers on four families of valid
+formulas, prints each certificate, and times =lean= on it, start-up
+included, with a limit of five minutes:
+
+- /excluded middle/: $(p_1 \lor \neg p_1) \land \dots \land (p_n \lor
+  \neg p_n)$;
+- /contradiction/: the negation of $p \land \neg p$ on top of $n$ pairs, the
+  family of part 4, closed at the root;
+- /equivalences/: $p_1 \Leftrightarrow \dots \Leftrightarrow p_n$ grouped
+  to the left, equivalent to the same chain grouped to the right;
+- /pigeonhole/: the negation of $n + 1$ pigeons in $n$ holes, from the
+  [[file:shootout.org][shootout]].
+
+A prover is not run past the size where it, or Lean, took minutes in a
+first run. The times are those of one run at commit =ff54100=, on the
+laptop of the earlier parts.
+
+| Family          |  n | Truth table   | Tableau            | Resolution   | Ordered resolution  |
+|-----------------+----+---------------+--------------------+--------------+---------------------|
+| excluded middle | 16 | 28 l, 2.4 s   | 131 l, 0.23 s      | 265 l, 0.82 s | 265 l, 0.81 s      |
+| excluded middle | 18 | 30 l, 9.5 s   | 147 l, 0.22 s      | 283 l, 0.97 s | 283 l, 0.95 s      |
+| contradiction   |  8 | 29 l, 4.0 s   | 28 l, 0.17 s       | 186 l, 0.47 s | 186 l, 0.48 s      |
+| contradiction   | 32 |               | 76 l, 0.25 s       | 354 l, 2.8 s  | 354 l, 2.8 s       |
+| equivalences    |  6 | 18 l, 0.17 s  | 2 306 l, 0.69 s    | 314 l, 0.76 s | 425 l, 1.5 s       |
+| equivalences    | 10 | 22 l, 0.25 s  | 61 442 l, 21 s     |               | 3 849 l, 66 s      |
+| equivalences    | 12 | 24 l, 0.55 s  |                    |               | 14 633 l, timeout  |
+| pigeonhole      |  2 | 18 l, 0.17 s  | 289 l, 0.19 s      |               | 203 l, 0.48 s      |
+| pigeonhole      |  3 | 24 l, 0.79 s  | 167 714 l, 120 s   |               | 372 l, 1.7 s       |
+
+Lines of the Lean file (l) and seconds of =lean= on it; a resolution
+certificate's lines include the 121 of the preamble. Every certificate
+that finished in time was accepted.
+
+The size of a certificate is the size of the proof the prover found, and
+the provers find very different proofs. The truth table's is a few lines
+whatever the formula, and its cost is all in the checking, $2^n$ rows: 4.0 s for
+the 17 atoms of the contradiction family at eight pairs. The
+tableau's certificate is as large as the tableau: linear on the first two
+families, exponential on the last two, where the branches multiply before
+they close. 167 714 lines, 17 MB, for the
+pigeonhole formula with three holes, which Lean still checks, in two
+minutes. Resolution certificates stay smaller here, but ordered resolution
+on the equivalences grows three- to fourfold from one size to the next,
+and Lean,
+which checks every =within= by evaluation, takes a minute at ten atoms and
+does not finish twelve within five minutes.
+
+None of these numbers says much about the provers' speed: every prover
+took under a second, except ordered resolution: 2.0 s on three holes, 22 s
+on twelve equivalences. Checking is slower than proving, sometimes by far. It is also the
+part that does not have to be trusted twice.
+
+* What the series built
+
+Twelve parts ago, we had a grammar. We then wrote a parser and a printer,
+a truth table, normal forms, tableaux, two resolutions, Davis–Putnam and
+DPLL, binary decision diagrams, and a benchmark to compare them. We gave
+them a Sudoku grid, watched most of them fail, and made DPLL fit it. We
+made equal formulas one node. Each prover was tested against the truth
+table, the slowest and simplest of them.
+
+This last part replaces that comparison, for the proofs, with a check that
+does not depend on any of our code being right: four provers now say why
+a formula is valid, and an independent kernel agrees, or not. Three
+things were left out and would come next: certificates from DPLL, as a
+tree of splits and unit propagations or as LRAT for Lean's own checker;
+the Sudoku grids, whose uniqueness would make large certificates worth
+checking; and a statement printer verified in turn, the last piece of our
+code that the check still trusts.
