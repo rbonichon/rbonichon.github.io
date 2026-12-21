@@ -25,7 +25,7 @@ NOTE: Harrison (Handbook, from memory, check numbers).
 This is the third part of a blog series about automated theorem proving for
 propositional logic. The first two installments covered [[file:syntax.org][syntax]] and [[file:truth-tables.org][truth tables
 and satisfiability]]. This one covers /normal forms/, the restricted shapes
-of formulas that later procedures work on. There are three of them here, the
+of formulas that later procedures work on. We look at three of them, the
 negation, disjunctive and conjunctive normal forms.
 
 The code of this part is on the
@@ -106,8 +106,8 @@ holds literals, conjunctions and disjunctions only:
 A value of =Nnf= is in negation normal form by construction. The procedures
 that need one, DNF and CNF by distribution, take an =Nnf= and never check.
 
-The conversion does not rewrite until no rule applies. It walks the formula
-once, bottom up, and returns two results for each subformula, its NNF and
+We do not rewrite until no rule applies, though. The conversion walks the
+formula once, bottom up, and returns two results for each subformula, its NNF and
 the NNF of its negation. A negation swaps them. Each rule above builds the
 second result from the results of the operands.
 
@@ -197,7 +197,7 @@ disjunction of conjunctions.
 
 ** From the truth table
 
-A truth table already gives a DNF. Each row where the formula is true gives a
+We already have a DNF at hand: the truth table gives one. Each row where the formula is true gives a
 conjunction of literals, one per atom, with $p$ when the row gives it 1 and
 $\neg p$ when it gives 0. The disjunction of these conjunctions is true exactly on
 those rows. Exclusive or, $(p \lor q) \land \neg (p \land q)$, is true on rows
@@ -212,8 +212,8 @@ $2^n$ rows of $n$ cells, more than =Nnf::MAX_SIZE= from 17 atoms on, and
 
 ** By distribution
 
-The usual way to obtain it, though starts from the negation normal form and
-apply the following rules:
+The usual way to obtain it, though, starts from the negation normal form and
+applies the following rules:
 
 \begin{equation*}
 \begin{array}{rcl}
@@ -309,11 +309,11 @@ The two simplified forms decide the questions of [[file:truth-tables.org][part 2
 - a formula is unsatisfiable exactly when its simplified DNF is empty;
 - a formula is valid exactly when its simplified CNF is empty.
 
-No truth table is involved, since the procedure transforms the formula
-itself. It is no cheaper in the worst case, though. The CNF of $(p_0 \land q_0)
+We never look at a truth table: the procedure transforms the formula
+itself. Do not expect it to be cheaper in the worst case, though. The CNF of $(p_0 \land q_0)
 \lor \dots \lor (p_{n-1} \land q_{n-1})$ already has $2^n$ clauses.  The
 [[file:tableaux.org][tableaux]] of the next part explore the same DNF lazily and stop at the first open
-branch. A later post will explore turning a formula into clauses [[https://en.wikipedia.org/wiki/Tseytin_transformation][without the
+branch. A later part turns a formula into clauses [[https://en.wikipedia.org/wiki/Tseytin_transformation][without the
 blow-up]].
 
 * Testing in Rust

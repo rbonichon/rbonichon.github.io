@@ -84,7 +84,7 @@ finds is a model.
 
 * A slow tableau: the DNF
 
-Part 3 already holds such a search. Put $f$ in [[file:normal-forms.org][DNF]] by distribution. Each
+We already have such a search, from part 3. Put $f$ in [[file:normal-forms.org][DNF]] by distribution. Each
 conjunction of the DNF is a way for $f$ to be true, a set of literals to
 make true together. A conjunction holding a literal and its opposite, $p$
 and $\neg p$, is a way that fails; the [[file:normal-forms.org::#simplification][simplification]] of part 3 drops
@@ -101,7 +101,7 @@ $$(p \land \neg q \land \neg p) \lor (p \land \neg p)$$
 
 and both branches close on $p$.
 
-=ThroughDnf= is this prover. It builds the DNF of the formula and the DNF
+Our first prover, =ThroughDnf=, does just that. It builds the DNF of the formula and the DNF
 of its negation, by distribution, when it is created. =sat= then looks for
 an open branch in the first, and =prove= looks for one in the second.
 
@@ -118,11 +118,12 @@ then extended with $p$ and $\neg p$, then closed.
 
 * A lazy tableau
 
-Distribution finishes its work before closure starts. A tableau interleaves
-them. It grows the DNF one branch at a time, depth first, from the formula
-itself rather than from its normal form. It closes a branch the moment it
-holds a literal and its opposite, without expanding the rest, and stops at
-the first branch that stays open.
+So why build the branches we never look at? Distribution finishes its work
+before closure starts, and a tableau does both at once. It grows the DNF one
+branch at a time, depth first, from the formula itself rather than from its
+normal form. A branch closes the moment it holds a literal and its opposite,
+without expanding the rest, and the search stops at the first branch that
+stays open.
 
 ** Signed formulas
 
@@ -287,11 +288,11 @@ closes every branch below it at once.
 ** Counting the work
 
 The work each version does to answer both =sat= and =prove= shows where the
-time goes. The lazy tableau counts its /expansions/, the parts of the tree
+time goes, so we count it. The lazy tableau counts its /expansions/, the parts of the tree
 it explores rather than the rules it applies. That is one for the root of
 each tableau, plus one for each side of a split it goes into. =ThroughDnf=
 counts the branches it builds, the conjunctions of its two DNFs. Two
-families make the point:
+families make the point, and we come back to them in the benchmarks:
 
 - /pairs/, $(q_0 \lor r_0) \land \dots \land (q_{n-1} \lor r_{n-1})$, is
   contingent. =sat= stops at its first open branch; =prove= finds a
@@ -360,8 +361,9 @@ past 16 atoms or a DNF that =ThroughDnf::try_new= refuses.
 |                 |  12 | 2.77 µs     | 5.41 µs      | 19.4 ms         |
 |                 |  16 | 3.74 µs     | 8.17 µs      | 560 ms          |
 
-The lazy tableau stays in microseconds on every family, while the version
-through the DNF doubles each time $n$ grows by one, as its counts do. The truth
+The lazy tableau earns its keep. It stays in microseconds on every family,
+while the version through the DNF doubles each time $n$ grows by one, as its
+counts do. The truth
 table is fastest on the equivalences. Their first rows already answer both
 questions, so it reads almost none of its $2^{16}$ rows. On excluded middle,
 which is valid, it has to read them all.
@@ -376,8 +378,8 @@ evidence checks out. A model makes the formula true, a counterexample false.
 
 #+SNIPPET: :file tests/tableaux.rs :title "Tableaux on the set"
 
-On random formulas, the tableaux agree with the truth table of part 2,
-which is the ground truth:
+On random formulas, we check the tableaux against the truth table of part
+2, which is the ground truth:
 
 #+SNIPPET: :file tests/tableaux.rs :title "Tableaux against the truth table"
 
