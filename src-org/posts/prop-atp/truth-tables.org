@@ -10,19 +10,17 @@
 
 This is the second part of a blog series about automated theorem proving for
 propositional logic. In the [[file:syntax.org][first]] installment, we covered the syntax: we can now
-write, parse and print formulas. This part starts givem them meaning, and uses it to
+write, parse and print formulas. This part gives them meaning, and uses it to
 define satisfiability and validity.
 
-We will build here the most basic decision procedure there is: the truth table.
+This part builds the most basic decision procedure there is: the truth table.
 It answers every question about a formula by trying every valuation of its
-atoms. It is slow, but it is obviously right. We will use this to check every
-later procedure against this obviously sound brute force iteration.
+atoms. It is slow, but it is obviously right. Every later procedure of the
+series is checked against it.
 
 The code of this part is on the
 [[https://github.com/rbonichon/prop/tree/part-2-truth-tables][=part-2-truth-tables= branch]]
 of the =prop= repository.
-
-Let's start by looking at valuations.
 
 #+begin_comment
 NOTE: the design below is implemented on part-2-truth-tables (~/code/prop),
@@ -81,8 +79,6 @@ stop at their left operand when it decides, so =p /\ q= is false under
 $p = 0$ even when the valuation has no value for $q$.
 #+end_rust
 
-From valuations, the next step is to talk about satisfiability and validity.
-
 * Satisfiability and validity
 
 A formula is /satisfiable/ when it is true under at least one valuation,
@@ -93,7 +89,7 @@ values over all valuations sort it into one of three kinds:
 - /contingent/: true under some valuations, false under others;
 - /unsatisfiable/, or a /contradiction/: true under none.
 
-Valid and contingent formulas thus are the satisfiable ones. Validity and
+Valid and contingent formulas are the satisfiable ones. Validity and
 satisfiability reduce to each other: a formula $f$ is valid exactly when
 $\neg f$ is unsatisfiable. A valuation under which $f$ is false, a
 /counterexample/, is a model of $\neg f$.
@@ -137,7 +133,7 @@ every row. A conjunction of 100 atoms is false on its very first row, where
 every atom is false. The counter still panics on those 100 atoms before reading
 a single row.
 
-So we need something without this obivous limit a bitvector.
+So we need a row without this limit: a bitvector.
 
 ** A bitvector-based odometer
 
@@ -170,21 +166,18 @@ first row that falsifies the formula, =is_tautology= checks there is none, and
 
 #+SNIPPET: :file lib/truth_table.rs :title "Checkers"
 
-Each stops at the first row that answers. The 100-atom conjunction is thus
-directly refuted
-on row 0. Similarly, a disjunction of 100 atoms is satisfied on row 1, where only
-the last atom is true.
-
-Only valid formulas, for =is_tautology=, or unsatisfiable ones, for
-=is_satisfiable=, need all $2^n$ rows.
+Each stops at the first row that answers. The 100-atom conjunction is refuted
+on row 0. Similarly, a disjunction of 100 atoms is satisfied on row 1, where
+only the last atom is true. Only valid formulas, for =is_tautology=, or
+unsatisfiable ones, for =is_satisfiable=, need all $2^n$ rows.
 
 * The =Prover= trait
 :PROPERTIES:
 :CUSTOM_ID: prover
 :END:
 
-Every decision procedure of the series aims at answering the same two questions.
-This means they share an interface. Each answer carries its evidence when there
+Every decision procedure of the series answers the same two questions, so
+they share an interface. Each answer carries its evidence when there
 is one: a model for a satisfiable formula, a counterexample for an invalid one.
 Evidence is cheap to check: one evaluation tells whether a valuation is a model.
 
@@ -193,7 +186,7 @@ Evidence is cheap to check: one evaluation tells whether a valuation is a model.
 =Proved= carries nothing: here, the only way to check it is to read the whole
 table again.
 
-The truth table is our first =Prover=, albeit a very simple one. It reads the
+The truth table is our first =Prover=. It reads the
 rows lazily and remembers the first row it finds true and the first it finds
 false. Whichever question comes second reads only the rows the first did not,
 and none at all when the first question already passed a row that answers the
@@ -236,12 +229,11 @@ cargo run --example truth_table -- --text 'p => q' '(p => q) => q => p'
 
 * Truth tables do not scale
 
-Is is easy to see how truth tables get you into trouble quickly to prove
-theorems. The process is exponential!
+Truth tables take time exponential in the number of atoms.
 
-Indeed, each new atom doubles the table: while 10 atoms make about a thousand
-rows, and 20 about a million, 30 reach about a billion lines. Sure, a truth table can
-stop early when it finds what it looks for. But for proving a formula valid, the
+Each new atom doubles the table: 10 atoms make about a thousand rows, 20 about
+a million, 30 about a billion. A truth table can stop early when it finds what
+it looks for. But for proving a formula valid, the
 question this series is about, it needs to read every row.
 
 The procedures of the next parts avoid most of this work. They do not look at
@@ -273,9 +265,9 @@ random formulas over four atoms, at most 16 rows each:
 
 * Footnotes
 
-[fn:2] The actual version is a little bit more involved for easy inclusion in my
-blog generation machinery (org-mode, latex). Feel free to disregard the added
-complexities!
+[fn:2] The example does more than it needs to: it writes [[https://orgmode.org][Org]] tables with
+[[https://www.latex-project.org][TeX]] headers for this blog. Its =--text= output is the plain version.
+
 [fn:1] This row is the truth-table side of /ex falso quodlibet/: from a
 contradiction, anything follows. It is why proof assistants care so much about
 the soundness of their trusted kernel. One proof of a formula that is not
