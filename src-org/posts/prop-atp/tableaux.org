@@ -92,21 +92,40 @@ $\mathsf{F}\,f$.
 ** Expansion rules
 
 Applying the rules grows a tree, and each path from its root is a /branch/.
-Each signed formula that is not a literal expands by one rule. An /α-rule/
-asserts all of its parts; $\mathsf{T}\,(A \land B)$ needs both $A$ and $B$
-true. A /β-rule/ offers a choice. $\mathsf{T}\,(A \lor B)$ needs $A$ true or
-$B$ true, and the search must try both.
+Each signed formula that is not a literal expands by one rule, which rewrites
+it into the signed formulas it asks for.
 
-#+attr_html: :class syntax-table
-|-----------------------------------------------------------------+-------------------------------------------------------------------------------------------------------|
-| Alpha rules extend the branch                                   | Beta rules split it                                                                                   |
-|-----------------------------------------------------------------+-------------------------------------------------------------------------------------------------------|
-| $\mathsf{T}\,\neg A$: $\mathsf{F}\,A$                           | $\mathsf{T}\,(A \lor B)$: $\mathsf{T}\,A \mid \mathsf{T}\,B$                                          |
-| $\mathsf{F}\,\neg A$: $\mathsf{T}\,A$                           | $\mathsf{F}\,(A \land B)$: $\mathsf{F}\,A \mid \mathsf{F}\,B$                                         |
-| $\mathsf{T}\,(A \land B)$: $\mathsf{T}\,A, \mathsf{T}\,B$       | $\mathsf{T}\,(A \Rightarrow B)$: $\mathsf{F}\,A \mid \mathsf{T}\,B$                                   |
-| $\mathsf{F}\,(A \lor B)$: $\mathsf{F}\,A, \mathsf{F}\,B$        | $\mathsf{T}\,(A \Leftrightarrow B)$: $\mathsf{T}\,A, \mathsf{T}\,B \mid \mathsf{F}\,A, \mathsf{F}\,B$ |
-| $\mathsf{F}\,(A \Rightarrow B)$: $\mathsf{T}\,A, \mathsf{F}\,B$ | $\mathsf{F}\,(A \Leftrightarrow B)$: $\mathsf{T}\,A, \mathsf{F}\,B \mid \mathsf{F}\,A, \mathsf{T}\,B$ |
-|-----------------------------------------------------------------+-------------------------------------------------------------------------------------------------------|
+*** Alpha rules
+
+An /α-rule/ asserts all of its parts; $\mathsf{T}\,(A \land B)$ needs both
+$A$ and $B$ true. It extends the branch with every formula of its result.
+
+#+attr_html: :class rule-table
+|---------------------------------+-------------------+--------------------------------|
+| Premise                         |                   | Result                         |
+|---------------------------------+-------------------+--------------------------------|
+| $\mathsf{T}\,\neg A$            | $\longrightarrow$ | $\mathsf{F}\,A$                |
+| $\mathsf{F}\,\neg A$            | $\longrightarrow$ | $\mathsf{T}\,A$                |
+| $\mathsf{T}\,(A \land B)$       | $\longrightarrow$ | $\mathsf{T}\,A, \mathsf{T}\,B$ |
+| $\mathsf{F}\,(A \lor B)$        | $\longrightarrow$ | $\mathsf{F}\,A, \mathsf{F}\,B$ |
+| $\mathsf{F}\,(A \Rightarrow B)$ | $\longrightarrow$ | $\mathsf{T}\,A, \mathsf{F}\,B$ |
+|---------------------------------+-------------------+--------------------------------|
+
+*** Beta rules
+
+A /β-rule/ offers a choice. $\mathsf{T}\,(A \lor B)$ needs $A$ true or $B$
+true, and the search must try both. It splits the branch in two.
+
+#+attr_html: :class rule-table
+|-------------------------------------+-------------------+--------------------------------+--------+--------------------------------|
+| Premise                             |                   | Left branch                    |        | Right branch                   |
+|-------------------------------------+-------------------+--------------------------------+--------+--------------------------------|
+| $\mathsf{T}\,(A \lor B)$            | $\longrightarrow$ | $\mathsf{T}\,A$                | $\mid$ | $\mathsf{T}\,B$                |
+| $\mathsf{F}\,(A \land B)$           | $\longrightarrow$ | $\mathsf{F}\,A$                | $\mid$ | $\mathsf{F}\,B$                |
+| $\mathsf{T}\,(A \Rightarrow B)$     | $\longrightarrow$ | $\mathsf{F}\,A$                | $\mid$ | $\mathsf{T}\,B$                |
+| $\mathsf{T}\,(A \Leftrightarrow B)$ | $\longrightarrow$ | $\mathsf{T}\,A, \mathsf{T}\,B$ | $\mid$ | $\mathsf{F}\,A, \mathsf{F}\,B$ |
+| $\mathsf{F}\,(A \Leftrightarrow B)$ | $\longrightarrow$ | $\mathsf{T}\,A, \mathsf{F}\,B$ | $\mid$ | $\mathsf{F}\,A, \mathsf{T}\,B$ |
+|-------------------------------------+-------------------+--------------------------------+--------+--------------------------------|
 
 These are the rules of the [[file:normal-forms.org::#nnf][negation normal form]], read with signs.
 $\mathsf{F}\,(A \land B)$ is $\neg (A \land B)$, which becomes

@@ -40,6 +40,9 @@ rewriting rules reach when applied until none applies, the sense of
 [[https://en.wikipedia.org/wiki/Normal_form_(abstract_rewriting)][abstract rewriting]]. These forms are not unique. One formula has many
 equivalent DNFs and CNFs.
 
+This first definition might be somewhat abstract. Let's get into a concrete
+normal form definition.
+
 * Negation Normal Form (NNF)
 
 A negation normal form of a formula is an equivalent formula built from
@@ -68,15 +71,16 @@ The other rules push the remaining negations down:
 \end{array}
 \end{equation*}
 
-Peirce's law, $((p \Rightarrow q) \Rightarrow p) \Rightarrow p$, becomes
+Applying these rules, Peirce's law, $((p \Rightarrow q) \Rightarrow p) \Rightarrow p$, becomes
 $((\neg p \lor q) \land \neg p) \lor p$.
 
-Each rule for $\Leftrightarrow$ copies both its operands. [[file:syntax.org::#iff-copies][Part 1]] avoided
-these copies by keeping $\Leftrightarrow$ as a node of its own, and NNF
-brings them back. A chain of $n$ nested $\Leftrightarrow$ grows to $2^n$
-copies of some operands. The code below shares the copies instead of
-building them, but the formula they describe still has $2^n$ nodes. A later
-part avoids even that, by naming subformulas instead of repeating them.
+Each rule for $\Leftrightarrow$ copies both its operands and this can result in
+a practical issue. [[file:syntax.org::#iff-copies][Part 1]] avoided these copies by keeping $\Leftrightarrow$ as a
+node of its own, and NNF brings them back. A chain of $n$ nested
+$\Leftrightarrow$ grows to $2^n$ copies of some operands. The code below shares
+the copies instead of building them, but the formula they describe still has
+$2^n$ nodes. A later part avoids even that, by [[https://en.wikipedia.org/wiki/Tseytin_transformation][naming subformulas]]
+instead of repeating them.
 
 ** NNF in the code
 :PROPERTIES:
@@ -129,10 +133,10 @@ negated. The conversion builds the two results of an operand once, and the
 nodes above point to them. Where the tree had copies, the NNF is a graph.
 
 #+begin_rust
-[[file:syntax.org::#rust-box][Part 1]] stored the operands of a formula in a =Box= and left a point to
-revisit. A =Box= owns what it points to, so =clone= copies the whole tree,
+[[file:syntax.org::#rust-box][Part 1]] stored the operands of a formula in a [[https://doc.rust-lang.org/std/boxed/struct.Box.html][=Box=]] and left a point to
+revisit. A =Box= owns what it points to, so [[https://doc.rust-lang.org/std/clone/trait.Clone.html#tymethod.clone][=clone=]] copies the whole tree,
 and each use of an operand is a tree of its own. This part replaces =Box=
-with =Rc= in both =PropFormula= and =Nnf=:
+with [[https://doc.rust-lang.org/std/rc/struct.Rc.html][=Rc=]] in both =PropFormula= and =Nnf=:
 
 #+begin_src diff
  pub enum PropFormula {
@@ -162,7 +166,7 @@ each copy used to allocate its name again. The CNF of
 $(p_0 \land q_0) \lor \dots \lor (p_{13} \land q_{13})$, with its 16 384
 clauses, went from 43.8 ms to 29.4 ms.
 
-An [[https://doc.rust-lang.org/std/rc/struct.Rc.html][=Rc=]] is a pointer with a reference count. =clone= increments the
+An =Rc= is a pointer with a reference count. =clone= increments the
 count and copies nothing; the value is freed when the last =Rc= goes. What
 it points to is shared, so it cannot be changed. Formulas never change
 anyway. =Rc= cannot cross threads, unlike =Arc= with its atomic counts, and
@@ -208,7 +212,8 @@ $2^n$ rows of $n$ cells, more than =Nnf::MAX_SIZE= from 17 atoms on, and
 
 ** By distribution
 
-Starting from the negation normal form, we apply the following rules:
+The usual way to obtain it, though starts from the negation normal form and
+apply the following rules:
 
 \begin{equation*}
 \begin{array}{rcl}
@@ -253,17 +258,18 @@ $\neg p \lor p$.
 
 Once simplified, a DNF with no conjunction left is the empty disjunction,
 which is false, so the formula is unsatisfiable. Any conjunction left gives models,
-setting its literals true.
+setting its literals true. This is very much the basic tableaux method
+introduced in the [[file:tableaux.org][next part]].
 
 #+begin_rust
 =BTreeSet<BTreeSet<Literal>>= makes duplicates vanish and keeps the same
-order on every run, as in Harrison's Handbook, where normal forms are lists
-kept as sets. =Signed= compares its value before its sign, so a literal and
+order on every run. =Signed= compares its value before its sign, so that a literal and
 its opposite are neighbours in a set, and =complementary= only compares
 neighbours. =minimal= compares each set only with the smaller ones, found by
 sorting the sets by size. That is quadratic in the worst case, and costs no
-comparison at all when every set has the same size. With it, simplification is Harrison's
-=simpdnf= in full.
+comparison at all when every set has the same size. With it, simplification is
+Harrison's =simpdnf= in full, from §2.6 of his [[https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning][Handbook of Practical Logic and
+Automated Reasoning]].
 #+end_rust
 
 * Conjunctive Normal Form (CNF)
@@ -304,12 +310,11 @@ The two simplified forms decide the questions of [[file:truth-tables.org][part 2
 - a formula is valid exactly when its simplified CNF is empty.
 
 No truth table is involved, since the procedure transforms the formula
-itself. It is no cheaper in the worst case, though. The CNF of
-$(p_0 \land q_0) \lor \dots \lor (p_{n-1} \land q_{n-1})$ already has $2^n$
-clauses.
-The tableaux of the next part explore the same DNF lazily and stop at the
-first open branch. A later part turns a formula into clauses without the
-blow-up.
+itself. It is no cheaper in the worst case, though. The CNF of $(p_0 \land q_0)
+\lor \dots \lor (p_{n-1} \land q_{n-1})$ already has $2^n$ clauses.  The
+[[file:tableaux.org][tableaux]] of the next part explore the same DNF lazily and stop at the first open
+branch. A later post will explore turning a formula into clauses [[https://en.wikipedia.org/wiki/Tseytin_transformation][without the
+blow-up]].
 
 * Testing in Rust
 
