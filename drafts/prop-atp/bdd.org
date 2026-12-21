@@ -77,6 +77,21 @@ Decided (Richard, 2026-12-21).
   - Pairs: sorted by name puts every q before every r, the separated
     order; nodes grow x12-17 per 4 atoms. The case for ordering (prop-yaq).
   - "nodes" counts every test built, intermediate ones included.
+- The fixes, checked 2026-12-21 on 1efc32e:
+  - computed table (bc413c3, prop-8ow, MemoisedBdd, bench "memoised bdd"):
+    equivalences sat + prove at 4/8/12/16, memoised 66 / 266 / 594 / 794
+    against forgetful 106 / 2 018 / 32 730 / 524 242, same nodes. Pairs at
+    16: 792 270 against 6.3 M, 264 702 tests either way (the order, not
+    the memo). 64 doublings: 258 against 762. The memoised curve bends at
+    16 because names sort p10 before p2: a footnote, or name atoms p01?
+  - variable order (1efc32e, prop-yaq, MemoisedBdd::try_with_order, typed
+    OrderError, size()): (x1 ∧ y1) ∨ … ∨ (xn ∧ yn) has 2n tests
+    interleaved, 2^(n+1) − 2 separated: 8/30, 16/510, 24/8 190, 32/131 070
+    at 4/8/12/16. Bench group "variable ordering": 0.1 ms against 127 ms
+    at 16.
+  - New snippets: The computed table (lib/bdd/memoised.rs), Memoised
+    against forgetful, Chosen order (lib/bdd/order.rs), Variable ordering
+    (tests/bdd.rs).
 - Snippets (lib/bdd.rs): Nodes in an arena; Logical operations (Operation,
   negation as Iff with the false leaf); The unique table (make); Apply
   (iterative, Step/Frame stack, plus expand: recursion overflowed at about

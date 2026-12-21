@@ -72,8 +72,8 @@ def main() -> None:
         lines = medians(group)
         if keep:
             lines = {p: lines[p] for p in keep if p in lines}
-        chart(group.name.replace("-", " "), lines, out_dir / f"{prefix}-{group.name}.svg")
-        print(out_dir / f"{prefix}-{group.name}.svg")
+        chart(group.name.replace("-", " "), lines, out_dir / f"{prefix}-{group.name.replace(' ', '-')}.svg")
+        print(out_dir / f"{prefix}-{group.name.replace(' ', '-')}.svg")
 
 
 if __name__ == "__main__":
