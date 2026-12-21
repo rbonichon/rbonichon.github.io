@@ -281,5 +281,5 @@ skips the checks of the constructors.
 [fn:2] I could have used the term /smart/ constructors, but this would have been
 overselling the smartness of what we do within the function bodies.
 [fn:1] In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
-has this more than covered in his [[https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning][Handbook of Practical Logic and Automated
+has this more than covered in his [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook of Practical Logic and Automated
 Reasoning]].

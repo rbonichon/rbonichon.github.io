@@ -136,8 +136,8 @@ point to it.
 
 This is the [[https://en.wikipedia.org/wiki/Tseytin_transformation][/Tseitin/ transformation]], from Grigori Tseitin's 1968 paper,
 [[https://doi.org/10.1007/978-3-642-81955-1_28][/On the Complexity of Derivation in Propositional Calculus/]].
-John Harrison presents it as /definitional CNF/, in §2.8 of his
-[[https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning][Handbook of Practical Logic and Automated Reasoning]].
+John Harrison calls it /definitional CNF/ (§2.8 of his
+[[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook of Practical Logic and Automated Reasoning]]).
 
 ** Equisatisfiable, not equivalent
 
@@ -257,9 +257,9 @@ can say for it.
 ** The given-clause loop
 
 Resolving every pair again after each new clause would redo most of the
-work. The prover keeps its clauses in two places instead, as the
-[[https://en.wikipedia.org/wiki/Otter_(theorem_prover)][Otter]] prover does, and as Harrison's first-order resolution prover
-does with its /used/ and /unused/ lists (§3.11):
+work. The prover keeps its clauses in two places instead. This is the
+given-clause loop of the [[https://en.wikipedia.org/wiki/Otter_(theorem_prover)][Otter]] prover. Harrison's resolution prover uses
+it too, with /used/ and /unused/ lists (§3.11):
 
 - the /kept/ clauses, which have been resolved with one another;
 - a /queue/ of clauses waiting for their turn, shortest first.
@@ -287,8 +287,9 @@ from a CNF.
 
 A clause $C$ /subsumes/ $D$ when every literal of $C$ is in $D$. Whatever
 $D$ helps derive, $C$ derives too, or something that subsumes it, so $D$ is
-redundant. This is the other half of part 3's simplification, and the subject
-of Harrison's §3.12. The loop uses it both ways when it takes a given clause:
+redundant. This is the other half of part 3's simplification. Harrison gives
+it a section of its own (§3.12). The loop uses it both ways when it takes a
+given clause:
 
 - /forward/: a given clause subsumed by a kept clause is dropped;
 - /backward/: the kept clauses the given clause subsumes are dropped.
@@ -410,8 +411,7 @@ on one atom, its largest, rather than on each of its atoms in turn.
 
 Ordering is not the only way to restrict resolution. Positive and semantic
 resolution, the set of support and hyperresolution cut the search in other
-ways. Harrison covers them in §3.13 of his
-[[https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning][Handbook of Practical Logic and Automated Reasoning]]. Ordered resolution,
+ways. Harrison covers them in §3.13 of the Handbook. Ordered resolution,
 and the model construction that comes with it, are in Bachmair and
 Ganzinger's chapter [[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]].
 
