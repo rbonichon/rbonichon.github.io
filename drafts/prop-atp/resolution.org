@@ -220,7 +220,7 @@ where a name is a string to compare character by character.
 
 * The resolution rule
 
-Resolution has a single rule, which keeps the rulebook short and the proofs
+Resolution has a single rule: this keeps the rulebook short ... and the proofs
 long. From two clauses that hold an atom with
 opposite signs, it derives the clause of everything else they hold:
 
@@ -408,10 +408,12 @@ The restriction keeps the rule refutation complete: a set without a model
 still yields the empty clause. It only removes routes. A clause is resolved
 on one atom, its largest, rather than on each of its atoms in turn.
 
-Harrison's §3.13 restricts resolution in other ways: positive and semantic
-resolution, the set of support, hyperresolution. For orderings, it sends the
-reader to Bachmair and Ganzinger, whose chapter is also where the model
-construction comes from.
+Ordering is not the only way to restrict resolution. Positive and semantic
+resolution, the set of support and hyperresolution cut the search in other
+ways. Harrison covers them in §3.13 of his
+[[https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning][Handbook of Practical Logic and Automated Reasoning]]. Ordered resolution,
+and the model construction that comes with it, are in Bachmair and
+Ganzinger's chapter [[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]].
 
 #+begin_comment
 TODO (prop-tzq): the code; resolvents() of both provers on the same
