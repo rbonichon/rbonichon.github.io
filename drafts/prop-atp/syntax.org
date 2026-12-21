@@ -49,6 +49,25 @@ per case, all six of them.
 
 #+SNIPPET: :file lib/syntax/ast.rs :title "Formula"
 
+Two Rust details show in this definition.
+
+In Rust, a value's size must be known at compile time. A =PropFormula= holding a
+=PropFormula= would have infinite size, so the compiler rejects it
+([[https://doc.rust-lang.org/error_codes/E0072.html][=E0072=]]). A [[https://doc.rust-lang.org/std/boxed/struct.Box.html][=Box=]] is a fixed-size pointer to the heap, which breaks the
+cycle. OCaml does this implicitly: constructor arguments are pointers.
+
+A =Box= owns what it points to, so =clone= copies the whole tree. We will
+revisit this point in the third part, where we will try to avoid this copying.
+
+Each variant of =PropFormula= is marked =#[non_exhaustive]=. Outside the
+crate, a formula can still be matched on, but not built by naming a
+variant: =PropFormula::Not { formula }= does not compile there. The
+constructors are therefore the only way in, which lets them check what
+they build. =#[non_exhaustive]= on variants is the Rust counterpart of an OCaml
+[[https://ocaml.org/manual/latest/privatetypes.html][private type]]. The
+enum itself stays exhaustive, so a =match= outside the crate must still
+cover all six cases.
+
 
 * Concrete syntax
 
@@ -98,12 +117,20 @@ per case, all six of them.
   |------------+-----------------------+------------|
   | Connective | Binding (1 = loosest) | Grouping   |
   |------------+-----------------------+------------|
-  | =<=>=      |                     1 | left[fn:4] |
+  | =<=>=      |                     1 | left       |
   | ==>=       |                     2 | right      |
   | =\/=       |                     3 | left       |
   | =/\=       |                     4 | left       |
   | =~=        |                     5 | prefix     |
   |------------+-----------------------+------------|
+
+  The biconditional groups to the left, like $\land$ and $\lor$. Nothing is
+  lost semantically, since $\iff$ is associative: both groupings of
+  $p \iff q \iff r$ hold exactly when an even number of $p, q, r$ are false.
+  Keeping $\iff$ as a node of its own also keeps chains of it small.
+  Rewritten as $(p \implies q) \land (q \implies p)$, each $\iff$ would
+  mention both its operands twice, and a chain of $n$ of them would copy some
+  operands $2^n$ times.
 
   Implication is the odd one out: grouping it to the right matches the usual
   reading of $p \implies q \implies r$ as $p \implies (q \implies r)$.
@@ -115,12 +142,15 @@ per case, all six of them.
   #+begin_src text
     prop     → iff
     iff      → implies (IFF implies)*
-    implies  → or (IMPLIES implies)?
+    implies  → or (IMPLIES or)*
     or       → and (OR and)*
     and      → not (AND not)*
     not      → NOT not | atom
     atom     → IDENT | LPAREN prop RPAREN
   #+end_src
+
+  Each starred production loops over its operands: =iff=, =or= and =and=
+  fold the chain to the left, =implies= folds it to the right.
 
   The uppercase words define /tokens/, that is, the words of the
   language. Operators are keywords in our case (we will not allow redefining
@@ -145,8 +175,14 @@ per case, all six of them.
 
   #+SNIPPET: :file lib/syntax/parser.rs :folded t
 
-  The parser builds each node through the public constructors of
-  =PropFormula=, as any other code would. =implies= and =iff= keep their
+  The parser also refuses to nest deeper than =PropFormula::MAX_HEIGHT=, so
+  that deeply nested input fails with =ParseError::TooDeep= instead of
+  overflowing the stack.
+
+  The parser builds each connective node through the public constructors
+  of =PropFormula= (their =try_= versions, which return an error instead of
+  panicking), as any other code would. It builds atoms directly: the lexer
+  only makes identifiers, so their names need no check. =implies= and =iff= keep their
   connective as it is, rather than rewriting it with the other ones: the
   procedures of later parts have rules of their own for each.
 
@@ -185,35 +221,12 @@ per case, all six of them.
 
    #+SNIPPET: :file tests/roundtrip.rs :title "Weak round trip"
 
-* Rust notes
+* Testing in Rust
 
-  This section covers some Rust-specific details of this part that I find
-  interesting. It is neither compulsory nor exhaustive.
+  This section covers the Rust testing tools of this part. It is neither
+  compulsory nor exhaustive.
 
-** =Box= in a recursive type
-
-   In Rust, a value's size must be known at compile time. A =PropFormula= holding a
-   =PropFormula= would have infinite size, so the compiler rejects it
-   ([[https://doc.rust-lang.org/error_codes/E0072.html][=E0072=]]). A [[https://doc.rust-lang.org/std/boxed/struct.Box.html][=Box=]] is a fixed-size pointer to the heap, which breaks the
-   cycle. OCaml does this implicitly: constructor arguments are pointers.
-
-   A =Box= owns what it points to, so =clone= copies the whole tree. We will
-   revisit this point in the third part, where we will try to avoid this copying.
-
-** Variants you can match but not build
-
-   Each variant of =PropFormula= is marked =#[non_exhaustive]=. Outside the
-   crate, a formula can still be matched on, but not built by naming a
-   variant: =PropFormula::Not { formula }= does not compile there. The
-   constructors are therefore the only way in, which lets them check what
-   they build. =#[non_exhaustive]= on variants is the Rust counterpart of an OCaml
-   [[https://ocaml.org/manual/latest/privatetypes.html][private type]]. The
-   enum itself stays exhaustive, so a =match= outside the crate must still
-   cover all six cases.
-
-** Testing
-
-*** Property-based tests with =proptest=
+** Property-based tests with =proptest=
 
     The round trip is a /property/: it must hold for every formula.
     [[https://docs.rs/proptest][proptest]] checks it on randomly generated
@@ -229,7 +242,7 @@ per case, all six of them.
     and saves it in =tests/roundtrip.proptest-regressions=. This file should be
     committed since later runs replay its cases first.
 
-*** Table-driven tests with =rstest=
+** Table-driven tests with =rstest=
 
     [[https://docs.rs/rstest][rstest]] turns one function into one test per
     =#[case]=, as =printing_rewrites_the_string= in the "Weak round trip"
@@ -252,13 +265,6 @@ per case, all six of them.
 
 [fn:2] I could have used the term /smart/ constructors, but this would have been
 overselling the smartness of what we do within the function bodies.
-[fn:4] We fold it to the left, like $\land$ and $\lor$. Nothing is lost
-semantically, since $\iff$ is associative: both groupings of $p \iff q \iff r$
-hold exactly when an even number of $p, q, r$ are false. Keeping $\iff$ as a
-node of its own also keeps chains of it small. Rewritten as
-$(p \implies q) \land (q \implies p)$, each $\iff$ would mention both its
-operands twice, and a chain of $n$ of them would copy some operands $2^n$
-times.
 [fn:1] In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
 has this more than covered in his [[https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning][Handbook of Practical Logic and Automated
 Reasoning]].
