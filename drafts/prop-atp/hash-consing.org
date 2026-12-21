@@ -4,8 +4,7 @@
 #+series_part: 11
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-# a branch name once the code exists (prop-kbv).
-#+SNIPPET_BRANCH: worktree
+#+SNIPPET_BRANCH: part-11-hash-consing
 
 #+begin_comment
 NOTE: what goes in. Ticket prop-kbv (label post-11).
@@ -68,6 +67,62 @@ Open questions.
   posts' snippets valid.
 - Bench: the four families plus doubled, before and after, time and
   memory. Which provers are worth the comparison?
+
+Answers taken in this draft: a separate type (hash_consing::Formulas), with
+import, export and share; ported: clause form, NNF, lazy tableau;
+resolution not ported; DPLL measured through share(), unchanged. Memory
+not measured beyond the sizes of the types.
+
+Measurements (2026-12-21, AMD Ryzen AI 9 HX 370, the laptop of part 8).
+
+- Code: branch part-11-hash-consing of ~/code/prop, forked from
+  part-8-shootout (21e6d8a); snippets from its head, 0669d78.
+- Times: Criterion medians from target/criterion/hash consing_<family>/
+  <bench>/<size>/<baseline>/estimates.json, sample size 10, warm-up 0.5 s,
+  measurement 2 s, one run each, both questions per iteration.
+  - clause form, clause form by id, tableaux, tableaux by id: baseline
+    427142c, `cargo bench --bench provers -- 'hash consing/'
+    --save-baseline 427142c` at a clean 427142c. Their code is unchanged
+    up to 0669d78.
+  - dpll and dpll shared: baseline 0669d78, `cargo bench --bench provers
+    -- 'hash consing/.*/dpll' --save-baseline 0669d78` at a clean 0669d78
+    (9435b32 made export share every repeated subformula, which changed
+    share()).
+  - Another session may have been building part 9 on the same machine.
+- Counts pinned by tests at 0669d78 (`just check`): clause form of
+  (p /\ q \/ r) => (p /\ q \/ r), 8/16 against 6/10 atoms/clauses, and
+  10 clauses from share(); doubled 64, 382 against 193 clauses, 65 nodes;
+  NNF of the 16-chain, 196 603 tree nodes against 119, doubled 64 refused
+  against 65; tableau 2047 against 1 (f => f, 8-chain, prove), 511 against
+  1 (p /\ ~p doubled 8 times in text, sat), 1 048 592 against 18
+  (self-implication 16, both questions); DPLL splits 135 against 8
+  (self-implication 8, both questions).
+- Counts by a scratch program against the library (not committed; family
+  functions copied from benches/provers.rs), at 427142c for the clause
+  form and the tableau, at 0669d78 for DPLL:
+  - identical clause sets (from and of_negation) on pairs, contradiction,
+    excluded middle, equivalences, pigeonhole at every size, random 3-CNF
+    at 8; random 3-CNF 16/24/32: 219/329/439 atoms against 216/326/436,
+    610/916/1222 clauses against 601/907/1213; self-implication 16: 47
+    against 32 atoms, 124 against 64 clauses; doubled text 16: 65 536
+    against 17 atoms, 196 606 against 49 clauses;
+  - tableau expansions, both questions, equal on the six families except
+    random 3-CNF 8, 2 323 759 against 2 041 133; pigeonhole 3, 67 113;
+  - DPLL on self-implication 16: prove 32 767 splits without sharing, 0
+    with; sat 16 splits both; one release run without sharing, 1.46 s
+    (1.67 s in an earlier run);
+  - std::mem::size_of: Node 12 bytes, Id 4, (Node, Id) 16, PropFormula 24.
+- Property test exercise: with the part 1 generator alone, 0 of 256 cases
+  named fewer atoms by id (temporary eprintln); with repeated() mixed in,
+  266 of 512 checks did.
+- References checked: Filliâtre and Conchon 2006 (local PDF via
+  pdftotext: the Lisp quote, x = y <=> x == y, the λ-term numbers of §3.1,
+  references [8] Ershov and [9] Goto; DOI 10.1145/1159876.1159880 via
+  Crossref). Ershov 1958 cited only as they cite it; its bibliographic
+  data and DOI 10.1145/368892.368907 via Crossref, the paper not read.
+  Harrison §2.8 defstep (pp. 76-77 of the local PDF): looks up op fm1 fm2
+  before making a variable. hashconsing crate 1.8.0: crates.io API, README
+  and src/lib.rs on GitHub (Arc plus uid, weak references in the consign).
 #+end_comment
 
 This is the eleventh part of a blog series about automated theorem proving for
@@ -75,28 +130,387 @@ propositional logic. The previous instalments covered [[file:syntax.org][syntax]
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary
 decision diagrams]], a [[file:shootout.org][shootout]] of them all, and [[file:sudoku.org][Sudoku]], [[file:sudoku-faster.org][twice]].
 
+Since [[file:normal-forms.org][part 3]], a formula shares the operands it is built from: cloning
+one copies a node and points to the same operands, and the procedures
+since then visit a shared node once. That sharing is by address. It sees the
+copies a program makes, not the equal formulas it builds twice. This part
+makes the sharing structural: every formula is built through a table, so
+that equal formulas are one node with one number. Equality and hashing
+become integer comparisons, and the provers that name, convert or close on
+subformulas do it once per distinct one.
+
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-11-hash-consing][=part-11-hash-consing= branch]]
+of the =prop= repository.
+
+#+begin_comment
+TODO: the branch is local until part 11 is pushed.
+#+end_comment
+
 * Equal formulas, built twice
+
+Parse $(p \land q \lor r) \Rightarrow (p \land q \lor r)$. The parser builds
+the left operand, then the right one, and the two are equal trees that
+share no node. The clause form of [[file:resolution.org][part 5]] names every subformula built by
+a binary connective, and a subformula shared in memory once. These two are
+not shared, so $p \land q$ and the disjunction each get two fresh atoms:
+eight atoms and sixteen clauses, where six atoms and ten clauses say the
+same.
+
+Sharing by address also misses copies one level down. The /doubled/ family
+of the [[file:shootout.org][shootout]] is $p$ conjoined with itself $n$ times, built by
+=PropFormula::and(f.clone(), f)=. The clone copies the node at the top of
+=f= and shares its operands, so each level has two nodes with equal
+contents. At 64 doublings, the clause form names 127 subformulas where 64
+are distinct.
+
+/Hash consing/ removes both. Every node is built through one function,
+which looks the node up in a table first and returns the one already built
+when there is one. Two formulas built from the same pieces are then the same
+node, wherever and whenever they were built. Filliâtre and Conchon explain
+the name: "The name hash-consing comes from Lisp: the only allocating
+function is =cons= and sharing is traditionally realized using a hash
+table". They trace the idea to Ershov's
+[[https://doi.org/10.1145/368892.368907][/On programming of arithmetic operations/]] (1958) and to Goto's work on
+Lisp (1974), and their paper, [[https://doi.org/10.1145/1159876.1159880][/Type-Safe Modular Hash-Consing/]] (ML
+Workshop 2006), is the reference for doing it well in a typed language.
+
+The series has met it twice already. The =AtomId= of [[file:resolution.org][part 5]] numbers atom
+names, so that two literals compare as integers: hash consing at the
+leaves. The unique table of [[file:bdd.org][part 7]] builds each decision node once:
+hash consing on decision nodes, which, with the order of the atoms and the
+removal of redundant tests, makes equivalent formulas one node. This part
+does the same for formulas.
 
 * One formula, one node
 
 ** The table
 
+A node is one connective over the /ids/ of its operands, or an atom by the
+number of its name. The nodes live in an arena, a =Vec=, and a formula is
+the index of its node there, an =Id=. The table maps each node to its id.
+
+#+SNIPPET: :file lib/hash_consing.rs :title "Nodes and ids"
+
+Building a node looks it up first. Only a node never seen grows the arena,
+and it gets the next number:
+
+#+SNIPPET: :file lib/hash_consing.rs :title "The table"
+
+This is =make= of [[file:bdd.org][part 7]] without the rule for redundant tests. The
+constructors go through it, and atoms through a map from names to ids,
+which numbers the names on the way:
+
+#+SNIPPET: :file lib/hash_consing.rs :title "Constructors"
+
+The order of the ids carries one more fact. An operand is built before the
+node over it, so its id is smaller. A loop over the ids of a formula, in
+increasing order, meets the operands of each node before the node:
+bottom-up without recursion. =Formulas::subformulas= collects them with
+one pass down the arena from the root, marking the operands of every
+marked node. None of the procedures of this part recurses on a formula, so
+the table needs no height limit. Only the conversion back to a
+=PropFormula= checks the =MAX_HEIGHT= of [[file:syntax.org][part 1]].
+
+#+begin_rust
+An =Id= is a =u32=, not the =usize= of =AtomId= and of the BDD's
+=NodeId=. Four billion formulas are enough for this series, and the
+smaller index makes a =Node= 12 bytes on a 64-bit machine: a tag and two
+=u32=. A key and its id take 16 bytes in the table. A =PropFormula= node
+is 24 bytes, inside an =Rc= allocation that adds two 8-byte counts. Past
+=u32::MAX= nodes, the conversion of the length panics rather than wrap
+around.
+#+end_rust
+
 ** Equality and hashing for free
+
+=Node= derives =PartialEq=, =Eq= and =Hash=, and the derived functions look
+at a tag and at most two integers: they never descend into the operands.
+The table can afford that because of its invariant. Two operands are equal
+formulas exactly when their ids are equal, so two nodes are equal formulas
+exactly when their fields are equal. Equality of whole formulas is then the
+comparison of two =u32=:
+
+#+SNIPPET: :file lib/hash_consing.rs :title "Equal formulas, one id"
+
+On =PropFormula=, the derived =PartialEq= walks both trees, with a shortcut
+when the two =Rc= point to the same node, and the derived =Hash= walks
+every path, as [[file:normal-forms.org][part 3]] noted. Filliâtre and Conchon state the invariant
+as $x = y \iff x == y$: structural equality and physical equality agree.
+Here physical equality is equality of ids.
+
+The invariant holds within one table. An id of another table is a number
+that means nothing here, and the type does not stop us from mixing them.
+The constructors refuse an operand id past the end of the arena, which
+catches some of these mistakes, not all. Filliâtre and Conchon enforce the
+invariant with a private type and a single table. In Rust, a brand, a
+lifetime parameter that ties each id to its table, would do it at compile
+time, at the price of a lifetime in every signature. We keep the ids plain.
+
+** From and to =PropFormula=
+
+=PropFormula= stays the formula of every earlier part, and the procedures
+that gain from hash consing get a separate type. Converting is a walk
+each way:
+
+#+SNIPPET: :file lib/hash_consing.rs :title "From and to PropFormula"
+
+=import= remembers the ids of the nodes it has met by address, as part 3
+does for its walks, so the doubled formula is imported in one visit per
+node, not one per path: 65 nodes for 64 doublings, an atom and one
+conjunction per level. =export= builds each distinct subformula once and
+lets the formulas above share it. The round trip, =share=, thus gives a
+=PropFormula= whose equal subformulas are one node in memory, and the
+procedures of the earlier parts, which visit a shared node once, treat
+them as one:
+
+#+SNIPPET: :file lib/hash_consing.rs :title "Sharing"
+
+=export= builds the nodes itself, with the variants of =PropFormula=
+rather than its constructors. A constructor takes its operands by value
+and puts each in an =Rc= of its own, so =and(f.clone(), f)= makes two
+nodes, as in the doubled family; the export puts the same =Rc= on both
+sides:
+
+#+SNIPPET: :file lib/hash_consing.rs :title "Shared in memory"
 
 * In the provers
 
+Hash consing changes what a procedure sees as one subformula. It pays
+where the procedure works subformula by subformula, and where the formula
+repeats itself. Five of the seven benchmark families of the [[file:shootout.org][shootout]] never
+repeat a subformula, and two do: doubled formulas, and random 3-CNF, by
+chance. Two more families repeat themselves on purpose:
+
+- /self-implication/: $f \Rightarrow f$, with $f$ the chain of $n$
+  equivalences $p_1 \Leftrightarrow \dots \Leftrightarrow p_n$, written
+  twice and parsed;
+- /doubled text/: the doubled formula as text,
+  $((p \land p) \land (p \land p)) \dots$, so that its $2^n$ copies of $p$
+  share nothing in memory.
+
+Times are Criterion medians on the laptop of the earlier parts (AMD Ryzen
+AI 9 HX 370), with both questions asked, conversion included: "by id"
+includes building the table. The tests pin most counts quoted here; the
+others come from a program run on the same code.
+
 ** Normal forms, memoised
+
+The NNF of [[file:normal-forms.org][part 3]] already shares the copies it makes: the rules for
+$\Leftrightarrow$ use each operand twice, and both uses point to one
+conversion. But it walks its input as a tree, converting a node once per
+path to it, and its functions walk the result as a tree too, so
+=Nnf::MAX_SIZE= counts tree nodes. By id, each subformula gets its two
+forms, positive and negative, once, from those of its operands, in the
+same table:
+
+#+SNIPPET: :file lib/hash_consing/nnf.rs :title "NNF by id"
+
+The rules are those of part 3; the tests check that the two agree, node
+for node. The difference is in the count. The chain of sixteen
+equivalences has an NNF tree of 196 603 nodes, and 119 distinct ones. The
+doubled formula at 64 is refused by part 3 as too large, and its NNF by id
+has 65 nodes:
+
+#+SNIPPET: :file lib/hash_consing/nnf.rs :title "NNF sizes"
+
+The distributive DNF and CNF of part 3 stay where they are. They are sets
+of sets of literals, exponential in themselves, and sharing the formula
+they come from does not make them smaller.
 
 ** Clause form: one name per subformula
 
+The definitional clause form of [[file:resolution.org][part 5]] gives every subformula built by a
+binary connective a fresh atom. By id, the conversion is a loop over the
+distinct subformulas, operands first, with a map from each id to the
+literal that stands for it:
+
+#+SNIPPET: :file lib/hash_consing/clause_form.rs :title "Clause form by id"
+
+The atoms are numbered as in part 5: the formula's own first, in sorted
+order, then the fresh ones in the order of the ids they name. On a formula
+with no two equal subformulas in different nodes, the ids follow the order
+in which part 5's walk meets the subformulas, and the clause sets are
+equal, clause for clause. Otherwise the conversion by id names fewer atoms:
+
+#+SNIPPET: :file lib/hash_consing/clause_form.rs :title "One name per subformula"
+
+The same holds on the benchmark families. Pairs, contradiction, excluded
+middle, equivalences and pigeonhole get the same clauses both ways, at every
+size. Random 3-CNF gets the same at eight atoms; from sixteen on, a few
+clauses start with the same two literals, and the shared disjunction saves
+three atoms and nine clauses out of six hundred or more. The repeated
+families are where it shows:
+
+| Family           | Size | Atoms, part 5 | Atoms, by id | Clauses, part 5 | Clauses, by id |
+|------------------+------+---------------+--------------+-----------------+----------------|
+| doubled          |   64 |           128 |           65 |             382 |            193 |
+| self-implication |   16 |            47 |           32 |             124 |             64 |
+| doubled text     |   16 |        65 536 |           17 |         196 606 |             49 |
+
+Part 5's conversion of the doubled formula is linear already, thanks to
+the sharing in memory; hash consing halves it. On the doubled text, which
+shares nothing in memory, it is the difference between $2^n$ and $n$.
+
+Time follows the size, minus the price of the table. On the families
+without repeats, building the table costs more than it saves: 25 µs for
+part 5 against 35.2 µs by id on sixteen pairs, 288 µs against 329 µs on
+pigeonhole at seven holes. With repeats, the conversion by id wins:
+84.3 µs against 41.2 µs on the doubled formula at 64, 46 ms against
+1.89 ms on the doubled text at sixteen.
+
+Harrison's definitional CNF in §2.8 of his [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook]] already names a
+subformula once. Before it makes a new atom, it looks the subformula up
+with its operands replaced by the atoms that stand for them, a key one
+connective deep. That is hash consing in all but name.
+
 ** Tableaux: closure by lookup
+
+The lazy tableau of [[file:tableaux.org][part 4]] works on signed formulas, and holds the
+literals of a branch in a map from atom names to signs. By id, a signed
+formula is a =Signed<Id>=, and a branch can hold every signed formula put
+on it, in a hash set. Two things follow.
+
+First, a branch closes on any formula and its opposite, not only on an
+atom and its opposite. The lookup costs the same for both. Second, a
+formula already on the branch is not expanded there again:
+
+#+SNIPPET: :file lib/hash_consing/tableaux.rs :title "Closure by lookup"
+
+The rules are those of part 4, with ids for operands. One of them changes
+meaning. Part 4 keeps a single copy when both operands of $\land$ or
+$\lor$ are the same formula, and decides "the same" by comparing the
+operands one level down, by address. By id, the comparison is ~lhs == rhs~,
+at any depth:
+
+#+SNIPPET: :file lib/hash_consing/tableaux.rs :title "Rules by id"
+
+On self-implication, the negation of $f \Rightarrow f$ puts $f$ and
+$\neg f$ on the branch. Part 4 expands one of them, split after split,
+before it meets atoms to close on. By id, the second one closes the branch
+at once. The disjunction of $p \land \neg p$ with itself, eight times over in
+text, is the same story for the operand check: part 4 sees 256 different
+copies and splits on every disjunction.
+
+#+SNIPPET: :file lib/hash_consing/tableaux.rs :title "Closing early"
+
+Both questions on self-implication at sixteen take 1 048 592 expansions in
+part 4, and 18 by id: 131 ms against 10.4 µs. On the doubled text at
+sixteen, 3.88 ms against 1.86 ms.
+
+Elsewhere, the hash set costs. Each split clones it, and it holds every
+signed formula of the branch where part 4 held only the literals. On
+sixteen pairs, 16 µs against 27.2 µs; on pigeonhole at three holes,
+67 113 expansions both ways, 11.8 ms against 17.1 ms. On random 3-CNF at
+eight atoms, closing on non-atomic formulas and skipping the formulas
+already on a branch save an eighth of the expansions, 2 323 759 against
+2 041 133, and the time still grows, 597 ms against 913 ms. A persistent
+set, which shares its structure between a branch and its copy, would make
+the split cheaper; we leave it there.
 
 ** Resolution: clauses by id
 
+We did not port resolution. Its clauses are already sets of numbered
+literals, its kept set is a =BTreeSet= of them, and a clause derived twice
+is found there by comparing a few integers. Hash consing the clauses would
+turn that comparison into a lookup of an id, a constant factor on short
+clauses. Subsumption, the costly check of part 5, asks whether one clause
+is a subset of another: it needs the literals, whatever the clauses'
+names. What speeds it up is indexing, feature vectors or tries over the
+literals, a different technique.
+
 ** DPLL: little to gain
+
+DPLL works on clauses, and its search never builds a formula: it assigns
+literals and shrinks clauses. Hash consing can only change its input, the
+clause form. On the five families without repeats, the clauses are the
+same, so the search is the same, and the conversion is a small part of the
+time anyway: 25 µs of the 452 µs DPLL takes on sixteen pairs, 288 µs of
+264 ms on pigeonhole at seven holes.
+
+Where the formula repeats itself, the input changes, and the search with
+it. =Dpll= on =share(f)= instead of =f= gets the clauses by id from part 5's
+conversion, without a line of DPLL changed:
+
+#+SNIPPET: :file tests/hash_consing.rs :title "DPLL on shared formulas"
+
+On self-implication, the two copies of $f$ become one atom $x$, and the
+definition of the implication, $y \Leftrightarrow (x \Rightarrow x)$, has
+the clauses $y \lor x$ and $y \lor \neg x$. Asserting $\neg y$ leaves $x$ and
+$\neg x$, and unit propagation alone refutes them: proving the formula
+valid takes no split, where the two copies take 32 767 at sixteen. Finding
+a model takes sixteen splits either way. Both questions take 59.8 ms
+against 106 µs at twelve; at sixteen, 189 µs with sharing, and over a
+second without, the cap of the benchmark. On the doubled formula, the
+clause form is halved and DPLL, which scans the clause set at every step,
+goes from 2.66 ms to 326 µs at 64 doublings.
+
+On the families without repeats, =share= costs a round trip through the
+table and gains nothing: 452 µs against 485 µs on sixteen pairs, 7 percent
+at most at the largest sizes, up to 17 percent at the smallest.
+
+So DPLL itself has little to gain: the gain is in its input. Clause
+learning (CDCL) is where a solver would meet the same clause many times
+and want to recognise it, and it is beyond this series.
 
 * What it costs
 
+The table only grows. A =Formulas= keeps every formula it ever built, and
+an id stays valid as long as the table lives. Each prover here owns its
+table and drops it with itself, so nothing leaks, but a long-lived table
+would keep every intermediate formula. Filliâtre and Conchon solve that
+with weak pointers: the table does not keep a formula alive, and the
+garbage collector reclaims the ones nobody else holds. The
+[[https://crates.io/crates/hashconsing][=hashconsing=]] crate, based on their paper, does the same in Rust: a
+hash-consed value is an =Arc= with a unique id, and the table holds weak
+references. We chose the arena because it keeps the code close to the
+BDDs of part 7, needs neither =Rc= nor lifetimes in the API, and makes the
+order of the ids an order on subformulas, operands first.
+
+Building costs a hash lookup per node. Filliâtre and Conchon measured
+that too: on their λ-calculus benchmark, hash consing alone made the
+program over twice as slow while using less than a third of the memory,
+and only with memoisation keyed by the unique tags did it win, by more
+than ten times over the memoised version without hash consing. The numbers
+above say the same. On formulas without repeats, every procedure here is
+slower by id, from a few percent for DPLL at the largest sizes to four
+times for the tableau (4.2 µs against 17.8 µs on the contradiction family
+at sixteen), and the gains come where the formula repeats itself and the procedure works
+subformula by subformula.
+
+The ids follow construction order, so the same construction gives the same
+ids, and the clause form by id numbers its atoms deterministically. The
+only iteration over a hash table, when the tableau reads a model off a
+branch, fills a map whose result does not depend on the order.
+
+A =Formulas= is not shared between threads. Building a formula needs
+=&mut=, so two threads would need a lock around the table, and every
+constructor would take it.
+
 * Testing in Rust
 
-* Footnotes
+This section covers the tests of this part. It is neither compulsory nor
+exhaustive.
+
+The lazy tableau by id agrees with the status of every formula of the
+[[file:truth-tables.org::#statuses][set]], with evidence that checks out:
+
+#+SNIPPET: :file tests/hash_consing.rs :title "Hash-consed tableaux on the set"
+
+On random formulas, the properties of the table and of each port. The
+generator of the earlier parts rarely repeats a subformula built by a
+binary connective: on its 256 formulas alone, the clause form by id never
+named fewer atoms. So half the formulas here are of the form
+$(a \land b) \Leftrightarrow (b \lor a)$, with $a$ and $b$ generated and
+each copy parsed from their text. A formula and its printed form parsed
+back get one id, and the export gives the formula back. The tableau by id agrees with the truth table. The
+clauses by id are part 5's when they name as many atoms, fewer otherwise,
+and equisatisfiable with the formula either way; and part 5's conversion on
+=share(f)= gives the clauses by id:
+
+#+SNIPPET: :file tests/hash_consing.rs :title "Hash consing properties"
+
+A last property checks the NNF by id against part 3's, node for node, for
+both signs. Inside the modules, smaller tests pin the counts quoted above,
+check that operands come before the nodes over them, and that an operand
+id from another table is refused.
