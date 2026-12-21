@@ -25,8 +25,8 @@ This is the third part of a blog series about automated theorem proving for
 propositional logic. The first two installments covered [[file:syntax.org][syntax]] and [[file:truth-tables.org][truth tables
 and satisfiability]]. In this
 article, we will delve into very specific syntactic representations of formulas
-which are the basis of the theorem proving techniques we will cover. This
-specific reprenstations are call /normal forms/.
+which are the basis of the theorem proving techniques we will cover. These
+specific representations are called /normal forms/.
 
 We will show 3 such normal forms:
 - the negation normal form;
@@ -34,7 +34,7 @@ We will show 3 such normal forms:
 - the conjunctive normal form.
 
 We'll start with the simplest, the /negation/ normal form. But before that,
-let's define what a normal form.
+let's define what a normal form is.
 
 * Normal form
 
@@ -47,7 +47,7 @@ This definition is the one coming from [[https://en.wikipedia.org/wiki/Normal_fo
 
 The negation normal form of a proposition is the equivalent proposition where
 negations ($\neg$) are only present on literals. How do we get there? Basically,
-from an initial proposition, we push the negations down until we cannot anymore. 
+from an initial proposition, we push the negations down until we cannot anymore.
 
 The first rules remove the two connectives that NNF does not keep,
 $\Rightarrow$ and $\Leftrightarrow$, together with their negations:
@@ -108,8 +108,8 @@ The /conjunctive/ normal form of a
 proposition is the equivalent proposition of the form $\bigwedge_{i}\bigvee_{j}
 P_{ij}$, that is, a conjunction of disjunctions.
 
-The /clausal/ normal form is actually very similiar if one considers the inner
+The /clausal/ normal form is actually very similar if one considers the inner
 disjunctions as proposition sets: in that case, these sets are called /clauses/.
 
 This is very similar in spirit to DNF, but here we distribute disjunction over
-conjunction. 
+conjunction.
