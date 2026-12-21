@@ -1,7 +1,7 @@
 #+title: Binary decision diagrams
-#+subtitle: Propositional theorem proving in Rust, part 8
+#+subtitle: Propositional theorem proving in Rust, part 7
 #+series: Propositional theorem proving in Rust
-#+series_part: 8
+#+series_part: 7
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # worktree until lib/syntax/ is committed; then a branch name.
@@ -37,7 +37,7 @@ Open questions.
 - Order heuristic: sorted atoms (as the Set of part 2 gives), or the order of
   first occurrence? Show the ordering example with measured node counts?
 - Draw BDDs: same drawing question as parts 4 and 5 (graphviz via babel?).
-- Solve the part 7 Sudoku with BDDs, or show where it blows up?
+- Solve the part 9 Sudoku with BDDs, or show where it blows up?
 - Stålmarck's method (Harrison §2.10): its own part, a remark here, or out?
 
 Harrison (Handbook, from memory, check numbers).
@@ -46,9 +46,9 @@ Harrison (Handbook, from memory, check numbers).
   apply), and the effect of variable ordering. §2.10 Stålmarck just before.
 #+end_comment
 
-This is the eighth part of a blog series about automated theorem proving for
+This is the seventh part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
-satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]] and [[file:sudoku.org][Sudoku]].
+satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]] and [[file:dpll.org][DPLL]].
 
 * From truth tables to decision trees
 

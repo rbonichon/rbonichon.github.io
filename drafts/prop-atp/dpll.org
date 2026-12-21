@@ -19,9 +19,9 @@ NOTE: what goes in.
   (decision + backtracking).
 - Works on the clause form of part 5 (ClauseSet), like resolution.
 - In ~/code/prop, branch part-6-dpll: Davis-Putnam done (prop-13r,
-  b63017f) and written up below; DPLL (prop-bgj) not written yet. The TODO
+  d09444a) and written up below; DPLL (prop-bgj) not written yet. The TODO
   comments in the body mark what waits.
-- Counts measured 2026-12-21 on b63017f, release, per question: sat needs
+- Counts measured 2026-12-21 on d09444a, release, per question: sat needs
   no resolvent on pairs, contradiction, excluded middle; prove needs
   2n-2, n+1, n-1. Equivalences 4n-7 per question. Doubled: 0 for sat,
   88/184/376 for prove at 16/32/64.
@@ -46,7 +46,7 @@ NOTE: what goes in.
 - SAT-MICRO (Conchon, Kanig, Lescuyer) as the reference implementation;
   OCamlPro's Rust port: https://github.com/OCamlPro/sat_micro_rust
 - Same corpus and cross-check; first prover able to handle the Sudoku of
-  part 7.
+  part 9 (prop-z29).
 
 Open questions.
 

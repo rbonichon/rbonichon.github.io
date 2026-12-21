@@ -1,7 +1,7 @@
 #+title: Solving Sudoku with SAT
-#+subtitle: Propositional theorem proving in Rust, part 7
+#+subtitle: Propositional theorem proving in Rust, part 9
 #+series: Propositional theorem proving in Rust
-#+series_part: 7
+#+series_part: 9
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
 # worktree until lib/syntax/ is committed; then a branch name.
@@ -30,8 +30,8 @@ Open questions.
 - Input format for grids: the 81-character line used by Sudoku collections?
 - Which grids: one easy, one "hardest Sudoku" for the comparison?
 - Run tableaux and resolution on it too, to show where they give up?
-- BDDs follow in part 8; first-order logic (prop's roadmap): further parts?
-- Solve the Sudoku with the BDDs of part 8 as well, or is the BDD too big?
+- BDDs are part 7, hash consing part 8; first-order logic (prop's roadmap): further parts?
+- Solve the Sudoku with the BDDs of part 7 as well, or is the BDD too big?
 
 Harrison (Handbook, from memory, check numbers).
 
@@ -39,9 +39,10 @@ Harrison (Handbook, from memory, check numbers).
   Sudoku. This article is not a rehash of the book.
 #+end_comment
 
-This is the seventh part of a blog series about automated theorem proving for
+This is the ninth part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
-satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]] and [[file:dpll.org][DPLL]].
+satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary decision
+diagrams]] and [[file:hash-consing.org][hash consing]].
 
 * Sudoku as a satisfiability problem
 

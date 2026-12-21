@@ -1,0 +1,102 @@
+#+title: Hash consing
+#+subtitle: Propositional theorem proving in Rust, part 8
+#+series: Propositional theorem proving in Rust
+#+series_part: 8
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+# a branch name once the code exists (prop-kbv).
+#+SNIPPET_BRANCH: worktree
+
+#+begin_comment
+NOTE: what goes in. Ticket prop-kbv (label post-8).
+
+- Hash consing: build each formula once. A table maps a node (connective
+  plus the ids of its children) to its id; constructing a formula looks it
+  up first. Equal formulas are then the same object: equality and hashing
+  in constant time, and a formula is a DAG, not a tree.
+- The BDD unique table of part 7 is hash consing on decision nodes; this
+  part generalises it to formulas. The AtomId of part 5 is hash consing at
+  the leaves already (interning names). Say so: the reader has met it twice.
+- The name: Lisp's cons, Ershov (1958) for the idea. Reference:
+  Filliâtre and Conchon, Type-safe modular hash-consing (ML Workshop 2006).
+  Check the DOI before linking. Harrison's Handbook: check whether it
+  discusses sharing (the BDD section at least).
+
+Where it helps, prover by prover. Each claim to measure before writing it.
+
+- Syntax (part 1): Box and clone copy, Rc shares only what one builds by
+  hand. The doubled family, and(f.clone(), f), is the showcase: as a tree,
+  its size doubles at each step; hash-consed, it grows by one node.
+- Clause form (part 5): the definitional CNF names each subformula, "two
+  equal copies once each" (lib/clause_form.rs). With hash consing, one
+  name per distinct subformula, keyed by id: fewer fresh atoms and clauses
+  on every formula with repeated subformulas, and no deep structural
+  comparison to find them. Measure the doubled family's clause count.
+- Normal forms (part 3): NNF, simplification, the distributive CNF/DNF as
+  memoised functions keyed by id: a shared subformula is transformed once.
+  Cache the negation of each node.
+- Tableaux (part 4): a signed formula is (sign, id). Closure is a lookup of
+  (opposite sign, id) in a hash set; a formula already on the branch is not
+  expanded twice. Sharing across branches comes for free, since branches
+  hold ids, not copies. Measure expansions on the doubled family.
+- Resolution (part 5): clauses as hash-consed literal sets. Duplicate
+  detection and the kept set become id lookups. Subsumption still needs
+  the literals; feature vectors or indexing are the real fix (extras
+  post?). Be honest about what does not change.
+- DPLL (part 6): the clauses never change shape during the search, so
+  hash consing the formula helps only up to the clause form. Say it, short.
+  Learned clauses (CDCL) are where deduplication would matter; out of scope.
+
+The Rust side.
+
+- Arena plus table: Vec<Node> indexed by a u32 id, HashMap<Node, Id>. No
+  Rc, no lifetimes in the API; the arena owns everything. Compare with a
+  table of Rc and weak references (garbage collection), and with the
+  hashconsing crate. Pick one, explain why: the arena keeps the code close
+  to what came before.
+- Order: ids follow creation order, not structure. BTreeSet orders by id;
+  is the output still deterministic? (Yes, if construction order is.)
+  Ordered resolution's atom order lives in AtomId already, unaffected.
+- Costs: the table only grows; a long run keeps every formula it ever
+  built. Not thread safe without a lock. Ids of one table mean nothing in
+  another.
+
+Open questions.
+
+- Replace PropFormula everywhere, or a separate HashConsed type with
+  conversions, and only some provers on it? The second keeps the earlier
+  posts' snippets valid.
+- Bench: the four families plus doubled, before and after, time and
+  memory. Which provers are worth the comparison?
+#+end_comment
+
+This is the eighth part of a blog series about automated theorem proving for
+propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]] and [[file:bdd.org][binary
+decision diagrams]].
+
+* Equal formulas, built twice
+
+* One formula, one node
+
+** The table
+
+** Equality and hashing for free
+
+* In the provers
+
+** Normal forms, memoised
+
+** Clause form: one name per subformula
+
+** Tableaux: closure by lookup
+
+** Resolution: clauses by id
+
+** DPLL: little to gain
+
+* What it costs
+
+* Testing in Rust
+
+* Footnotes
