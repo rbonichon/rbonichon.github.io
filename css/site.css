@@ -355,6 +355,11 @@ abbr {
   text-align: left;
 }
 
+/* Math in a header keeps its letters: small caps would turn $p$ into P. */
+#content th mjx-container {
+  font-variant-caps: normal;
+}
+
 #content td {
   border-bottom: 1px solid var(--table-border);
 }
