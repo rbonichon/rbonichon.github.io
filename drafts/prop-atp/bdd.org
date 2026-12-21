@@ -4,8 +4,7 @@
 #+series_part: 7
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-# worktree until lib/syntax/ is committed; then a branch name.
-#+SNIPPET_BRANCH: worktree
+#+SNIPPET_BRANCH: part-7-bdd
 
 #+begin_comment
 NOTE: what goes in.
@@ -25,17 +24,29 @@ NOTE: what goes in.
   orders).
 - Compare with DPLL (part 6): search for one model vs a compiled
   representation of all of them.
-- In ~/code/prop: nothing yet (roadmap item); lib/bdd.rs to write, with a
-  Prover implementation for the cross-check.
+- In ~/code/prop: branch part-7-bdd, off part-6-dpll at 3981acc. Tickets
+  (label post-7): prop-h43 ROBDDs with the unique table; prop-8ow the
+  computed table as the fix; prop-yaq variable order and node count;
+  prop-lr3 BDDs against DPLL. Planned snippets, by section: Nodes in an
+  arena, The unique table, Apply, The Prover instance.
+
+Decided (Richard, 2026-12-21).
+
+- Story as in parts 4-6: apply with the unique table only first, then the
+  computed table (memoised apply) as the fix.
+- Nodes: an arena, Vec indexed by a NodeId(u32) newtype, False/True at 0/1.
+  Unique table: map (atom, low, high) -> NodeId. No Rc.
+- Order: atoms sorted by name by default, plus a constructor taking an
+  explicit order. The (x1 ∧ y1) ∨ … ∨ (xn ∧ yn) example, interleaved vs
+  separated, with node counts pinned in tests and benched.
+- Complement edges: text only here; any code goes to the extras post
+  (prop-qlp).
+- Benched next to DPLL on every family and on the seeded random 3-CNF; the
+  prover exposes a node count.
+- The unique table is hash consing on decision nodes: part 8 generalises it
+  to formulas. Say it at the end, as the hook to part 8.
 
 Open questions.
-
-- Hash-consing in Rust: arena of nodes with u32 indices + HashMap unique
-  table (simple, no Rc), or Rc with interning? Arena reads best on a blog.
-- Represent False / True as fixed indices 0 / 1 in the arena?
-- Complement edges: mention as the standard optimisation, or skip?
-- Order heuristic: sorted atoms (as the Set of part 2 gives), or the order of
-  first occurrence? Show the ordering example with measured node counts?
 - Draw BDDs: same drawing question as parts 4 and 5 (graphviz via babel?).
 - Solve the part 9 Sudoku with BDDs, or show where it blows up?
 - Stålmarck's method (Harrison §2.10): its own part, a remark here, or out?
