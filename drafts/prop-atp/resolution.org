@@ -4,8 +4,7 @@
 #+series_part: 5
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-# worktree until lib/syntax/ is committed; then a branch name.
-#+SNIPPET_BRANCH: worktree
+#+SNIPPET_BRANCH: part-5-resolution
 
 #+begin_comment
 NOTE: what goes in.
@@ -14,29 +13,45 @@ NOTE: what goes in.
   (clausal form of part 3). To prove F, put ¬F in CNF and derive the empty
   clause.
 - The resolution rule: from C ∨ P and D ∨ ¬P, derive C ∨ D.
-- Saturation loop: resolve every pair of clauses until the empty clause
-  appears (unsat, F is a theorem) or no new clause is produced (sat).
+- Saturation: a given-clause loop resolves until the empty clause appears
+  (unsat, F is a theorem) or no new clause is produced (sat).
 - Subsumption and tautological clauses: the simplifications that keep the
   clause set from exploding.
-- In ~/code/prop: lib/resolution.rs is a stub (ProofStatus::Unknown) on top
-  of lib/cnf.rs; the code has to be written before the article.
+- In ~/code/prop, branch part-5-resolution: FreshAtoms (prop-dc7, 8d2fd19)
+  and the clause form (prop-6kr, 9735ff1) are done. Unrestricted
+  given-clause saturation (prop-nih, 3d8e785) is done and written up;
+  ordered resolution (prop-tzq) follows it. The TODO comments in the body mark what waits.
+- Story, as in part 4: unrestricted saturation is the slow version, ordered
+  resolution the fix, same loop, subsumption and model, both provers kept,
+  resolvents() pinned and benched for each.
+- Measured on the unrestricted loop (other session, release, sat + prove,
+  n doublings F::and(f.clone(), f)): n=8 3 995 resolvents, n=16 34 875 in
+  71 ms, n=32 291 963 in 2.2 s; each about 8.5 times the one before, so
+  about n^3 (not n^4) for 6n+1 clauses.
+- Snippets: Clause form, Definitions (lib/clause_form.rs); Definition table
+  tests, Clause form property (tests/clause_form.rs); coming with prop-nih:
+  Resolution, Given clause, Model construction (lib/resolution.rs),
+  Resolution on the set, Resolution against the truth table
+  (tests/resolution.rs).
 - Same corpus, same cross-check against the truth tables, Prover trait.
 
 Open questions.
 
-- Davis-Putnam (1960): introduce it here as resolution by variable
-  elimination, as a bridge to DPLL in part 6? Or keep it for part 6?
+- Decided: no Davis-Putnam here; it opens part 6, which drops its
+  elimination rule for splitting.
 - Clause representation: Set<Literal> (shared with lib/logic.rs) vs a
   dedicated Clause type; is a sorted Vec worth it?
-- Given-clause loop (Otter style) or naive all-pairs saturation? The naive
-  one is clearer, the given-clause one terminates usefully on more examples.
+- Decided: given-clause loop (Otter style), processed and unprocessed
+  clauses.
 - Show a resolution proof as a derivation tree / DAG? Same drawing question
   as part 4.
-- Extract a counter-model when saturation ends without the empty clause?
-- Tseitin transformation: needed so that CNF does not blow up; here, or in
-  part 3, or in part 6 (DPLL needs it as much)?
+- Decided (prop-nih): a saturated set without the empty clause gives a
+  model, by the Bachmair-Ganzinger construction.
+- Decided: definitional CNF (Tseitin) opens this part, before resolution:
+  part 3 promises "a later part turns a formula into clauses without the
+  blow-up". Fresh atoms (prop-dc7), then clause form (prop-6kr).
 
-Harrison (Handbook, from memory, check numbers).
+Harrison (Handbook, checked against ~/books/logic-fm on 2026-12-21).
 
 - Propositional resolution only appears as DP's elimination rule (§2.9);
   full resolution, subsumption and refinements are first-order (§3.11-3.13).
@@ -51,24 +66,393 @@ This is the fifth part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]] and [[file:tableaux.org][tableaux]].
 
+The tableaux of part 4 search the disjunctive normal form of a formula. This
+part builds their dual, [[https://en.wikipedia.org/wiki/Resolution_(logic)][/resolution/]], which works on the [[file:normal-forms.org::#cnf][conjunctive
+normal form]]. Resolution does not search for a model. It derives new clauses from old
+ones, until it derives the empty clause, which is false, or runs out of new
+clauses.
+
+We need two things for that: a way to put any formula in clause form without
+the exponential blow-up of [[file:normal-forms.org::#distribution][distribution]], and the prover itself. As in
+[[file:tableaux.org][part 4]], we write the prover twice. The first version resolves any two
+clauses it can, correct and slow. The second, /ordered/ resolution, resolves
+far fewer pairs and reaches the same answers.
+
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-5-resolution][=part-5-resolution= branch]]
+of the =prop= repository.
+
+#+begin_comment
+TODO: the branch is local until part 5 is pushed.
+#+end_comment
+
 * From tableaux to resolution
 
-* Clauses
+A tableau refutes a formula $f$ by showing that $\neg f$ has no model. It
+grows the branches of $\neg f$, the conjunctions of its DNF, and closes each
+one on a literal and its opposite. Resolution refutes $\neg f$ too, from the
+other normal form. A [[file:normal-forms.org::#cnf][CNF]] is a set of clauses, all of which must hold. It
+has no model when a contradiction follows from its clauses, and resolution
+looks for one by deriving their consequences.
+
+The simplified CNF of [[file:normal-forms.org::#decision-procedures][part 3]] already decides validity, without any
+search. Its trouble is size. The CNF of
+$(p_0 \land q_0) \lor \dots \lor (p_{n-1} \land q_{n-1})$ has $2^n$ clauses,
+and distribution builds them all before simplification looks at any.
+
+* Clause form without the blow-up
+
+The blow-up comes from copying. Distributing $A \lor (B \land C)$ writes $A$
+twice, and nested distributions multiply the copies. We avoid them as
+[[file:normal-forms.org::#decision-procedures][part 3]] promised, by naming subformulas instead of repeating them.
+
+** Naming subformulas
+
+Give every subformula $g$ built by a binary connective a fresh atom $x_g$,
+and /define/ it: write the clauses of $x_g \Leftrightarrow g$, where $g$ has
+its operands replaced by the literals that stand for them. An atom stands for
+itself, and a negation $\neg a$ needs no atom of its own: the opposite of the
+literal of $a$ stands for it. Each definition mentions one connective and at
+most three atoms, so its clauses are few and short:
+
+#+attr_html: :class rule-table
+|------------------------------------------+-------------------+-------------------------------------------------------------------------------------------------|
+| Definition                               |                   | Clauses                                                                                         |
+|------------------------------------------+-------------------+-------------------------------------------------------------------------------------------------|
+| $x \Leftrightarrow a \land b$            | $\longrightarrow$ | $\neg x \lor a,\ \neg x \lor b,\ x \lor \neg a \lor \neg b$                                     |
+| $x \Leftrightarrow a \lor b$             | $\longrightarrow$ | $\neg x \lor a \lor b,\ x \lor \neg a,\ x \lor \neg b$                                          |
+| $x \Leftrightarrow (a \Rightarrow b)$    | $\longrightarrow$ | $\neg x \lor \neg a \lor b,\ x \lor a,\ x \lor \neg b$                                          |
+| $x \Leftrightarrow (a \Leftrightarrow b)$ | $\longrightarrow$ | $\neg x \lor \neg a \lor b,\ \neg x \lor a \lor \neg b,\ x \lor a \lor b,\ x \lor \neg a \lor \neg b$ |
+|------------------------------------------+-------------------+-------------------------------------------------------------------------------------------------|
+
+The clause form of $f$ is the definitions of all its subformulas, plus the
+unit clause $x_f$, which asserts the formula itself. It has at most four
+clauses per binary connective, so its size grows linearly with $f$. On the
+$n$ pairs above, it has $6n - 2$ clauses instead of $2^n$: three for each of
+the $n$ conjunctions and $n - 1$ disjunctions, and the unit clause. A
+subformula [[file:normal-forms.org::#sharing][shared]] in memory is defined once, however many formulas
+point to it.
+
+This is the [[https://en.wikipedia.org/wiki/Tseytin_transformation][/Tseitin/ transformation]], from Grigori Tseitin's 1968 paper,
+[[https://doi.org/10.1007/978-3-642-81955-1_28][/On the Complexity of Derivation in Propositional Calculus/]].
+John Harrison presents it as /definitional CNF/, in §2.8 of his
+[[https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning][Handbook of Practical Logic and Automated Reasoning]].
+
+** Equisatisfiable, not equivalent
+
+The clause form mentions atoms that $f$ does not, so it cannot be equivalent
+to $f$. It is [[https://en.wikipedia.org/wiki/Equisatisfiability][/equisatisfiable/]] instead, which is all a refutation needs.
+Every model of $f$ extends to a model of its clause form: give each $x_g$
+the value of $g$. And every model of the clause form, restricted to the
+atoms of $f$, is a model of $f$: the definitions force each $x_g$ to the
+value of $g$, and the unit clause forces $x_f$ to be true.
+
+To prove $f$ valid, we refute $\neg f$. Its clause form has the same
+definitions, and the unit clause $\neg x_f$ instead of $x_f$. As with the
+[[file:tableaux.org::#signed][signs]] of part 4, nothing negates $f$ itself.
+
+** Fresh atoms
+
+A fresh atom must not be an atom of $f$, or its definition would constrain
+an atom $f$ already uses. =FreshAtoms= hands out names a formula does not
+use: a run of underscores, one longer than the longest one that starts an
+atom of the formula, then a number.
+
+#+SNIPPET: :file lib/syntax/fresh.rs :title "FreshAtoms"
+
+On $p \land q$, the names are =_0=, =_1=, and so on. A formula with an atom
+=_x= gets =__0=, =__1=, … They are identifiers of the [[file:syntax.org][concrete syntax]], so a
+formula that uses them still prints and parses back.
+
+#+begin_rust
+=FreshAtoms= implements [[https://doc.rust-lang.org/std/iter/trait.Iterator.html][=Iterator=]], so a conversion takes names with =next=
+as it meets subformulas, and a test takes them with =take=. The iterator
+never runs out in practice. Its counter is a =usize=, and [[https://doc.rust-lang.org/std/primitive.usize.html#method.checked_add][=checked_add=]] ends
+it rather than wrapping back to =_0= after $2^{64}$ names. [[https://doc.rust-lang.org/std/iter/trait.FusedIterator.html][=FusedIterator=]]
+then promises that it stays ended.
+#+end_rust
+
+** Clause form in the code
+
+The prover compares atoms far more often than it prints them, so the clause
+form numbers them. An =AtomId= is an index into an =AtomTable=, which keeps
+the names: the atoms of the formula first, in sorted order, then the fresh
+ones in the order the conversion makes them. A literal signs an =AtomId=, as
+the [[file:normal-forms.org::#literals][literals]] of part 3 sign a name, and a clause is a sorted set of
+literals.
+
+#+SNIPPET: :file lib/clause_form.rs :title "Clause form"
+
+The conversion walks the formula once, bottom up, and returns the literal
+that stands for each subformula. Each binary connective takes a fresh atom
+and adds its definition, the table above in code:
+
+#+SNIPPET: :file lib/clause_form.rs :title "Definitions"
+
+=ClauseSet= prints in the concrete syntax of part 1. The clause form of the
+negation of [[file:truth-tables.org::#sat-valid][Peirce's law]], $((p \Rightarrow q) \Rightarrow p) \Rightarrow p$,
+has three definitions, one per implication, and the root unit clause
+$\neg x_f$, here =~_2=. One clause per line:
+
+#+begin_example
+~p \/ q \/ ~_0       _0 <=> (p => q)
+p \/ _0
+~q \/ _0
+p \/ ~_0 \/ ~_1      _1 <=> (_0 => p)
+_0 \/ _1
+~p \/ _1
+p \/ ~_1 \/ ~_2      _2 <=> (_1 => p)
+_1 \/ _2
+~p \/ _2
+~_2                  the negation of the root
+#+end_example
+
+#+begin_rust
+A clause is a =BTreeSet<Signed<AtomId>>=. =Signed= compares its value
+before its sign, as in part 3, so an atom's two literals are neighbours,
+and a tautological clause shows up by comparing neighbours. Numbers make
+the comparisons cheap: an =AtomId= is a =usize=, copied rather than shared,
+where a name is a string to compare character by character.
+#+end_rust
 
 * The resolution rule
 
-* Saturation
+Resolution has a single rule. From two clauses that hold an atom with
+opposite signs, it derives the clause of everything else they hold:
 
-** Subsumption
+$$\frac{C \lor p \qquad D \lor \neg p}{C \lor D}$$
+
+The result is the /resolvent/ of the two clauses /on/ $p$. It follows from
+them. Under a valuation that makes both true, either $p$ is false, and $C$
+must be true, or $p$ is true, and $D$ must be. Resolving $p$ against $\neg p$
+leaves the /empty clause/, the disjunction of nothing, which is false. A set
+of clauses from which it follows has no model.
+
+Peirce's law shows it. The CNF of its negation, by distribution, is
+$p \land (p \lor \neg q) \land \neg p$. Its first and last clauses resolve
+on $p$ into the empty clause, so the negation has no model, and the law is
+valid.
+
+Conversely, when a set of clauses has no model, resolution derives the
+empty clause from it. The rule is /refutation complete/, a result of the paper that introduced it, John
+Alan Robinson's
+[[https://doi.org/10.1145/321250.321253][/A Machine-Oriented Logic Based on the Resolution Principle/]] (1965).
+
+* A slow prover: saturation
+
+A set of clauses is /saturated/ when every resolvent of two of its clauses
+is a tautology, or holds a clause of the set. Over $n$ atoms there are only
+$3^n$ clauses without an atom and its opposite, each atom being in a clause
+positively, negatively or not at all. So adding resolvents until nothing new
+comes always ends, either with the empty clause, and the set has no model,
+or with a saturated set without it, and the set has one. With refutation
+completeness, this makes resolution a decision procedure.
+
+** The given-clause loop
+
+Resolving every pair again after each new clause would redo most of the
+work. The prover keeps its clauses in two places instead, as the
+[[https://en.wikipedia.org/wiki/Otter_(theorem_prover)][Otter]] prover does, and as Harrison's first-order resolution prover
+does with its /used/ and /unused/ lists (§3.11):
+
+- the /kept/ clauses, which have been resolved with one another;
+- a /queue/ of clauses waiting for their turn, shortest first.
+
+Each turn takes the first clause of the queue, the /given/ clause. If it is
+empty, the loop stops: the clauses have no model. Otherwise it resolves the
+given clause with every kept clause, puts the resolvents in the queue, and
+keeps the given clause. The loop also stops when the queue is empty, and
+the kept clauses are then saturated. Short clauses go first: their
+resolvents are short too, and the empty clause is the shortest of all.
+
+Two checks hold down the number of kept clauses, and with it the pairs each
+given clause meets.
 
 ** Tautological clauses
 
-* Implementation
+A clause holding an atom and its opposite, $p \lor \neg p \lor C$, is true
+under every valuation. It cannot help derive the empty clause, so the loop
+drops it when its turn comes, as the [[file:normal-forms.org::#simplification][simplification]] of part 3 drops it
+from a CNF.
 
-** Clauses and clause sets
+** Subsumption
 
-** The saturation loop
+A clause $C$ /subsumes/ $D$ when every literal of $C$ is in $D$. Whatever
+$D$ helps derive, $C$ derives too, or something that subsumes it, so $D$ is
+redundant. This is the other half of part 3's simplification, and the subject
+of Harrison's §3.12. The loop uses it both ways when it takes a given clause:
+
+- /forward/: a given clause subsumed by a kept clause is dropped;
+- /backward/: the kept clauses the given clause subsumes are dropped.
+
+** Models from a saturated set
+
+When the loop ends without the empty clause, the kept clauses have a model,
+and the prover builds one, as the tableaux read one off an open branch. The
+construction is due to Leo Bachmair and Harald Ganzinger, in their chapter
+[[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]] of the /Handbook of Automated Reasoning/. It decides the
+atoms one at a time, in increasing order of =AtomId=. An atom becomes true
+when some kept clause needs it: a clause whose largest atom it is, positive,
+and whose other literals are all false under the atoms decided before. Every
+other atom is false.
+
+On the clauses $p$ and $\neg p \lor q$, the first needs $p$, and then the
+second needs $q$, so both are true. On $\neg p \lor q$ and $\neg q$, no
+clause needs anything: with $p$ and $q$ false, both hold.
+
+Saturation is what makes every kept clause true. In outline: take the false
+kept clause whose largest literal is smallest. That literal cannot be an
+atom $p$, or the clause would have made $p$ true. So it is $\neg p$, and
+another clause made $p$ true. Resolving the two on $p$ gives a false clause
+with a smaller largest literal, and a saturated set holds it, or a clause
+that subsumes it and is false too. That contradicts the choice.
+
+Restricted to the atoms of the formula, the model of its clause form is a
+model of the formula, and the model of the clause form of its negation a
+counterexample.
+
+** Resolution in the code
+
+=Resolution= implements the [[file:truth-tables.org::#prover][=Prover= trait]], as the tableaux do. =sat=
+saturates the clause form of the formula, and =prove= the clause form of
+its negation. It counts the resolvents it builds, its measure of the work,
+as the lazy tableau counts its expansions.
+
+#+SNIPPET: :file lib/resolution.rs :title "Resolution"
+
+The loop is short. =resolve= gives one resolvent per atom that the two
+clauses hold with opposite signs.
+
+#+SNIPPET: :file lib/resolution.rs :title "Given clause"
+
+The model follows the description above. It groups the kept clauses by their
+largest atom, then decides the atoms in increasing order.
+
+#+SNIPPET: :file lib/resolution.rs :title "Model construction"
+
+#+begin_rust
+The queue is a =BTreeSet<(usize, Clause)>=, ordered by length first, so
+[[https://doc.rust-lang.org/std/collections/struct.BTreeSet.html#method.pop_first][=pop_first=]] returns a shortest clause, and a clause derived twice is queued
+once. Clauses compare as sorted sets of literals, so ties between clauses of
+one length always break the same way, and every run does the same work.
+
+Subsumption is [[https://doc.rust-lang.org/std/collections/struct.BTreeSet.html#method.is_subset][=is_subset=]] on these sets, and dropping the kept clauses a
+given clause subsumes is a [[https://doc.rust-lang.org/std/vec/struct.Vec.html#method.retain][=retain=]].
+
+Two clauses that clash on two atoms give one resolvent on each, and both
+are tautologies: resolving $p \lor q$ with $\neg p \lor \neg q$ on $p$
+leaves $q \lor \neg q$. They are built, counted, and dropped when their turn
+comes.
+
+The largest literal of a clause is its =last=, since a clause is sorted and
+=Signed= compares its atom before its sign. The model groups clauses by that
+atom, whatever its sign. That loses nothing: a clause holding both $p$ and
+$\neg p$ is a tautology, which the loop has dropped.
+#+end_rust
+
+** A worked example
+
+On $p \land \neg p$, the clause form has the definition of one fresh atom
+$x$, for the conjunction, and the unit clause $x$:
+
+$$\neg x \lor p, \quad \neg x \lor \neg p, \quad x \lor p \lor \neg p, \quad x$$
+
+=sat= takes the unit clause $x$ first, and keeps it. Then:
+
+- $\neg x \lor \neg p$ gives $\neg p$ with $x$, which subsumes it;
+- $\neg x \lor p$ gives $p$ with $x$, and $\neg x$ with $\neg p$;
+- $p$ and $\neg p$ give the empty clause.
+
+That makes four resolvents, and the formula is unsatisfiable. The tautology
+$x \lor p \lor \neg p$ never takes part. =prove= starts from $\neg x$
+instead, which subsumes both two-literal definitions, and the third is the
+tautology, so it saturates at once, with no resolvent. The model it builds
+makes $p$ false, a counterexample. A test pins all these counts.
+
+** Too many resolvents
+
+Resolving every pair it can, saturation derives the same clause along many
+routes, and clauses that subsumption then throws away. On $p$ doubled $n$
+times, =PropFormula::and(f.clone(), f)=, the clause form has $6n - 2$
+clauses, but saturation builds some 4 000 resolvents at 8 doublings and
+290 000 at 32, about $n^3$. The lazy tableau of [[file:tableaux.org][part 4]] needs one expansion
+per question.
+
+#+begin_comment
+TODO (prop-tzq): pin these counts in a test (they are in a doc comment of
+tests/resolution.rs and in commit 3d8e785); the bench counts at 8: pairs
+528 421 resolvents, equivalences 1 150 704.
+#+end_comment
+
+The work grows much faster than the clause form. We need fewer pairs, not a
+faster loop.
+
+* A faster prover: ordered resolution
+
+Ordered resolution puts an order on the atoms, here their =AtomId=, and
+places $\neg p$ just above $p$. It resolves two clauses only on the
+/largest/ literal of each. Every other pair is skipped. The loop, the
+subsumption and the model stay as they were.
+
+The restriction keeps the rule refutation complete: a set without a model
+still yields the empty clause. It only removes routes. A clause is resolved
+on one atom, its largest, rather than on each of its atoms in turn.
+
+Harrison's §3.13 restricts resolution in other ways: positive and semantic
+resolution, the set of support, hyperresolution. For orderings, it sends the
+reader to Bachmair and Ganzinger, whose chapter is also where the model
+construction comes from.
+
+#+begin_comment
+TODO (prop-tzq): the code; resolvents() of both provers on the same
+families, pinned and benched; an example where the unrestricted loop
+resolves a pair the ordered one skips.
+#+end_comment
 
 * Running the prover
+
+#+begin_comment
+TODO (prop-tzq): the proposition set; resolvents of both provers
+and benchmarks against the truth table and the lazy tableau, as in part 4
+(pairs, contradiction, excluded middle, equivalences, doublings).
+#+end_comment
+
+* Testing in Rust
+
+This section covers the tests of this part. It is neither compulsory nor
+exhaustive.
+
+=FreshAtoms= is tested on its own: its names avoid the atoms of a formula,
+even one made of underscores, and they print and parse back.
+
+The definition table is pinned: each connective, alone, prints as the
+clauses of its row, and negation adds no atom.
+
+#+SNIPPET: :file tests/clause_form.rs :title "Definition table tests"
+
+On random formulas, the clause form is equisatisfiable with the formula, and
+so is the clause form of the negation with the negation. The clauses also
+entail what they stand for, which the lazy tableau of [[file:tableaux.org][part 4]] proves:
+
+#+SNIPPET: :file tests/clause_form.rs :title "Clause form property"
+
+Resolution agrees with the status of every formula of the [[file:truth-tables.org::#statuses][set]], and its
+evidence checks out, as the tableaux' did:
+
+#+SNIPPET: :file tests/resolution.rs :title "Resolution on the set"
+
+On random formulas, it agrees with the [[file:truth-tables.org::#prover][truth table]]:
+
+#+SNIPPET: :file tests/resolution.rs :title "Resolution against the truth table"
+
+Inside the module, smaller tests check the pieces on clauses written by
+hand: one resolvent per clashing atom, the tautologies and both kinds of
+subsumption, the shortest clause going first. A property checks the model
+construction. On random sets of clauses over four atoms, the model of a
+saturated set satisfies every clause, and a refuted set has no model at all.
+
+#+begin_comment
+TODO (prop-tzq): the same tests for ordered resolution.
+#+end_comment
 
 * Footnotes

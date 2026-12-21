@@ -12,6 +12,10 @@ NOTE: what goes in.
 
 - DPLL as the truth-table enumeration of part 2 made smart: still a search
   over valuations, but on partial ones, pruned by the clauses.
+- Decided: open with Davis-Putnam (1960) and its three rules, Harrison
+  §2.9: one-literal, affirmative-negative, and resolution by variable
+  elimination. Part 5 stays plain resolution saturation; DPLL then drops
+  the elimination rule for splitting.
 - The rules: unit propagation, pure literal elimination, splitting
   (decision + backtracking).
 - Works on the CNF of part 3, like resolution in part 5; compare the two:
