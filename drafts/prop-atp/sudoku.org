@@ -30,7 +30,7 @@ can help at all.
   - 9x9 easy grid (Project Euler's first,
     003020600900305001001806400008102900700000008006708200002609500800203009005010300):
     DPLL, Davis-Putnam, lazy tableau > 120 s; ordered resolution > 120 s;
-    DPLL with 15 minutes pending.
+    DPLL still unsolved after 15 minutes.
   - Truth table: 2^64 rows on 4x4 already, the 585 years of part 2.
 - The story: only DPLL gets anywhere, and only on 4x4. Explain each failure
   from what the earlier posts showed, without fixing anything here:
