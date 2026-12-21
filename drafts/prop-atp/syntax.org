@@ -8,15 +8,16 @@
 #+SNIPPET_BRANCH: part-1-syntax
 
 This is the first part of a series covering automated theorem proving techniques
-for propositional logic. The series aims at being a foundational and practical
+for propositional logic. The series aims to be a foundational and practical
 guide to this subject. The practical aspect means we will implement
-everything, and I chose =rust= to do that[fn:1].
+everything, and I chose =rust= to do that[fn:1]. This series assumes basic Rust; it
+needs no background in logic.
 
-This first part will be dedicated to the abstract syntax of propositional logic,
+This part covers the abstract syntax of propositional logic,
 and its concrete counterpart, together with its parsing and pretty-printing.
 
-Although this seems straightforward on the surface, it does involve a number
-of concepts, and comprises quite a number of lines of code.
+Simple as it looks, this part takes around 500 lines of Rust, tests
+excluded.
 
 The code of this part is on the
 [[https://github.com/rbonichon/prop/tree/part-1-syntax][=part-1-syntax= branch]] of the
@@ -25,8 +26,9 @@ The code of this part is on the
 * Mathematical syntax 
 
 Let's start by giving a mathematical definition of the syntax of propositional
-logic. It is an /inductive/ definition where the base element is the /atom/ and
-the logical connectors $\neg, \vee, \land, \implies, \iff$:
+logic. It is an /inductive/ definition where the base case is the /atom/, and
+each connective $\neg, \vee, \land, \implies, \iff$ builds a formula from
+smaller ones:
 
 \begin{equation*}
 \begin{array}{rcl}
@@ -41,7 +43,7 @@ the logical connectors $\neg, \vee, \land, \implies, \iff$:
 
 * Abstract syntax
 
-The so-called /abstract/ syntax is the way we internally represent logical
+The /abstract/ syntax is the way we internally represent logical
 formulas. It follows the inductive definition above one-to-one: one variant
 per case, all six of them.
 
@@ -52,14 +54,13 @@ per case, all six of them.
 
 ** Definition
 
-  The so-called /concrete/ syntax corresponds to the characters we write when
+  The /concrete/ syntax corresponds to the characters we write when
   defining a logical formula. Let's define the concrete syntax by an equivalence
   table, borrowing elements from the [[https://rocq-prover.org/][Rocq]] syntax.
 
-  In the end, we have the following equivalence table:
-
-  The abstract column shows the constructor calls that build each formula,
-  =atom("p")= standing for =PropFormula::atom("p")= and so on.
+  The following table gives each connective in the three syntaxes. The
+  abstract column shows constructor calls: =atom("p")= stands for
+  =PropFormula::atom("p")=.
 
   #+attr_html: :class syntax-table
   |----------------+----------+---------------------------------|
@@ -74,8 +75,8 @@ per case, all six of them.
   |----------------+----------+---------------------------------|
 
 
-  Note that the abstract syntax column uses the constructors. This both helps readability, at
-  least to my subjective eye, and allows for some simple checks[fn:2].
+  Using the constructors keeps the column readable, at least to my
+  subjective eye, and lets them run simple checks[fn:2].
 
   An atom, for instance, must be named by an identifier of the concrete
   syntax, or it would not print as something that parses back to it.
@@ -91,17 +92,24 @@ per case, all six of them.
   Parsing transforms concrete syntax into abstract syntax, or produces an error
   in case of failure to do so.
 
-  We will roll our own [[https://en.wikipedia.org/wiki/Recursive_descent_parser][recursive descent parser]], which encodes
-  operator precedence as follows: =<=> < => < \/ < /\ < ~=. The
-  associativity is also encoded in the parser: a production that loops on
-  itself, like =iff=, =or= and =and=, folds its operands to the /left/, whereas
-  one that recurses on the right, like =implies=, folds them to the
-  /right/. Implication is the odd one out here, and this matches the usual
-  reading of $p \implies q \implies r$ as $p \implies (q \implies r)$. For
-  the biconditional, the choice is ours to make[fn:4]. And finally, we also
-  allow parentheses whose contents define their own precedence island.
+  We will roll our own [[https://en.wikipedia.org/wiki/Recursive_descent_parser][recursive descent parser]]. It encodes the binding
+  power and the grouping of each connective, as follows:
 
-  Schematically, here is a semi-formal definition of our parser: 
+  |------------+-----------------------+------------|
+  | Connective | Binding (1 = loosest) | Grouping   |
+  |------------+-----------------------+------------|
+  | =<=>=      |                     1 | left[fn:4] |
+  | ==>=       |                     2 | right      |
+  | =\/=       |                     3 | left       |
+  | =/\=       |                     4 | left       |
+  | =~=        |                     5 | prefix     |
+  |------------+-----------------------+------------|
+
+  Implication is the odd one out: grouping it to the right matches the usual
+  reading of $p \implies q \implies r$ as $p \implies (q \implies r)$.
+  Parentheses reset the binding: their contents parse as a complete formula.
+
+  The parser follows this grammar, one method per production:
 
   #+name: semi_formal_parser
   #+begin_src text
@@ -121,19 +129,19 @@ per case, all six of them.
 *** Lexer 
 
   The lexer cuts the input into the words of the sentence and categorizes
-  each one as a /token/. It skips whitespace, then reads the longest token
+  each one as a /token/. It skips whitespace, then reads the longest token[fn:5]
   that starts at the current position: an operator such as =<=>= or =/\=, a
-  parenthesis, or an identifier, a letter or underscore followed by letters, digits
-  or underscores[fn:5]. It repeats
-  this until the end of the stream. Whitespace is therefore optional between
-  tokens: =~p= and =(p /\ q)= lex as expected.
+  parenthesis, or an identifier (a letter or =_=, followed by letters, digits
+  or =_=). It repeats
+  this until the end of the input. Whitespace is therefore optional between
+  tokens: =~p= lexes as =NOT IDENT=, =(p /\ q)= as
+  =LPAREN IDENT AND IDENT RPAREN=.
 
   #+SNIPPET: :file lib/syntax/lexer.rs :folded t
 
 *** Parser 
 
-  Now that we have a lexer, we can go on implementing our recursive descent
-  parser following our [[semi_formal_parser][semi-formal specification]] above.
+  The parser implements the [[semi_formal_parser][grammar]] above.
 
   #+SNIPPET: :file lib/syntax/parser.rs :folded t
 
@@ -147,28 +155,30 @@ per case, all six of them.
 ** Printing
 
   Printing is the opposite transformation, from abstract to concrete
-  syntax. This one shouldn't produce an error, though. We will try not to
-  produce too many parentheses by checking precedences.
+  syntax. Printing has no error case of its own. The printer writes a pair
+  of parentheses only where the parser needs it to rebuild the same tree.
 
 
   #+SNIPPET: :file lib/syntax/display.rs :title "impl Display"
 
   Each connective has a binding power. An operand gets parentheses when it
-  binds more loosely than its position requires. A right operand requires one
-  more, because the parser folds equal powers to the left: =p /\ (q /\ r)=
-  keeps its parentheses, =(p /\ q) /\ r= drops them.
+  binds more loosely than its position requires. The operand on the side the
+  parser does not group needs one more: the right operand of a connective
+  that folds left, the left operand of ==>=. So =p /\ (q /\ r)= and
+  =(p => q) => r= keep their parentheses; =(p /\ q) /\ r= and
+  =p => (q => r)= drop them.
 
   #+SNIPPET: :file lib/syntax/display.rs :title "Parenthesising"
 
-** What goes around comes around
+** Round trip
 
-   A pretty-printer and parser need to be bound by some form of inverse
-   relation.  Let =s' = print(parse(s))=. Then either we have =s' = s=, or, more
-   usually, a weaker form of equality on abstract syntax trees =parse(s') =
-   parse(s)=, since the former might hold only for a subset of parsable inputs.
+   Printer and parser should be inverses. The strong form,
+   =print(parse(s)) = s= for every string =s=, fails here. The weak form,
+   =parse(print(f)) = f= for every formula =f=, holds, and the tests check
+   it.
 
-   For example, in propositional logic $(p \land q) \lor r$ reads the same as $p
-   \land q \lor r$ but the string representation is different. If we accept
+   For example, $(p \land q) \lor r$ parses to the same tree as
+   $p \land q \lor r$ but the string representation is different. If we accept
    parentheses but permit omitting them, we can only enforce the weaker
    relation. Associativity has the same effect: =p => (q => r)= prints as
    =p => q => r=, since ==>= nests to the right.
@@ -177,18 +187,18 @@ per case, all six of them.
 
 * Rust notes
 
-  This section details some Rust-specific details of this part that I find
+  This section covers some Rust-specific details of this part that I find
   interesting. It is neither compulsory nor exhaustive.
 
 ** =Box= in a recursive type
 
-   In Rust, A value's size must be known at compile time. A =PropFormula= holding a
+   In Rust, a value's size must be known at compile time. A =PropFormula= holding a
    =PropFormula= would have infinite size, so the compiler rejects it
    ([[https://doc.rust-lang.org/error_codes/E0072.html][=E0072=]]). A [[https://doc.rust-lang.org/std/boxed/struct.Box.html][=Box=]] is a fixed-size pointer to the heap, which breaks the
    cycle. OCaml does this implicitly: constructor arguments are pointers.
 
    A =Box= owns what it points to, so =clone= copies the whole tree. We will
-   revisit this point in the second part as we will try to avoid this copying. 
+   revisit this point in the third part, where we will try to avoid this copying.
 
 ** Variants you can match but not build
 
@@ -196,7 +206,8 @@ per case, all six of them.
    crate, a formula can still be matched on, but not built by naming a
    variant: =PropFormula::Not { formula }= does not compile there. The
    constructors are therefore the only way in, which lets them check what
-   they build. This is the Rust counterpart of an OCaml =private= type. The
+   they build. =#[non_exhaustive]= on variants is the Rust counterpart of an OCaml
+   [[https://ocaml.org/manual/latest/privatetypes.html][private type]]. The
    enum itself stays exhaustive, so a =match= outside the crate must still
    cover all six cases.
 
@@ -210,7 +221,8 @@ per case, all six of them.
 
     #+SNIPPET: :file tests/roundtrip.rs :title "Round-trip property"
 
-    The generator, a =Strategy=, builds formulas through the public
+    The generator, =formula()=, returns a =Strategy= that builds formulas
+    through the public
     constructors, all six connectives included.
 
     On failure, =proptest= /shrinks/ the input to a smallest failing formula,
@@ -221,13 +233,13 @@ per case, all six of them.
 
     [[https://docs.rs/rstest][rstest]] turns one function into one test per
     =#[case]=, as =printing_rewrites_the_string= in the "Weak round trip"
-    snippet [[*What goes around comes around][above]]. Unlike a loop, each case passes or fails on its own, under
+    snippet [[*Round trip][above]]. Unlike a loop, each case passes or fails on its own, under
     its own name: =cargo test case_2_implication_nests_to_the_right= runs only
     that case.
 
     To share cases between tests, [[https://docs.rs/rstest_reuse][rstest_reuse]]
-    declares them once as a [[https://docs.rs/rstest_reuse/latest/rstest_reuse/attr.template.html][/template/]]. The test propositions of the series
-    are one:
+    declares them once as a [[https://docs.rs/rstest_reuse/latest/rstest_reuse/attr.template.html][/template/]]. The series declares its test
+    propositions as a template:
 
     #+SNIPPET: :file tests/common/set.rs :title "Proposition set"
 
@@ -236,9 +248,9 @@ per case, all six of them.
     =crate::common::= paths.
 
 * Footnotes
-[fn:5] As for most programming languages: this is the /longest match/ rule.
+[fn:5] As in most programming languages, this is the /longest match/ rule.
 
-[fn:2] I could have used the term /smart/ constructors but this would have been
+[fn:2] I could have used the term /smart/ constructors, but this would have been
 overselling the smartness of what we do within the function bodies.
 [fn:4] We fold it to the left, like $\land$ and $\lor$. Nothing is lost
 semantically, since $\iff$ is associative: both groupings of $p \iff q \iff r$
@@ -247,6 +259,6 @@ node of its own also keeps chains of it small. Rewritten as
 $(p \implies q) \land (q \implies p)$, each $\iff$ would mention both its
 operands twice, and a chain of $n$ of them would copy some operands $2^n$
 times.
-[fn:1] In all honesty, I'd have chosen =ocaml= on pure bias, but John Harrison
+[fn:1] In all honesty, I'd have chosen =ocaml= out of pure bias, but John Harrison
 has this more than covered in his [[https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning][Handbook of Practical Logic and Automated
 Reasoning]].
