@@ -510,11 +510,49 @@ has a model to find, so it must saturate, and it derives every consequence
 of the clauses on the way. Ordered resolution grows about linearly on every
 family. The lazy tableau's counts are smaller still.
 
+** Benchmarks
+
+The benchmarks of [[file:tableaux.org::#slow-and-lazy][part 4]] now run both resolution provers too, with the
+same commands: =cargo bench --bench provers -- resolution= runs both. The
+table gives median times on the same laptop (AMD Ryzen AI 9 HX 370), at
+commit =e41896a= of =part-5-resolution=. Each run asks both questions. A
+dash marks a run left out: a truth table past 16 atoms, or unrestricted
+resolution past the size where a run takes seconds.
+
+#+attr_html: :class syntax-table
+| Family          | $n$ | Truth table | Lazy tableau | Unrestricted | Ordered   |
+|-----------------+-----+-------------+--------------+--------------+-----------|
+| pairs           |   4 | 5.82 µs     | 2.63 µs      | 2.98 ms      | 20.9 µs   |
+|                 |   8 | 202 µs      | 5.39 µs      | —            | 52.8 µs   |
+|                 |  12 | —           | 10.7 µs      | —            | 103 µs    |
+|                 |  16 | —           | 16.8 µs      | —            | 167 µs    |
+| contradiction   |   4 | 179 µs      | 1.37 µs      | 23.0 µs      | 17.5 µs   |
+|                 |   8 | —           | 2.40 µs      | 56.3 µs      | 43.5 µs   |
+|                 |  12 | —           | 3.39 µs      | 106 µs       | 79.4 µs   |
+|                 |  16 | —           | 4.58 µs      | 170 µs       | 125 µs    |
+| excluded middle |   4 | 4.05 µs     | 1.75 µs      | 13.7 µs      | 12.6 µs   |
+|                 |   8 | 119 µs      | 4.20 µs      | 59.2 µs      | 38.2 µs   |
+|                 |  12 | 3.26 ms     | 10.2 µs      | 309 µs       | 77.1 µs   |
+|                 |  16 | 76.0 ms     | 18.7 µs      | 1.10 ms      | 123 µs    |
+| equivalences    |   4 | 1.29 µs     | 1.85 µs      | 419 µs       | 11.9 µs   |
+|                 |   8 | 1.87 µs     | 3.39 µs      | —            | 30.5 µs   |
+|                 |  12 | 2.85 µs     | 5.37 µs      | —            | 61.1 µs   |
+|                 |  16 | 3.87 µs     | 8.09 µs      | —            | 106 µs    |
+
+The times follow the counts. Ordered resolution stays within a tenth of a
+millisecond or so on every family, where unrestricted resolution needs
+milliseconds from four pairs on. The lazy tableau is faster still, by an
+order of magnitude: it works on the formula directly, with no clause form
+to build, and splits rather than derives. Clauses pay off when a problem
+comes as clauses to begin with, as the Sudoku of part 9 will.
+
 #+begin_comment
 TODO: counts measured 2026-12-21 with a scratch program on part-5-resolution
 (e41896a), release build, sat then prove; the bench comments of
 benches/provers.rs agree (pairs 528 421 at 8, equivalences 1 150 704 at 8,
-ordered 60/50/91/114 at 16). Criterion medians to add, as in part 4.
+ordered 60/50/91/114 at 16). Criterion medians: run 2026-12-21 on a
+copy of e41896a, cargo bench --bench provers -- --noplot, full log in the
+session scratchpad (prop5bench/bench.log).
 Wrong order (largest = last, model ascending), resolvents: pairs 59/687 at
 4/8, contradiction 69/813, excluded 81/1 297, equivalences 86/11 478; all
 four > 25 s at 16.

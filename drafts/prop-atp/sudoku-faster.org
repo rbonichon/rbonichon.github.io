@@ -1,0 +1,72 @@
+#+title: Sudoku, made to fit
+#+subtitle: Propositional theorem proving in Rust, part 10
+#+series: Propositional theorem proving in Rust
+#+series_part: 10
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+# a branch name once the code exists.
+#+SNIPPET_BRANCH: worktree
+
+#+begin_comment
+NOTE: what goes in. Tickets labelled post-10, one per technique:
+prop-7t7 DPLL, prop-xhs Davis-Putnam, prop-jvj tableaux, prop-url
+resolution, prop-d5t BDDs.
+
+- Part 9 ran every prover unchanged on Sudoku; only DPLL solved anything,
+  a 4x4. This part asks, technique by technique, what would have to change,
+  and whether anything can help at all. Some answers are "no", and say why.
+- DPLL (expected to work): clauses in directly, no Tseitin detour;
+  occurrence lists or two watched literals; a trail with undo instead of
+  cloned branches; a cheaper branching heuristic. Target: any 9x9 in
+  milliseconds, the "hardest Sudoku" included. Leads naturally to CDCL;
+  stop at pointing to it, or not?
+- Davis-Putnam: cheap propagation solves easy grids; elimination explodes on
+  anything harder. Bounded elimination (SatELite) as preprocessing for
+  DPLL is where elimination lives on in real solvers.
+- Tableaux: unit propagation plus a choice of split turns the tableau into
+  DPLL. KE tableaux (D'Agostino and Mondadori) are the bridge; check the
+  reference before citing.
+- Resolution: a satisfiable problem asks it to saturate; not fixable for
+  solving. Maybe the uniqueness question (grid plus the negation of the
+  solution is unsatisfiable), measured.
+- BDDs: variable order, conjunction order, givens first; measure the peak
+  node count.
+- Hash consing (part 8): does it help the clause form here? The grid is
+  clauses already, so probably not; say so if measured.
+- A closing table: grid, prover, time, before and after.
+
+Open questions.
+
+- Is DPLL's rework a new prover (keeping the part 6 snippets valid) or a
+  change to Dpll?
+- How much of CDCL to show, if any.
+#+end_comment
+
+This is the tenth part of a blog series about automated theorem proving for
+propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
+satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]], [[file:dpll.org][DPLL]], [[file:bdd.org][binary decision
+diagrams]], [[file:hash-consing.org][hash consing]] and a first try at [[file:sudoku.org][Sudoku]].
+
+* What part 9 left
+
+* DPLL, made fast
+
+** Clauses in, directly
+
+** Propagation without copies
+
+** Choosing the split
+
+* Davis–Putnam: elimination, bounded
+
+* Tableaux: becoming DPLL
+
+* Resolution: the wrong question
+
+* BDDs: order matters
+
+* Before and after
+
+* Testing in Rust
+
+* Footnotes

@@ -1,4 +1,4 @@
-#+title: Solving Sudoku with SAT
+#+title: Sudoku, as is
 #+subtitle: Propositional theorem proving in Rust, part 9
 #+series: Propositional theorem proving in Rust
 #+series_part: 9
@@ -8,32 +8,49 @@
 #+SNIPPET_BRANCH: worktree
 
 #+begin_comment
-NOTE: what goes in.
+NOTE: what goes in. Ticket prop-z29 (label post-9). Two posts: this one runs
+the provers as they are and documents where they fail; part 10
+(sudoku-faster.org) is about what each technique would need, if anything
+can help at all.
 
 - The application promised by prop's README: encode a Sudoku grid as a
-  propositional formula, solve it with the DPLL of part 6, decode the model
-  back into a grid.
-- The encoding: one atom per (row, column, digit), 729 atoms; constraints
-  for cells, rows, columns and boxes; the givens as unit clauses.
-- At-least-one / at-most-one constraints: the pairwise encoding.
-- Why the truth tables of part 2 are hopeless here (2^729 rows) and how DPLL
-  copes: mostly unit propagation.
-- In ~/code/prop: no Sudoku example yet; examples/sudoku.rs to write.
+  propositional formula, hand it to every prover of the series unchanged,
+  decode the model back into a grid.
+- The encoding: one atom per (row, column, digit), 729 atoms; at least one
+  digit per cell, at most one (pairwise), each digit at least once per row,
+  column and box; the givens as unit clauses. About 12 000 clauses on 9x9.
+- Building it: the parser rejects a 3 000-clause chain of /\ as TooDeep;
+  PropFormula::and_all builds a balanced conjunction. A good moment to show
+  why the height limit exists.
+- Then the clause form of part 5 names every subformula: thousands of
+  fresh atoms on top of the 729, for a formula that was clauses already.
+- Measured 2026-12-21 on a scratch example, part-6-dpll 24e3359, sat only:
+  - 4x4 grid 1200000000340000 (64 atoms): DPLL 18 ms, Davis-Putnam 27 s,
+    lazy tableau and ordered resolution > 60 s;
+  - 9x9 easy grid (Project Euler's first,
+    003020600900305001001806400008102900700000008006708200002609500800203009005010300):
+    DPLL, Davis-Putnam, lazy tableau > 120 s; ordered resolution > 120 s;
+    DPLL with 15 minutes pending.
+  - Truth table: 2^64 rows on 4x4 already, the 585 years of part 2.
+- The story: only DPLL gets anywhere, and only on 4x4. Explain each failure
+  from what the earlier posts showed, without fixing anything here:
+  - truth table: rows;
+  - tableau: splits nine ways per cell, no propagation;
+  - resolution: a solvable grid is satisfiable, so it must saturate;
+  - Davis-Putnam: units help, then elimination multiplies clauses;
+  - DPLL: the method is right, the code rebuilds the clause set every step.
+- Scratch code: /tmp/claude-1000/s/324461263595/scratchpad/prop6/examples/sudoku4.rs
+  (temporary); the real example is prop-z29, examples/ or tests/ to settle.
 
 Open questions.
 
-- Build the encoding as a PropFormula and go through CNF, or emit clauses
-  directly? Direct clauses avoid the CNF blow-up, but skip the pipeline the
-  series built.
-- Atom names: strings like "x_1_2_3" (Var = String) or a numeric atom type?
-  Does the String-based Var cost too much here?
-- Input format for grids: the 81-character line used by Sudoku collections?
-- Which grids: one easy, one "hardest Sudoku" for the comparison?
-- Run tableaux and resolution on it too, to show where they give up?
-- BDDs are part 7, hash consing part 8; first-order logic (prop's roadmap): further parts?
-- Solve the Sudoku with the BDDs of part 7 as well, or is the BDD too big?
+- Atom names: strings like "x_1_2_3" (Var = String); does the String-based
+  Var show up in the times?
+- Input format for grids: the 81-character line used by Sudoku collections.
+- Which grids: the 4x4, one easy 9x9; a "hardest Sudoku" belongs to part 10.
+- BDDs (part 7) on Sudoku: try here as is, or leave to part 10 (prop-d5t)?
 
-Harrison (Handbook, from memory, check numbers).
+Harrison (Handbook).
 
 - §2.7 applications are Ramsey numbers, adders, multipliers, primality: no
   Sudoku. This article is not a rehash of the book.
@@ -54,8 +71,28 @@ diagrams]] and [[file:hash-consing.org][hash consing]].
 
 ** The givens
 
-* Solving
+** Building the formula
+
+* Every prover, unchanged
+
+** A small grid: 4×4
+
+** A real grid: 9×9
+
+* Why they fail
+
+** Truth tables
+
+** Tableaux
+
+** Resolution
+
+** Davis–Putnam
+
+** DPLL
 
 * Decoding the model
+
+* Testing in Rust
 
 * Footnotes
