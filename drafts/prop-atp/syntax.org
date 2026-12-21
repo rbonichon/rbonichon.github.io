@@ -59,7 +59,7 @@ per case, all six of them.
   In the end, we have the following equivalence table:
 
   The abstract column shows the constructor calls that build each formula,
-  =atom(p)= standing for =PropFormula::atom("p")= and so on.
+  =atom("p")= standing for =PropFormula::atom("p")= and so on.
 
   #+attr_html: :class syntax-table
   |----------------+----------+---------------------------------|
@@ -74,8 +74,17 @@ per case, all six of them.
   |----------------+----------+---------------------------------|
 
 
-  The abstract syntax uses the constructors. This both helps readability, at
-  least to my subjective eye, and allows for some simple checks. 
+  Note that the abstract syntax column uses the constructors. This both helps readability, at
+  least to my subjective eye, and allows for some simple checks[fn:2].
+
+  An atom, for instance, must be named by an identifier of the concrete
+  syntax, or it would not print as something that parses back to it.
+  =atom= panics on any other name; =try_atom= returns an error, for names
+  that come from input.
+
+  #+SNIPPET: :file lib/syntax/ast.rs :title "Atom checks"
+
+  What an identifier is, [[*Lexer][the lexer]] decides.
 
 ** Parsing
 
@@ -168,17 +177,18 @@ per case, all six of them.
 
 * Rust notes
 
-  Rust-specific details of this part. The rest of the series does not depend
-  on them.
+  This section details some Rust-specific details of this part that I find
+  interesting. It is neither compulsory nor exhaustive.
 
 ** =Box= in a recursive type
 
-   A value's size must be known at compile time. A =PropFormula= holding a
+   In Rust, A value's size must be known at compile time. A =PropFormula= holding a
    =PropFormula= would have infinite size, so the compiler rejects it
-   (=E0072=). A =Box= is a fixed-size pointer to the heap, which breaks the
+   ([[https://doc.rust-lang.org/error_codes/E0072.html][=E0072=]]). A [[https://doc.rust-lang.org/std/boxed/struct.Box.html][=Box=]] is a fixed-size pointer to the heap, which breaks the
    cycle. OCaml does this implicitly: constructor arguments are pointers.
 
-   A =Box= owns what it points to, so =clone= copies the whole tree.
+   A =Box= owns what it points to, so =clone= copies the whole tree. We will
+   revisit this point in the second part as we will try to avoid this copying. 
 
 ** Variants you can match but not build
 
@@ -189,34 +199,6 @@ per case, all six of them.
    they build. This is the Rust counterpart of an OCaml =private= type. The
    enum itself stays exhaustive, so a =match= outside the crate must still
    cover all six cases.
-
-** Height limit
-
-   Most operations on a formula are recursive: printing, cloning, comparing,
-   hashing and dropping recurse once per level, and the parser once per =~=,
-   =(= and right operand of ==>=. The stack has a fixed size: usually 8 MiB
-   for the main thread on Linux, 2 MiB for spawned threads, test threads
-   included. In Rust a stack overflow is not an error that can be caught: the
-   process aborts. Without a limit, 100 000 =~= followed by =p= crash any
-   program that parses its input, and a formula built that deep crashes when
-   it is printed or dropped.
-
-   The limit is therefore in the type. No formula is higher than
-   =PropFormula::MAX_HEIGHT= (256) connectives: far more than a formula
-   written by hand needs, far less than the stack can take. The constructors
-   check it: =try_not=, =try_and=, … return =TooDeep= past the limit, and
-   =not=, =and=, … panic. The height is not stored but computed, in time
-   linear in the size of the operands.
-
-   The parser stops at the same height, and returns =ParseError::TooDeep=.
-   Parentheses add no height to the formula but cost the parser stack frames,
-   so =Parser::nested= counts the levels it is in, in =depth=, against the
-   same limit.
-
-   Long conjunctions and disjunctions do not need deep trees:
-   =PropFormula::and_all= and =PropFormula::or_all= build balanced ones, whose
-   height grows with the logarithm of the number of operands. 100 000 atoms
-   make a conjunction 17 high.
 
 ** Testing
 
@@ -232,19 +214,19 @@ per case, all six of them.
     constructors, all six connectives included.
 
     On failure, =proptest= /shrinks/ the input to a smallest failing formula,
-    and saves it in =tests/roundtrip.proptest-regressions=. Commit that file:
-    later runs replay its cases first.
+    and saves it in =tests/roundtrip.proptest-regressions=. This file should be
+    committed since later runs replay its cases first.
 
 *** Table-driven tests with =rstest=
 
     [[https://docs.rs/rstest][rstest]] turns one function into one test per
     =#[case]=, as =printing_rewrites_the_string= in the "Weak round trip"
-    snippet above. Unlike a loop, each case passes or fails on its own, under
+    snippet [[*What goes around comes around][above]]. Unlike a loop, each case passes or fails on its own, under
     its own name: =cargo test case_2_implication_nests_to_the_right= runs only
     that case.
 
     To share cases between tests, [[https://docs.rs/rstest_reuse][rstest_reuse]]
-    declares them once as a /template/. The test propositions of the series
+    declares them once as a [[https://docs.rs/rstest_reuse/latest/rstest_reuse/attr.template.html][/template/]]. The test propositions of the series
     are one:
 
     #+SNIPPET: :file tests/common/set.rs :title "Proposition set"
@@ -256,6 +238,8 @@ per case, all six of them.
 * Footnotes
 [fn:5] As for most programming languages: this is the /longest match/ rule.
 
+[fn:2] I could have used the term /smart/ constructors but this would have been
+overselling the smartness of what we do within the function bodies.
 [fn:4] We fold it to the left, like $\land$ and $\lor$. Nothing is lost
 semantically, since $\iff$ is associative: both groupings of $p \iff q \iff r$
 hold exactly when an even number of $p, q, r$ are false. Keeping $\iff$ as a
