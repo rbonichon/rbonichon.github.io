@@ -213,7 +213,7 @@ about 28 atoms; DPLL wins beyond, as [[file:bdd.org][part 7]] showed.
   3-CNF).
 - *Ordered resolution* is always better than unrestricted, and never the
   best. It earns its keep elsewhere, in first-order logic, where the
-  others have no direct equivalent.
+  others have no direct equivalent.[fn:fol]
 - *Davis–Putnam* sits between ordered resolution and DPLL: fine until an
   elimination multiplies the clauses.
 - The *truth table* and the *DNF tableau* are the baselines they were
@@ -230,3 +230,16 @@ And none of them solves a newspaper Sudoku yet. That story waits for
 [[file:sudoku.org][part 10]], after [[file:hash-consing.org][hash consing]] in part 9.
 
 * Footnotes
+
+[fn:fol] With variables and unification, resolution is the method of
+first-order provers, as [[https://doi.org/10.1145/321250.321253][Robinson]] meant it to be. Ordered, with equality
+built in, it becomes /superposition/, which rests on the model construction
+of [[file:resolution.org][part 5]]. Superposition provers run the given-clause loop of that part,
+with much better bookkeeping, and they lead the [[https://tptp.org/CASC/][CADE ATP System
+Competition]]. In the first-order theorems division of [[https://tptp.org/CASC/30/WWWFiles/DivisionSummary1.html][CASC-30]] (2025),
+Vampire solved 455 of 500 problems, iProver 367 and E 364, while the
+connection-tableau provers, the closest relatives of [[file:tableaux.org][part 4]], solved about
+a hundred. Vampire won every division that year, and [[https://forsyte.at/news/2026-07-30/][again in 2026]]. The
+winners are not pure resolution either: Vampire hands case splits to a SAT
+solver, and iProver alternates instantiation with SAT calls. DPLL's
+descendants are inside them.
