@@ -4,9 +4,7 @@
 #+series_part: 9
 #+filetags: :rust:logic:
 #+SNIPPET_URL: ~/code/prop
-# worktree until part-9-sudoku is committed (prop-z29, awaiting Richard's
-# approval in the prop session); then part-9-sudoku.
-#+SNIPPET_BRANCH: worktree
+#+SNIPPET_BRANCH: part-9-sudoku
 
 #+begin_comment
 NOTE: what goes in. Ticket prop-z29 (label post-9). Two posts: this one runs
@@ -37,7 +35,7 @@ can help at all.
   1004000000000320 (unique solution 1234341221434321, checked by brute
   force), 9x9 Project Euler's first. Numbers and snippets in (below);
   SNIPPET_BRANCH becomes part-9-sudoku once committed.
-- From the prop session, 2026-12-21, part-9-sudoku (uncommitted): API
+- From the prop session, 2026-12-21, part-9-sudoku (committed 9943952): API
   constraints(&grid) -> Vec<PropFormula>, encode = and_all of it (Option),
   decode(&puzzle, &model); atoms r<row>c<col>d<digit> from 1; snippets
   Encode, Decode (lib/sudoku.rs), "Sudoku with DPLL" (tests/sudoku.rs);
