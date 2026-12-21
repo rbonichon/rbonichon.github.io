@@ -24,10 +24,9 @@ NOTE: Harrison (Handbook, from memory, check numbers).
 
 This is the third part of a blog series about automated theorem proving for
 propositional logic. The first two installments covered [[file:syntax.org][syntax]] and [[file:truth-tables.org][truth tables
-and satisfiability]]. In this
-article covers /normal forms/, restricted shapes of formulas on which the
-later procedures work: the negation, disjunctive and conjunctive normal
-forms.
+and satisfiability]]. This one covers /normal forms/, the restricted shapes
+of formulas that later procedures work on. There are three of them here, the
+negation, disjunctive and conjunctive normal forms.
 
 The code of this part is on the
 [[https://github.com/rbonichon/prop/tree/part-3-normal-forms][=part-3-normal-forms= branch]]
@@ -38,14 +37,14 @@ of the =prop= repository.
 A normal form is a restricted shape such that every formula has an
 equivalent formula of that shape. Each shape here is also what some
 rewriting rules reach when applied until none applies, the sense of
-[[https://en.wikipedia.org/wiki/Normal_form_(abstract_rewriting)][abstract rewriting]]. These forms are not unique: one formula has many
+[[https://en.wikipedia.org/wiki/Normal_form_(abstract_rewriting)][abstract rewriting]]. These forms are not unique. One formula has many
 equivalent DNFs and CNFs.
 
 * Negation Normal Form (NNF)
 
 A negation normal form of a formula is an equivalent formula built from
-literals with $\land$ and $\lor$ only: negation applies only to atoms. To get
-there, we push the negations of a formula down until they reach the atoms.
+literals with $\land$ and $\lor$ only, so negation applies only to atoms. We
+get there by pushing the negations of a formula down to the atoms.
 
 The first rules remove the two connectives that NNF does not keep,
 $\Rightarrow$ and $\Leftrightarrow$, together with their negations:
@@ -86,9 +85,9 @@ part avoids even that, by naming subformulas instead of repeating them.
 
 #+attr_html: :id literals
 A /literal/ is an atom or its negation. The code builds literals from
-/signs/: a =Sign= is =Positive= or =Negative=, and a =Signed<T>= puts one on
-any value. A literal is a signed atom name. The tableaux of the next part put signs on
-whole formulas.
+/signs/. A =Sign= is =Positive= or =Negative=, and a =Signed<T>= puts one on
+any value. A literal is a signed atom name; the tableaux of the next part
+sign whole formulas.
 
 #+SNIPPET: :file lib/semantics.rs :title "Signs"
 
@@ -104,9 +103,9 @@ A value of =Nnf= is in negation normal form by construction. The procedures
 that need one, DNF and CNF by distribution, take an =Nnf= and never check.
 
 The conversion does not rewrite until no rule applies. It walks the formula
-once, bottom up, and returns two results for each subformula: its NNF, and
-the NNF of its negation. A negation swaps the two, and each rule above builds
-the second result from the results of the operands.
+once, bottom up, and returns two results for each subformula, its NNF and
+the NNF of its negation. A negation swaps them. Each rule above builds the
+second result from the results of the operands.
 
 #+SNIPPET: :file lib/normal_form/nnf.rs :title "Conversion"
 
@@ -127,7 +126,7 @@ formula, and nothing is built when it is too large.
 
 The rules for $\Leftrightarrow$ use each operand twice, once as is and once
 negated. The conversion builds the two results of an operand once, and the
-nodes above it point to them: the NNF is a graph where the tree had copies.
+nodes above point to them. Where the tree had copies, the NNF is a graph.
 
 #+begin_rust
 [[file:syntax.org::#rust-box][Part 1]] stored the operands of a formula in a =Box= and left a point to
@@ -163,11 +162,11 @@ each copy used to allocate its name again. The CNF of
 $(p_0 \land q_0) \lor \dots \lor (p_{13} \land q_{13})$, with its 16 384
 clauses, went from 43.8 ms to 29.4 ms.
 
-An [https://doc.rust-lang.org/std/rc/struct.Rc.html][=Rc=]] is a pointer with a reference count: =clone= increments the count
-and copies nothing, and the value is freed when the last =Rc= goes. What it
-points to is shared, so it cannot be changed, which suits formulas that are
-never changed anyway. =Rc= cannot cross threads; =Arc= can, with atomic
-counts, and nothing here needs it yet.
+An [[https://doc.rust-lang.org/std/rc/struct.Rc.html][=Rc=]] is a pointer with a reference count. =clone= increments the
+count and copies nothing; the value is freed when the last =Rc= goes. What
+it points to is shared, so it cannot be changed. Formulas never change
+anyway. =Rc= cannot cross threads, unlike =Arc= with its atomic counts, and
+nothing here needs that yet.
 
 Sharing saves memory, and a walk must be told about it. Doubling a formula
 with =PropFormula::and(f.clone(), f)= 64 times makes 64 nodes, but $2^{64}$
@@ -175,13 +174,13 @@ paths, and a recursive function visits a shared node once per path to it.
 Before sharing was taken into account, the height check of the constructors
 took over half a second on the 28th doubling. The height check and the size
 count of the NNF conversion now remember their result for each node with
-several owners, and visit it once. Equality needs nothing: =Rc= compares
-shared operands by address first. =eval= and the derived =Hash= still walk
-every path, and so does =Display=, whose output is that long.
+several owners, and visit it once. Equality needs nothing, since =Rc=
+compares shared operands by address first. =eval= and the derived =Hash=
+still walk every path. So does =Display=, whose output is that long.
 
-The conversion shares the copies it makes itself, for $\Leftrightarrow$, but
-not the sharing already in its input: a node reached by several paths is
-converted once per path, so =Nnf::MAX_SIZE= counts the size of the tree.
+The conversion shares the copies it makes for $\Leftrightarrow$, not the
+sharing already in its input. A node reached by several paths is converted
+once per path, which is why =Nnf::MAX_SIZE= counts the size of the tree.
 #+end_rust
 
 
@@ -189,20 +188,20 @@ converted once per path, so =Nnf::MAX_SIZE= counts the size of the tree.
 * Disjunctive Normal Form (DNF)
 
 A /disjunctive/ normal form of a formula is an equivalent formula of the form
-$\bigvee_{i}\bigwedge_{j} L_{ij}$, where each $L_{ij}$ is a literal: a
+$\bigvee_{i}\bigwedge_{j} L_{ij}$, where each $L_{ij}$ is a literal. It is a
 disjunction of conjunctions.
 
 ** From the truth table
 
 A truth table already gives a DNF. Each row where the formula is true gives a
-conjunction of literals, one per atom: $p$ when the row gives it 1, $\neg p$
-when it gives 0. The disjunction of these conjunctions is true exactly on
+conjunction of literals, one per atom, with $p$ when the row gives it 1 and
+$\neg p$ when it gives 0. The disjunction of these conjunctions is true exactly on
 those rows. Exclusive or, $(p \lor q) \land \neg (p \land q)$, is true on rows
 01 and 10, so its DNF is $(\neg p \land q) \lor (p \land \neg q)$.
 
 #+SNIPPET: :file lib/normal_form/dnf.rs :title "DNF from the truth table"
 
-This DNF has one conjunction per true row: up to $2^n$ conjunctions of $n$
+This DNF has one conjunction per true row, up to $2^n$ conjunctions of $n$
 literals, whatever the shape of the formula. The truth table it reads has
 $2^n$ rows of $n$ cells, more than =Nnf::MAX_SIZE= from 17 atoms on, and
 =from_truth_table= refuses those up front with =TooLarge=.
@@ -241,8 +240,8 @@ Simplification drops two kinds of conjunctions:
 
 - a conjunction holding a literal and its opposite, such as
   $p \land \neg p$, is false under every valuation;
-- a conjunction holding every literal of another conjunction adds nothing:
-  in $p \lor (p \land q)$, the conjunction $p \land q$ is true only where
+- a conjunction holding every literal of another conjunction adds nothing.
+  In $p \lor (p \land q)$, the conjunction $p \land q$ is true only where
   $p$ already is, so the DNF is $p$. The larger conjunction is /subsumed/.
 
 On exclusive or, dropping the complementary conjunctions leaves the DNF the
@@ -262,15 +261,15 @@ order on every run, as in Harrison's Handbook, where normal forms are lists
 kept as sets. =Signed= compares its value before its sign, so a literal and
 its opposite are neighbours in a set, and =complementary= only compares
 neighbours. =minimal= compares each set only with the smaller ones, found by
-sorting the sets by size: quadratic in the worst case, and no comparison at
-all when every set has the same size. With it, simplification is Harrison's
+sorting the sets by size. That is quadratic in the worst case, and costs no
+comparison at all when every set has the same size. With it, simplification is Harrison's
 =simpdnf= in full.
 #+end_rust
 
 * Conjunctive Normal Form (CNF)
 
 A /conjunctive/ normal form of a formula is an equivalent formula of the form
-$\bigwedge_{i}\bigvee_{j} L_{ij}$, where each $L_{ij}$ is a literal: a
+$\bigwedge_{i}\bigvee_{j} L_{ij}$, where each $L_{ij}$ is a literal. It is a
 conjunction of disjunctions.
 
 Read as a set of literals, an inner disjunction is a /clause/. A CNF is then
@@ -289,7 +288,7 @@ conjunction:
 The same =distribute= computes it, with disjunction as the connective that
 multiplies. Simplification is the dual too. A clause holding a literal and
 its opposite is true under every valuation and is dropped. So is a clause
-holding every literal of another: in $p \land (p \lor q)$, the clause
+holding every literal of another. In $p \land (p \lor q)$, the clause
 $p \lor q$ is true wherever $p$ is, so the CNF is $p$.
 
 Peirce's law shows it. From its NNF, $((\neg p \lor q) \land \neg p) \lor p$,
@@ -305,9 +304,9 @@ The two simplified forms decide the questions of [[file:truth-tables.org][part 2
 - a formula is valid exactly when its simplified CNF is empty.
 
 No truth table is involved, since the procedure transforms the formula
-itself. It is no cheaper in the worst case, though. Distribution can grow
-exponentially: the CNF of
-$(p_0 \land q_0) \lor \dots \lor (p_{n-1} \land q_{n-1})$ has $2^n$ clauses.
+itself. It is no cheaper in the worst case, though. The CNF of
+$(p_0 \land q_0) \lor \dots \lor (p_{n-1} \land q_{n-1})$ already has $2^n$
+clauses.
 The tableaux of the next part explore the same DNF lazily and stop at the
 first open branch. A later part turns a formula into clauses without the
 blow-up.
@@ -331,5 +330,5 @@ built.
 #+SNIPPET: :file tests/normal_forms.rs :title "DNF and CNF property"
 
 On the proposition set, the simplified forms must agree with the status of
-each formula: an empty DNF for the unsatisfiable ones, an empty CNF for the
-valid ones.
+each formula. The unsatisfiable ones have an empty DNF, the valid ones an
+empty CNF.

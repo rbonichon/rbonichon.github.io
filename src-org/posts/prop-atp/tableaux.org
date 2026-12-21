@@ -65,10 +65,10 @@ This is the fourth part of a blog series about automated theorem proving for
 propositional logic. The previous installments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]] and [[file:normal-forms.org][normal forms]].
 
-This part builds the first prover of the series that does not enumerate
-valuations: the method of /analytic tableaux/. We write it twice. The first version is the normal forms
-of part 3 in disguise: correct, short, and slow. The second grows the same
-tableau lazily, and stops as soon as it knows the answer.
+This part builds the method of /analytic tableaux/, the first prover of the
+series that does not enumerate valuations. We write it twice. The first
+version is the normal forms of part 3 in disguise, correct, short and slow.
+The second grows the same tableau lazily and stops as soon as it knows.
 
 The code of this part is on the
 [[https://github.com/rbonichon/prop/tree/part-4-tableaux][=part-4-tableaux= branch]]
@@ -79,22 +79,22 @@ of the =prop= repository.
 A tableau proves a formula $f$ valid by showing that $\neg f$ has no model.
 It looks for a valuation that makes $f$ false, and fails in every possible
 way. When the search succeeds instead, what it found is a counterexample to
-$f$. The same search on $f$ itself decides satisfiability: a model found is
-a model of $f$.
+$f$. Run on $f$ itself, the same search decides satisfiability, and what it
+finds is a model.
 
 * Tableaux
 
-A tableau works on /signed/ formulas: $\mathsf{T}\,A$ asserts that $A$ is
+A tableau works on /signed/ formulas. $\mathsf{T}\,A$ asserts that $A$ is
 true, $\mathsf{F}\,A$ that it is false. Signs stand in for negation, so the
-search never builds $\neg f$: to refute $f$, it starts from
+search never builds $\neg f$. To refute $f$, it starts from
 $\mathsf{F}\,f$.
 
 ** Expansion rules
 
 Applying the rules grows a tree, and each path from its root is a /branch/.
 Each signed formula that is not a literal expands by one rule. An /α-rule/
-asserts all of its parts: $\mathsf{T}\,(A \land B)$ needs both $A$ and $B$
-true. A /β-rule/ offers a choice: $\mathsf{T}\,(A \lor B)$ needs $A$ true or
+asserts all of its parts; $\mathsf{T}\,(A \land B)$ needs both $A$ and $B$
+true. A /β-rule/ offers a choice. $\mathsf{T}\,(A \lor B)$ needs $A$ true or
 $B$ true, and the search must try both.
 
 #+attr_html: :class syntax-table
@@ -108,18 +108,18 @@ $B$ true, and the search must try both.
 | $\mathsf{F}\,(A \Rightarrow B)$: $\mathsf{T}\,A, \mathsf{F}\,B$ | $\mathsf{F}\,(A \Leftrightarrow B)$: $\mathsf{T}\,A, \mathsf{F}\,B \mid \mathsf{F}\,A, \mathsf{T}\,B$ |
 |-----------------------------------------------------------------+-------------------------------------------------------------------------------------------------------|
 
-These are the rules of the [[file:normal-forms.org::#nnf][negation normal form]], read with signs:
+These are the rules of the [[file:normal-forms.org::#nnf][negation normal form]], read with signs.
 $\mathsf{F}\,(A \land B)$ is $\neg (A \land B)$, which becomes
 $\neg A \lor \neg B$, a choice.
 
 ** Closed and open branches
 
 An α-rule extends the current branch, a β-rule splits it in two. Each branch
-collects literals. A branch that holds a
-literal and its opposite, $\mathsf{T}\,p$ and $\mathsf{F}\,p$, asserts
-something impossible: it /closes/, and the search abandons it. A branch where
-every formula is expanded and that stays open describes a model: its literals
-give the atoms their values.
+collects literals. A branch that holds a literal and its opposite,
+$\mathsf{T}\,p$ and $\mathsf{F}\,p$, asserts something impossible. It
+/closes/, and the search abandons it. A branch that stays open once every
+formula on it is expanded describes a model. Its literals give the atoms
+their values.
 
 So $f$ is valid when every branch of the tableau of $\mathsf{F}\,f$ closes,
 and satisfiable when the tableau of $\mathsf{T}\,f$ keeps a branch open.
@@ -143,10 +143,10 @@ F p
 * A slow tableau: DNF and closure
 
 The branches of a fully expanded tableau come from part 3. Each branch is a
-conjunction of literals, and the tableau is their disjunction: the
-[[file:normal-forms.org][DNF]] of the formula, computed by distribution. Closing a branch is the
-[[file:normal-forms.org::#simplification][simplification]] of part 3: a conjunction holding a literal and its opposite
-is dropped.
+conjunction of literals, and the tableau is their disjunction, the
+[[file:normal-forms.org][DNF]] of the formula computed by distribution. Closing a branch is the
+[[file:normal-forms.org::#simplification][simplification]] of part 3, which drops a conjunction holding a literal and
+its opposite.
 
 So part 3 already holds a tableau prover. =ThroughDnf= builds the DNF of the
 formula and the DNF of its negation, by distribution, when it is created.
@@ -168,16 +168,17 @@ The second version grows the tableau one branch at a time, depth first. It
 closes a branch the moment it holds a literal and its opposite, without
 expanding the rest, and stops at the first branch that stays open. On the
 conjunction of 20 pairs, it finds the model $q_0, \dots, q_{19}$ on its
-leftmost branch after 21 expansions: the root, then the left side of each of
-the 20 splits.
+leftmost branch after 21 expansions. The first is the root; the others are
+the left sides of the 20 splits.
 
 ** Signed formulas and rules
 
-The signs of the [[file:normal-forms.org::#literals][literals of part 3]] are the $\mathsf{T}$ and
-$\mathsf{F}$ of the tableau: =Sign::Positive= and =Sign::Negative=. Part 3
-put them on atom names; the tableau puts them on formulas borrowed from the
-input. The rules return what a signed formula does to its branch: a literal
-to add (a signed atom name), an α-rule's parts, or a β-rule's two sides.
+The signs of the [[file:normal-forms.org::#literals][literals of part 3]], =Sign::Positive= and
+=Sign::Negative=, are the $\mathsf{T}$ and $\mathsf{F}$ of the tableau. Part
+3 put them on atom names. The tableau puts them on formulas borrowed from the
+input. A rule says what a signed formula does to its branch. It adds a
+literal (a signed atom name), adds an α-rule's parts, or splits into a
+β-rule's two sides.
 
 #+SNIPPET: :file lib/tableaux/lazy.rs :title "Signed formulas"
 
@@ -195,7 +196,7 @@ doubled 64 times is refuted in one expansion.
 ** Branches
 
 A branch keeps the formulas it has yet to expand, the literals it holds, and
-the β-rules it has met. It applies every α-rule before any β-rule: an α-rule
+the β-rules it has met. It applies every α-rule before any β-rule. An α-rule
 never splits, and the literals it adds may close the branch before a split
 doubles the work. The tableau is a stack of branches; a split pushes both
 sides, and the left one is expanded first.
@@ -204,16 +205,17 @@ sides, and the left one is expanded first.
 
 ** The prover
 
-=Tableaux= implements the [[file:truth-tables.org::#prover][=Prover= trait]] of part 2: =sat= grows the
-tableau of $\mathsf{T}\,f$, =prove= the tableau of $\mathsf{F}\,f$. An open branch
-is the evidence: its literals give a model, or a counterexample. The atoms
-it does not mention can take any value, and the code gives them false.
+=Tableaux= implements the [[file:truth-tables.org::#prover][=Prover= trait]] of part 2. =sat= grows the
+tableau of $\mathsf{T}\,f$, and =prove= the tableau of $\mathsf{F}\,f$. An
+open branch is the evidence, and its literals give a model or a
+counterexample. The atoms it does not mention can take any value; the code
+gives them false.
 
 #+SNIPPET: :file lib/tableaux/lazy.rs :title "Tableaux"
 
 #+begin_rust
 A signed formula, =Signed<&PropFormula>=, holds a reference rather than a
-copy: the rules hand out subformulas of the input, and no formula is ever
+copy. The rules hand out subformulas of the input, and no formula is ever
 cloned or negated. A literal, =Signed<&str>=, borrows its atom's name the same
 way, and a branch keeps its literals as a map from those names to their
 signs, so meeting an atom allocates no name. The branch closes when an atom
@@ -244,15 +246,15 @@ open branch, $q$ true and $p$ false, while =ThroughDnf= takes the first open
 conjunction in the order of its set, $p$ true and $q$ false. Both take
 exponential time in the worst case, since a valid formula still closes every
 branch of the tableau of its negation. The lazy version wins when an answer
-comes early: an open branch ends =sat=, and a contradiction high in the tree
+comes early. An open branch ends =sat=. A contradiction high in the tree
 closes every branch below it at once.
 
 ** Counting the work
 
 The work each version does to answer both =sat= and =prove= shows where the
 time goes. The lazy tableau counts its /expansions/, the parts of the tree
-it explores, not the rules it applies: one for the root of each tableau, and
-one for each side of a split it goes into. =ThroughDnf=
+it explores rather than the rules it applies. That is one for the root of
+each tableau, plus one for each side of a split it goes into. =ThroughDnf=
 counts the branches it builds, the conjunctions of its two DNFs. Two
 families make the point:
 
@@ -273,7 +275,7 @@ families make the point:
 |  16 |          33 |                 65 552 |                  19 |                        refused |
 
 The lazy counts grow linearly, $2n+1$ and $n+3$, and the counts through the
-DNF as $2^n$. These counts are tests, so they cannot drift from the code:
+DNF as $2^n$. The counts are tests, so they cannot drift from the code.
 
 #+SNIPPET: :file tests/tableaux.rs :title "The cost of the two implementations" :folded t
 
@@ -300,8 +302,8 @@ cargo bench --bench provers -- 'tableaux/'      # one prover
 HTML included, under =target/criterion/=. The table gives median times on my
 laptop (AMD Ryzen AI 9 HX 370), at commit =68b7754= of =part-4-tableaux=. In
 pairs and contradiction, $n$ counts pairs of atoms; in the other two
-families, it counts atoms. A dash marks a run left out: a truth table past
-16 atoms, or a DNF that =ThroughDnf::try_new= refuses.
+families, it counts atoms. A dash marks a run left out, either a truth table
+past 16 atoms or a DNF that =ThroughDnf::try_new= refuses.
 
 #+attr_html: :class syntax-table
 | Family          | $n$ | Truth table | Lazy tableau | Through the DNF |
@@ -325,7 +327,7 @@ families, it counts atoms. A dash marks a run left out: a truth table past
 
 The lazy tableau stays in microseconds on every family, while the version
 through the DNF doubles each time $n$ grows by one, as its counts do. The truth
-table is fastest on the equivalences: their first rows already answer both
+table is fastest on the equivalences. Their first rows already answer both
 questions, so it reads almost none of its $2^{16}$ rows. On excluded middle,
 which is valid, it has to read them all.
 
@@ -335,7 +337,7 @@ This section covers the tests of this part. It is neither compulsory nor
 exhaustive.
 
 The tableaux agree with the status of every formula of the set, and their
-evidence checks out: a model makes the formula true, a counterexample false.
+evidence checks out. A model makes the formula true, a counterexample false.
 
 #+SNIPPET: :file tests/tableaux.rs :title "Tableaux on the set"
 
@@ -344,5 +346,5 @@ which is the ground truth:
 
 #+SNIPPET: :file tests/tableaux.rs :title "Tableaux against the truth table"
 
-A third property ties this part to the previous one: a formula has an open
+A third property ties this part to the previous one. A formula has an open
 branch exactly when its simplified DNF keeps a conjunction.

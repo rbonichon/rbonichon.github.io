@@ -10,17 +10,19 @@
 
 This is the second part of a blog series about automated theorem proving for
 propositional logic. In the [[file:syntax.org][first]] installment, we covered the syntax: we can now
-write, parse and print formulas. This part gives them meaning, and uses it to
+write, parse and print formulas. This part starts givem them meaning, and uses it to
 define satisfiability and validity.
 
-This part builds the most basic decision procedure there is: the truth table.
+We will build here the most basic decision procedure there is: the truth table.
 It answers every question about a formula by trying every valuation of its
-atoms. It is slow, but it is obviously right, and every later procedure of the
-series will be checked against it.
+atoms. It is slow, but it is obviously right. We will use this to check every
+later procedure against this obviously sound brute force iteration.
 
 The code of this part is on the
 [[https://github.com/rbonichon/prop/tree/part-2-truth-tables][=part-2-truth-tables= branch]]
 of the =prop= repository.
+
+Let's start by looking at valuations.
 
 #+begin_comment
 NOTE: the design below is implemented on part-2-truth-tables (~/code/prop),
@@ -53,8 +55,8 @@ table gives for every valuation of $p$ and $q$ (0 is false, 1 is true):
 | 1   | 0   | 0         | 0           | 1          | 0                 | 0                     |
 | 1   | 1   | 0         | 1           | 1          | 1                 | 1                     |
 
-Implication is the one that surprises: $p \Rightarrow q$ is false only when
-$p$ is true and $q$ false. A false premise makes it true, whatever $q$ is.
+Implication is the one that can surprise: $p \Rightarrow q$ is false only when
+$p$ is true and $q$ false. A false premise makes it true, whatever $q$ is[fn:1].
 
 In the code, a valuation maps atom names to booleans:
 
@@ -79,6 +81,8 @@ stop at their left operand when it decides, so =p /\ q= is false under
 $p = 0$ even when the valuation has no value for $q$.
 #+end_rust
 
+From valuations, the next step is to talk about satisfiability and validity.
+
 * Satisfiability and validity
 
 A formula is /satisfiable/ when it is true under at least one valuation,
@@ -89,7 +93,7 @@ values over all valuations sort it into one of three kinds:
 - /contingent/: true under some valuations, false under others;
 - /unsatisfiable/, or a /contradiction/: true under none.
 
-Valid and contingent formulas are the satisfiable ones. Validity and
+Valid and contingent formulas thus are the satisfiable ones. Validity and
 satisfiability reduce to each other: a formula $f$ is valid exactly when
 $\neg f$ is unsatisfiable. A valuation under which $f$ is false, a
 /counterexample/, is a model of $\neg f$.
@@ -108,7 +112,7 @@ unsatisfiable.
 | 1   | 0   | 1                                                 | 1                                               | 0                 |
 | 1   | 1   | 1                                                 | 1                                               | 0                 |
 
-Row 01 is a counterexample to the second formula: $p \Rightarrow q$ holds
+Row 01 ($p$ is false, $q$ is true) is a counterexample to the second formula: $p \Rightarrow q$ holds
 there, $q$ holds, and $p$ does not.
 
 * Truth tables
@@ -245,3 +249,11 @@ The duality between validity and satisfiability is a property, checked on
 random formulas over four atoms, at most 16 rows each:
 
 #+SNIPPET: :file tests/truth_table.rs :title "Tautology and satisfiability"
+
+* Footnotes
+
+[fn:1] This row is the truth-table side of /ex falso quodlibet/: from a
+contradiction, anything follows. It is why proof assistants care so much about
+the soundness of their trusted kernel. One proof of a formula that is not
+valid is enough. Substituting true or false for its atoms, along a row that
+falsifies it, gives a proof of $\bot$, and from $\bot$ every formula follows.
