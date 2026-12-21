@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-21 Mon 14:07 -->
+<!-- 2026-12-21 Mon 14:29 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Tableaux</title>
@@ -81,9 +81,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-4-tableaux"><code>part-4-tableaux</code> branch</a>
 of the <code>prop</code> repository.
 </p>
-<div id="outline-container-org27b0116" class="outline-2">
-<h2 id="org27b0116">Proving by refutation</h2>
-<div class="outline-text-2" id="text-org27b0116">
+<div id="outline-container-orged0025e" class="outline-2">
+<h2 id="orged0025e">Proving by refutation</h2>
+<div class="outline-text-2" id="text-orged0025e">
 <p>
 A tableau proves a formula \(f\) valid by showing that \(\neg f\) has no model.
 It looks for a valuation that makes \(f\) false, and fails in every possible
@@ -93,9 +93,9 @@ finds is a model.
 </p>
 </div>
 </div>
-<div id="outline-container-org813c16e" class="outline-2">
-<h2 id="org813c16e">Tableaux</h2>
-<div class="outline-text-2" id="text-org813c16e">
+<div id="outline-container-orgcf811a3" class="outline-2">
+<h2 id="orgcf811a3">Tableaux</h2>
+<div class="outline-text-2" id="text-orgcf811a3">
 <p>
 A tableau works on <i>signed</i> formulas. \(\mathsf{T}\,A\) asserts that \(A\) is
 true, \(\mathsf{F}\,A\) that it is false. Signs stand in for negation, so the
@@ -103,55 +103,144 @@ search never builds \(\neg f\). To refute \(f\), it starts from
 \(\mathsf{F}\,f\).
 </p>
 </div>
-<div id="outline-container-org56ee6ff" class="outline-3">
-<h3 id="org56ee6ff">Expansion rules</h3>
-<div class="outline-text-3" id="text-org56ee6ff">
+<div id="outline-container-org92aff1a" class="outline-3">
+<h3 id="org92aff1a">Expansion rules</h3>
+<div class="outline-text-3" id="text-org92aff1a">
 <p>
 Applying the rules grows a tree, and each path from its root is a <i>branch</i>.
-Each signed formula that is not a literal expands by one rule. An <i>α-rule</i>
-asserts all of its parts; \(\mathsf{T}\,(A \land B)\) needs both \(A\) and \(B\)
-true. A <i>β-rule</i> offers a choice. \(\mathsf{T}\,(A \lor B)\) needs \(A\) true or
-\(B\) true, and the search must try both.
+Each signed formula that is not a literal expands by one rule, which rewrites
+it into the signed formulas it asks for.
+</p>
+</div>
+<div id="outline-container-org36367c0" class="outline-4">
+<h4 id="org36367c0">Alpha rules</h4>
+<div class="outline-text-4" id="text-org36367c0">
+<p>
+An <i>α-rule</i> asserts all of its parts; \(\mathsf{T}\,(A \land B)\) needs both
+\(A\) and \(B\) true. It extends the branch with every formula of its result.
 </p>
 
-<table class="syntax-table">
+<table class="rule-table">
 
 
 <colgroup>
 <col  class="org-left">
 
 <col  class="org-left">
+
+<col  class="org-left">
 </colgroup>
 <thead>
 <tr>
-<th scope="col" class="org-left">Alpha rules extend the branch</th>
-<th scope="col" class="org-left">Beta rules split it</th>
+<th scope="col" class="org-left">Premise</th>
+<th scope="col" class="org-left">&nbsp;</th>
+<th scope="col" class="org-left">Result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="org-left">\(\mathsf{T}\,\neg A\): \(\mathsf{F}\,A\)</td>
-<td class="org-left">\(\mathsf{T}\,(A \lor B)\): \(\mathsf{T}\,A \mid \mathsf{T}\,B\)</td>
+<td class="org-left">\(\mathsf{T}\,\neg A\)</td>
+<td class="org-left">\(\longrightarrow\)</td>
+<td class="org-left">\(\mathsf{F}\,A\)</td>
 </tr>
 
 <tr>
-<td class="org-left">\(\mathsf{F}\,\neg A\): \(\mathsf{T}\,A\)</td>
-<td class="org-left">\(\mathsf{F}\,(A \land B)\): \(\mathsf{F}\,A \mid \mathsf{F}\,B\)</td>
+<td class="org-left">\(\mathsf{F}\,\neg A\)</td>
+<td class="org-left">\(\longrightarrow\)</td>
+<td class="org-left">\(\mathsf{T}\,A\)</td>
 </tr>
 
 <tr>
-<td class="org-left">\(\mathsf{T}\,(A \land B)\): \(\mathsf{T}\,A, \mathsf{T}\,B\)</td>
-<td class="org-left">\(\mathsf{T}\,(A \Rightarrow B)\): \(\mathsf{F}\,A \mid \mathsf{T}\,B\)</td>
+<td class="org-left">\(\mathsf{T}\,(A \land B)\)</td>
+<td class="org-left">\(\longrightarrow\)</td>
+<td class="org-left">\(\mathsf{T}\,A, \mathsf{T}\,B\)</td>
 </tr>
 
 <tr>
-<td class="org-left">\(\mathsf{F}\,(A \lor B)\): \(\mathsf{F}\,A, \mathsf{F}\,B\)</td>
-<td class="org-left">\(\mathsf{T}\,(A \Leftrightarrow B)\): \(\mathsf{T}\,A, \mathsf{T}\,B \mid \mathsf{F}\,A, \mathsf{F}\,B\)</td>
+<td class="org-left">\(\mathsf{F}\,(A \lor B)\)</td>
+<td class="org-left">\(\longrightarrow\)</td>
+<td class="org-left">\(\mathsf{F}\,A, \mathsf{F}\,B\)</td>
 </tr>
 
 <tr>
-<td class="org-left">\(\mathsf{F}\,(A \Rightarrow B)\): \(\mathsf{T}\,A, \mathsf{F}\,B\)</td>
-<td class="org-left">\(\mathsf{F}\,(A \Leftrightarrow B)\): \(\mathsf{T}\,A, \mathsf{F}\,B \mid \mathsf{F}\,A, \mathsf{T}\,B\)</td>
+<td class="org-left">\(\mathsf{F}\,(A \Rightarrow B)\)</td>
+<td class="org-left">\(\longrightarrow\)</td>
+<td class="org-left">\(\mathsf{T}\,A, \mathsf{F}\,B\)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-orge773281" class="outline-4">
+<h4 id="orge773281">Beta rules</h4>
+<div class="outline-text-4" id="text-orge773281">
+<p>
+A <i>β-rule</i> offers a choice. \(\mathsf{T}\,(A \lor B)\) needs \(A\) true or \(B\)
+true, and the search must try both. It splits the branch in two.
+</p>
+
+<table class="rule-table">
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Premise</th>
+<th scope="col" class="org-left">&nbsp;</th>
+<th scope="col" class="org-left">Left branch</th>
+<th scope="col" class="org-left">&nbsp;</th>
+<th scope="col" class="org-left">Right branch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">\(\mathsf{T}\,(A \lor B)\)</td>
+<td class="org-left">\(\longrightarrow\)</td>
+<td class="org-left">\(\mathsf{T}\,A\)</td>
+<td class="org-left">\(\mid\)</td>
+<td class="org-left">\(\mathsf{T}\,B\)</td>
+</tr>
+
+<tr>
+<td class="org-left">\(\mathsf{F}\,(A \land B)\)</td>
+<td class="org-left">\(\longrightarrow\)</td>
+<td class="org-left">\(\mathsf{F}\,A\)</td>
+<td class="org-left">\(\mid\)</td>
+<td class="org-left">\(\mathsf{F}\,B\)</td>
+</tr>
+
+<tr>
+<td class="org-left">\(\mathsf{T}\,(A \Rightarrow B)\)</td>
+<td class="org-left">\(\longrightarrow\)</td>
+<td class="org-left">\(\mathsf{F}\,A\)</td>
+<td class="org-left">\(\mid\)</td>
+<td class="org-left">\(\mathsf{T}\,B\)</td>
+</tr>
+
+<tr>
+<td class="org-left">\(\mathsf{T}\,(A \Leftrightarrow B)\)</td>
+<td class="org-left">\(\longrightarrow\)</td>
+<td class="org-left">\(\mathsf{T}\,A, \mathsf{T}\,B\)</td>
+<td class="org-left">\(\mid\)</td>
+<td class="org-left">\(\mathsf{F}\,A, \mathsf{F}\,B\)</td>
+</tr>
+
+<tr>
+<td class="org-left">\(\mathsf{F}\,(A \Leftrightarrow B)\)</td>
+<td class="org-left">\(\longrightarrow\)</td>
+<td class="org-left">\(\mathsf{T}\,A, \mathsf{F}\,B\)</td>
+<td class="org-left">\(\mid\)</td>
+<td class="org-left">\(\mathsf{F}\,A, \mathsf{T}\,B\)</td>
 </tr>
 </tbody>
 </table>
@@ -163,9 +252,10 @@ These are the rules of the <a href="normal-forms.html#nnf">negation normal form<
 </p>
 </div>
 </div>
-<div id="outline-container-org417050a" class="outline-3">
-<h3 id="org417050a">Closed and open branches</h3>
-<div class="outline-text-3" id="text-org417050a">
+</div>
+<div id="outline-container-orgcc19ca6" class="outline-3">
+<h3 id="orgcc19ca6">Closed and open branches</h3>
+<div class="outline-text-3" id="text-orgcc19ca6">
 <p>
 An α-rule extends the current branch, a β-rule splits it in two. Each branch
 collects literals. A branch that holds a literal and its opposite,
@@ -201,9 +291,9 @@ F p
 </div>
 </div>
 </div>
-<div id="outline-container-orgd0172c6" class="outline-2">
-<h2 id="orgd0172c6">A slow tableau: DNF and closure</h2>
-<div class="outline-text-2" id="text-orgd0172c6">
+<div id="outline-container-org05168cf" class="outline-2">
+<h2 id="org05168cf">A slow tableau: DNF and closure</h2>
+<div class="outline-text-2" id="text-org05168cf">
 <p>
 The branches of a fully expanded tableau come from part 3. Each branch is a
 conjunction of literals, and the tableau is their disjunction, the
@@ -317,9 +407,9 @@ build them and returns <code>TooLarge</code>.
 </p>
 </div>
 </div>
-<div id="outline-container-orgafcf140" class="outline-2">
-<h2 id="orgafcf140">A lazy tableau</h2>
-<div class="outline-text-2" id="text-orgafcf140">
+<div id="outline-container-orgfa31cd1" class="outline-2">
+<h2 id="orgfa31cd1">A lazy tableau</h2>
+<div class="outline-text-2" id="text-orgfa31cd1">
 <p>
 The second version grows the tableau one branch at a time, depth first. It
 closes a branch the moment it holds a literal and its opposite, without
@@ -329,9 +419,9 @@ leftmost branch after 21 expansions. The first is the root; the others are
 the left sides of the 20 splits.
 </p>
 </div>
-<div id="outline-container-orgbdde69d" class="outline-3">
-<h3 id="orgbdde69d">Signed formulas and rules</h3>
-<div class="outline-text-3" id="text-orgbdde69d">
+<div id="outline-container-orgc5e4579" class="outline-3">
+<h3 id="orgc5e4579">Signed formulas and rules</h3>
+<div class="outline-text-3" id="text-orgc5e4579">
 <p>
 The signs of the <a href="normal-forms.html#literals">literals of part 3</a>, <code>Sign::Positive</code> and
 <code>Sign::Negative</code>, are the \(\mathsf{T}\) and \(\mathsf{F}\) of the tableau. Part
@@ -421,9 +511,9 @@ doubled 64 times is refuted in one expansion.
 </p>
 </div>
 </div>
-<div id="outline-container-org7eb3591" class="outline-3">
-<h3 id="org7eb3591">Branches</h3>
-<div class="outline-text-3" id="text-org7eb3591">
+<div id="outline-container-org66c0a68" class="outline-3">
+<h3 id="org66c0a68">Branches</h3>
+<div class="outline-text-3" id="text-org66c0a68">
 <p>
 A branch keeps the formulas it has yet to expand, the literals it holds, and
 the β-rules it has met. It applies every α-rule before any β-rule. An α-rule
@@ -513,9 +603,9 @@ fn open_branch(signed: SignedFormula&lt;'_&gt;) -&gt; (Option&lt;Literals&lt;'_&
 </details>
 </div>
 </div>
-<div id="outline-container-orgec857ce" class="outline-3">
-<h3 id="orgec857ce">The prover</h3>
-<div class="outline-text-3" id="text-orgec857ce">
+<div id="outline-container-orga59f00b" class="outline-3">
+<h3 id="orga59f00b">The prover</h3>
+<div class="outline-text-3" id="text-orga59f00b">
 <p>
 <code>Tableaux</code> implements the <a href="truth-tables.html#prover"><code>Prover</code> trait</a> of part 2. <code>sat</code> grows the
 tableau of \(\mathsf{T}\,f\), and <code>prove</code> the tableau of \(\mathsf{F}\,f\). An
@@ -590,7 +680,7 @@ impl Prover for Tableaux {
 </div>
 </details>
 
-<div class="rust" id="orgc6fa45d">
+<div class="rust" id="orgaf857bc">
 <p>
 A signed formula, <code>Signed&lt;&amp;PropFormula&gt;</code>, holds a reference rather than a
 copy. The rules hand out subformulas of the input, and no formula is ever
@@ -635,9 +725,9 @@ comes early. An open branch ends <code>sat</code>. A contradiction high in the t
 closes every branch below it at once.
 </p>
 </div>
-<div id="outline-container-orgda64878" class="outline-3">
-<h3 id="orgda64878">Counting the work</h3>
-<div class="outline-text-3" id="text-orgda64878">
+<div id="outline-container-orgb3bd962" class="outline-3">
+<h3 id="orgb3bd962">Counting the work</h3>
+<div class="outline-text-3" id="text-orgb3bd962">
 <p>
 The work each version does to answer both <code>sat</code> and <code>prove</code> shows where the
 time goes. The lazy tableau counts its <i>expansions</i>, the parts of the tree
@@ -807,9 +897,9 @@ fn past_the_size_limit_only_the_lazy_tableau_answers() {
 </details>
 </div>
 </div>
-<div id="outline-container-orgf200297" class="outline-3">
-<h3 id="orgf200297">Benchmarks</h3>
-<div class="outline-text-3" id="text-orgf200297">
+<div id="outline-container-org4ba07f8" class="outline-3">
+<h3 id="org4ba07f8">Benchmarks</h3>
+<div class="outline-text-3" id="text-org4ba07f8">
 <p>
 Each benchmark creates a prover and asks it both questions, <code>sat</code> then
 <code>prove</code>, on the two families above and two more:
@@ -1007,9 +1097,9 @@ which is valid, it has to read them all.
 </div>
 </div>
 </div>
-<div id="outline-container-orgf65fd18" class="outline-2">
-<h2 id="orgf65fd18">Testing in Rust</h2>
-<div class="outline-text-2" id="text-orgf65fd18">
+<div id="outline-container-orgd73bbb6" class="outline-2">
+<h2 id="orgd73bbb6">Testing in Rust</h2>
+<div class="outline-text-2" id="text-orgd73bbb6">
 <p>
 This section covers the tests of this part. It is neither compulsory nor
 exhaustive.

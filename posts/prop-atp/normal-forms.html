@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-21 Mon 14:07 -->
+<!-- 2026-12-21 Mon 14:29 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Normal forms</title>
@@ -76,9 +76,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-3-normal-forms"><code>part-3-normal-forms</code> branch</a>
 of the <code>prop</code> repository.
 </p>
-<div id="outline-container-org0b0186f" class="outline-2">
-<h2 id="org0b0186f">Normal form</h2>
-<div class="outline-text-2" id="text-org0b0186f">
+<div id="outline-container-org6c3a3b6" class="outline-2">
+<h2 id="org6c3a3b6">Normal form</h2>
+<div class="outline-text-2" id="text-org6c3a3b6">
 <p>
 A normal form is a restricted shape such that every formula has an
 equivalent formula of that shape. Each shape here is also what some
@@ -86,11 +86,16 @@ rewriting rules reach when applied until none applies, the sense of
 <a href="https://en.wikipedia.org/wiki/Normal_form_(abstract_rewriting)">abstract rewriting</a>. These forms are not unique. One formula has many
 equivalent DNFs and CNFs.
 </p>
+
+<p>
+This first definition might be somewhat abstract. Let's get into a concrete
+normal form definition.
+</p>
 </div>
 </div>
-<div id="outline-container-orgffa7f94" class="outline-2">
-<h2 id="orgffa7f94">Negation Normal Form (NNF)</h2>
-<div class="outline-text-2" id="text-orgffa7f94">
+<div id="outline-container-org47d01f1" class="outline-2">
+<h2 id="org47d01f1">Negation Normal Form (NNF)</h2>
+<div class="outline-text-2" id="text-org47d01f1">
 <p>
 A negation normal form of a formula is an equivalent formula built from
 literals with \(\land\) and \(\lor\) only, so negation applies only to atoms. We
@@ -124,17 +129,18 @@ The other rules push the remaining negations down:
 \end{equation*}
 
 <p>
-Peirce's law, \(((p \Rightarrow q) \Rightarrow p) \Rightarrow p\), becomes
+Applying these rules, Peirce's law, \(((p \Rightarrow q) \Rightarrow p) \Rightarrow p\), becomes
 \(((\neg p \lor q) \land \neg p) \lor p\).
 </p>
 
 <p>
-Each rule for \(\Leftrightarrow\) copies both its operands. <a href="syntax.html#iff-copies">Part 1</a> avoided
-these copies by keeping \(\Leftrightarrow\) as a node of its own, and NNF
-brings them back. A chain of \(n\) nested \(\Leftrightarrow\) grows to \(2^n\)
-copies of some operands. The code below shares the copies instead of
-building them, but the formula they describe still has \(2^n\) nodes. A later
-part avoids even that, by naming subformulas instead of repeating them.
+Each rule for \(\Leftrightarrow\) copies both its operands and this can result in
+a practical issue. <a href="syntax.html#iff-copies">Part 1</a> avoided these copies by keeping \(\Leftrightarrow\) as a
+node of its own, and NNF brings them back. A chain of \(n\) nested
+\(\Leftrightarrow\) grows to \(2^n\) copies of some operands. The code below shares
+the copies instead of building them, but the formula they describe still has
+\(2^n\) nodes. A later part avoids even that, by <a href="https://en.wikipedia.org/wiki/Tseytin_transformation">naming subformulas</a>
+instead of repeating them.
 </p>
 </div>
 <div id="outline-container-nnf" class="outline-3">
@@ -282,7 +288,7 @@ Computing both results together is what lets the rules for \(\Leftrightarrow\)
 convert each operand once, as the next section shows.
 </p>
 
-<div class="rust" id="orgcadfd21">
+<div class="rust" id="orge0cd3ac">
 <p>
 The conversion is <code>TryFrom&lt;&amp;PropFormula&gt;</code> and returns an error, <code>TooLarge</code>,
 past <code>Nnf::MAX_SIZE</code> (\(2^{20}\)) nodes. The size is the size of the tree,
@@ -302,12 +308,12 @@ negated. The conversion builds the two results of an operand once, and the
 nodes above point to them. Where the tree had copies, the NNF is a graph.
 </p>
 
-<div class="rust" id="org9e816bf">
+<div class="rust" id="org76c234b">
 <p>
-<a href="syntax.html#rust-box">Part 1</a> stored the operands of a formula in a <code>Box</code> and left a point to
-revisit. A <code>Box</code> owns what it points to, so <code>clone</code> copies the whole tree,
+<a href="syntax.html#rust-box">Part 1</a> stored the operands of a formula in a <a href="https://doc.rust-lang.org/std/boxed/struct.Box.html"><code>Box</code></a> and left a point to
+revisit. A <code>Box</code> owns what it points to, so <a href="https://doc.rust-lang.org/std/clone/trait.Clone.html#tymethod.clone"><code>clone</code></a> copies the whole tree,
 and each use of an operand is a tree of its own. This part replaces <code>Box</code>
-with <code>Rc</code> in both <code>PropFormula</code> and <code>Nnf</code>:
+with <a href="https://doc.rust-lang.org/std/rc/struct.Rc.html"><code>Rc</code></a> in both <code>PropFormula</code> and <code>Nnf</code>:
 </p>
 
 <div class="org-src-container">
@@ -342,7 +348,7 @@ clauses, went from 43.8 ms to 29.4 ms.
 </p>
 
 <p>
-An <a href="https://doc.rust-lang.org/std/rc/struct.Rc.html"><code>Rc</code></a> is a pointer with a reference count. <code>clone</code> increments the
+An <code>Rc</code> is a pointer with a reference count. <code>clone</code> increments the
 count and copies nothing; the value is freed when the last <code>Rc</code> goes. What
 it points to is shared, so it cannot be changed. Formulas never change
 anyway. <code>Rc</code> cannot cross threads, unlike <code>Arc</code> with its atomic counts, and
@@ -371,18 +377,18 @@ once per path, which is why <code>Nnf::MAX_SIZE</code> counts the size of the tr
 </div>
 </div>
 </div>
-<div id="outline-container-org75091e1" class="outline-2">
-<h2 id="org75091e1">Disjunctive Normal Form (DNF)</h2>
-<div class="outline-text-2" id="text-org75091e1">
+<div id="outline-container-orgc8347fc" class="outline-2">
+<h2 id="orgc8347fc">Disjunctive Normal Form (DNF)</h2>
+<div class="outline-text-2" id="text-orgc8347fc">
 <p>
 A <i>disjunctive</i> normal form of a formula is an equivalent formula of the form
 \(\bigvee_{i}\bigwedge_{j} L_{ij}\), where each \(L_{ij}\) is a literal. It is a
 disjunction of conjunctions.
 </p>
 </div>
-<div id="outline-container-org7b71d2b" class="outline-3">
-<h3 id="org7b71d2b">From the truth table</h3>
-<div class="outline-text-3" id="text-org7b71d2b">
+<div id="outline-container-org25d859c" class="outline-3">
+<h3 id="org25d859c">From the truth table</h3>
+<div class="outline-text-3" id="text-org25d859c">
 <p>
 A truth table already gives a DNF. Each row where the formula is true gives a
 conjunction of literals, one per atom, with \(p\) when the row gives it 1 and
@@ -427,11 +433,12 @@ literals, whatever the shape of the formula. The truth table it reads has
 </p>
 </div>
 </div>
-<div id="outline-container-org4bea6b9" class="outline-3">
-<h3 id="org4bea6b9">By distribution</h3>
-<div class="outline-text-3" id="text-org4bea6b9">
+<div id="outline-container-org9b5a369" class="outline-3">
+<h3 id="org9b5a369">By distribution</h3>
+<div class="outline-text-3" id="text-org9b5a369">
 <p>
-Starting from the negation normal form, we apply the following rules:
+The usual way to obtain it, though starts from the negation normal form and
+apply the following rules:
 </p>
 
 \begin{equation*}
@@ -554,28 +561,29 @@ fn minimal(sets: BTreeSet&lt;Literals&gt;) -&gt; BTreeSet&lt;Literals&gt; {
 <p>
 Once simplified, a DNF with no conjunction left is the empty disjunction,
 which is false, so the formula is unsatisfiable. Any conjunction left gives models,
-setting its literals true.
+setting its literals true. This is very much the basic tableaux method
+introduced in the <a href="tableaux.html">next part</a>.
 </p>
 
-<div class="rust" id="orgb597c72">
+<div class="rust" id="org9ab4d8d">
 <p>
 <code>BTreeSet&lt;BTreeSet&lt;Literal&gt;&gt;</code> makes duplicates vanish and keeps the same
-order on every run, as in Harrison's Handbook, where normal forms are lists
-kept as sets. <code>Signed</code> compares its value before its sign, so a literal and
+order on every run. <code>Signed</code> compares its value before its sign, so that a literal and
 its opposite are neighbours in a set, and <code>complementary</code> only compares
 neighbours. <code>minimal</code> compares each set only with the smaller ones, found by
 sorting the sets by size. That is quadratic in the worst case, and costs no
-comparison at all when every set has the same size. With it, simplification is Harrison's
-<code>simpdnf</code> in full.
+comparison at all when every set has the same size. With it, simplification is
+Harrison's <code>simpdnf</code> in full, from §2.6 of his <a href="https://www.goodreads.com/book/show/7475215-handbook-of-practical-logic-and-automated-reasoning">Handbook of Practical Logic and
+Automated Reasoning</a>.
 </p>
 
 </div>
 </div>
 </div>
 </div>
-<div id="outline-container-org6e8db0d" class="outline-2">
-<h2 id="org6e8db0d">Conjunctive Normal Form (CNF)</h2>
-<div class="outline-text-2" id="text-org6e8db0d">
+<div id="outline-container-org38552e0" class="outline-2">
+<h2 id="org38552e0">Conjunctive Normal Form (CNF)</h2>
+<div class="outline-text-2" id="text-org38552e0">
 <p>
 A <i>conjunctive</i> normal form of a formula is an equivalent formula of the form
 \(\bigwedge_{i}\bigvee_{j} L_{ij}\), where each \(L_{ij}\) is a literal. It is a
@@ -615,9 +623,9 @@ empty conjunction, which is true, and the formula is valid.
 </p>
 </div>
 </div>
-<div id="outline-container-org37f82e8" class="outline-2">
-<h2 id="org37f82e8">Normal forms as decision procedures</h2>
-<div class="outline-text-2" id="text-org37f82e8">
+<div id="outline-container-org939caf4" class="outline-2">
+<h2 id="org939caf4">Normal forms as decision procedures</h2>
+<div class="outline-text-2" id="text-org939caf4">
 <p>
 The two simplified forms decide the questions of <a href="truth-tables.html">part 2</a>:
 </p>
@@ -629,18 +637,17 @@ The two simplified forms decide the questions of <a href="truth-tables.html">par
 
 <p>
 No truth table is involved, since the procedure transforms the formula
-itself. It is no cheaper in the worst case, though. The CNF of
-\((p_0 \land q_0) \lor \dots \lor (p_{n-1} \land q_{n-1})\) already has \(2^n\)
-clauses.
-The tableaux of the next part explore the same DNF lazily and stop at the
-first open branch. A later part turns a formula into clauses without the
-blow-up.
+itself. It is no cheaper in the worst case, though. The CNF of \((p_0 \land q_0)
+\lor \dots \lor (p_{n-1} \land q_{n-1})\) already has \(2^n\) clauses.  The
+<a href="tableaux.html">tableaux</a> of the next part explore the same DNF lazily and stop at the first open
+branch. A later post will explore turning a formula into clauses <a href="https://en.wikipedia.org/wiki/Tseytin_transformation">without the
+blow-up</a>.
 </p>
 </div>
 </div>
-<div id="outline-container-org5770f0c" class="outline-2">
-<h2 id="org5770f0c">Testing in Rust</h2>
-<div class="outline-text-2" id="text-org5770f0c">
+<div id="outline-container-org3ec58a4" class="outline-2">
+<h2 id="org3ec58a4">Testing in Rust</h2>
+<div class="outline-text-2" id="text-org3ec58a4">
 <p>
 This section covers the tests of this part. It is neither compulsory nor
 exhaustive.
