@@ -1,0 +1,763 @@
+#+title: Complement edges
+#+subtitle: Propositional theorem proving in Rust, part 14
+#+series: Propositional theorem proving in Rust
+#+series_part: 14
+#+filetags: :rust:logic:
+#+SNIPPET_URL: ~/code/prop
+#+SNIPPET_BRANCH: part-14-complement-edges
+
+#+begin_comment
+NOTE: what went in, and where the numbers come from.
+
+Code: ~/code/prop, branch part-14-complement-edges (aebff8d), from
+extras-optimisations. Written on 94faeb7 (part 13 before parts 9-12 were
+merged in), then extras-optimisations at d069731 (part-12-lean merged)
+merged into it: aebff8d. Conflicts in lib/bdd.rs and lib/bdd/memoised.rs
+only (build_in_turn of part 10 moved to edges). just check passes on
+aebff8d (166 lib tests, 607 tests in all). Ticket prop-r0t (post-14).
+Two commits, measured apart on 94faeb7:
+- 88c1511 bdd: decide leaf and equal operands before expanding a pair
+  (shortcuts on the old representation; diagrams unchanged, node counts
+  identical, applications drop)
+- f4a6f68 bdd: complement edges
+just check (fmt, clippy -D warnings, rustdoc, tests) passes on both;
+f4a6f68: 132 lib tests, every integration suite.
+
+Method. Machine: the laptop of parts 8 and 13 (AMD Ryzen AI 9 HX 370),
+benches/provers.rs as in part 13 (10 samples, 0.5 s warm-up, release
+profile of part 13: fat LTO, one codegen unit), filter
+'bdd/|variable ordering': 65 measurements (both BDD provers on every
+family and size they run at, and the variable ordering group). The
+machine was not idle: a desktop session, browsers and other Claude
+sessions, load average 0.7 at the first run and about 4 later. So
+every commit ran twice, one after the other, never in parallel:
+  round 1: 94faeb7 --save-baseline part-13, 88c1511 part-14-shortcuts,
+           f4a6f68 part-14-complement
+  round 2: same commits, same order, r2-part-13, r2-shortcuts,
+           r2-complement
+Times are Criterion's estimates (slope, else mean) from
+target/criterion/<id>/<baseline>/estimates.json; factor = old / new.
+Round 2 against round 1, geomean (min, max) over the 65 ids: part 13
+1.02 (0.94, 1.43: round 1's pairs/memoised bdd/16 was 100 ms, std dev
+32 ms, 56.8 ms in round 2); shortcuts 0.96 (0.46, 1.04: round 2 slow on
+pigeonhole/memoised bdd/5-7 and random 3-cnf/memoised bdd/24, a burst of
+load); complement 0.995 (0.93, 1.05). Round 2 of part 13 also overlapped
+a 30 s compile of mine (a scratch crate), around its 17th-30th ids.
+Hence the min of the two rounds per id.
+
+Counts: a scratch crate (not committed) depending on each commit's
+library, printing for every family and size MemoisedBdd::size(), then
+nodes() and applications() after sat + prove, and the same for Bdd
+up to the bench caps. Raw output below.
+
+Counts, part 13 (94faeb7), sat + prove, Bdd up to the bench caps:
+  pairs	4	size=30	memo_apps=258	memo_nodes=90	forget_apps=422	forget_nodes=90
+  pairs	8	size=510	memo_apps=3950	memo_nodes=1530	forget_apps=12374	forget_nodes=1530
+  pairs	12	size=8190	memo_apps=60478	memo_nodes=18454	forget_apps=295046	forget_nodes=18454
+  pairs	16	size=131070	memo_apps=861650	memo_nodes=264702	forget_apps=6291638	forget_nodes=264702
+  contradiction	4	size=0	memo_apps=108	memo_nodes=28	forget_apps=108	forget_nodes=28
+  contradiction	8	size=0	memo_apps=204	memo_nodes=52	forget_apps=204	forget_nodes=52
+  contradiction	12	size=0	memo_apps=300	memo_nodes=76	forget_apps=300	forget_nodes=76
+  contradiction	16	size=0	memo_apps=396	memo_nodes=100	forget_apps=396	forget_nodes=100
+  excluded-middle	4	size=0	memo_apps=54	memo_nodes=16	forget_apps=54	forget_nodes=16
+  excluded-middle	8	size=0	memo_apps=110	memo_nodes=32	forget_apps=110	forget_nodes=32
+  excluded-middle	12	size=0	memo_apps=166	memo_nodes=48	forget_apps=166	forget_nodes=48
+  excluded-middle	16	size=0	memo_apps=222	memo_nodes=64	forget_apps=222	forget_nodes=64
+  equivalences	4	size=7	memo_apps=66	memo_nodes=32	forget_apps=106	forget_nodes=32
+  equivalences	8	size=15	memo_apps=266	memo_nodes=128	forget_apps=2018	forget_nodes=128
+  equivalences	12	size=23	memo_apps=594	memo_nodes=228	forget_apps=32730	forget_nodes=228
+  equivalences	16	size=31	memo_apps=798	memo_nodes=332	forget_apps=524242	forget_nodes=332
+  doubled	16	size=1	memo_apps=66	memo_nodes=2	forget_apps=186	forget_nodes=2
+  doubled	32	size=1	memo_apps=130	memo_nodes=2	forget_apps=378	forget_nodes=2
+  doubled	48	size=1	memo_apps=194	memo_nodes=2	forget_apps=570	forget_nodes=2
+  doubled	64	size=1	memo_apps=258	memo_nodes=2	forget_apps=762	forget_nodes=2
+  pigeonhole	2	size=0	memo_apps=402	memo_nodes=92	forget_apps=682	forget_nodes=92
+  pigeonhole	3	size=0	memo_apps=2038	memo_nodes=490	forget_apps=9594	forget_nodes=490
+  pigeonhole	4	size=0	memo_apps=9370	memo_nodes=2352	forget_apps=188986	forget_nodes=2352
+  pigeonhole	5	size=0	memo_apps=39692	memo_nodes=10272	forget_apps=4523020	forget_nodes=10272
+  pigeonhole	6	size=0	memo_apps=154306	memo_nodes=40756	forget_apps=-	forget_nodes=-
+  pigeonhole	7	size=0	memo_apps=556762	memo_nodes=148396	forget_apps=-	forget_nodes=-
+  random 3-cnf	8	size=18	memo_apps=2548	memo_nodes=396	forget_apps=6344	forget_nodes=396
+  random 3-cnf	16	size=69	memo_apps=21862	memo_nodes=3474	forget_apps=156298	forget_nodes=3474
+  random 3-cnf	24	size=0	memo_apps=231794	memo_nodes=34506	forget_apps=4703430	forget_nodes=34506
+  random 3-cnf	32	size=329	memo_apps=2109334	memo_nodes=303978	forget_apps=-	forget_nodes=-
+  ordering interleaved	4	size=8	memo_apps=158	memo_nodes=48
+  ordering separated	4	size=30	memo_apps=258	memo_nodes=90
+  ordering interleaved	8	size=16	memo_apps=462	memo_nodes=160
+  ordering separated	8	size=510	memo_apps=3974	memo_nodes=1530
+  ordering interleaved	12	size=24	memo_apps=898	memo_nodes=336
+  ordering separated	12	size=8190	memo_apps=62474	memo_nodes=24570
+  ordering interleaved	16	size=32	memo_apps=1458	memo_nodes=576
+  ordering separated	16	size=131070	memo_apps=994214	memo_nodes=393210
+Counts, shortcuts (88c1511):
+  pairs	4	size=30	memo_apps=162	memo_nodes=90	forget_apps=186	forget_nodes=90
+  pairs	8	size=510	memo_apps=3086	memo_nodes=1530	forget_apps=5114	forget_nodes=1530
+  pairs	12	size=8190	memo_apps=38562	memo_nodes=18454	forget_apps=65538	forget_nodes=18454
+  pairs	16	size=131070	memo_apps=557146	memo_nodes=264702	forget_apps=1327122	forget_nodes=264702
+  contradiction	4	size=0	memo_apps=44	memo_nodes=28	forget_apps=44	forget_nodes=28
+  contradiction	8	size=0	memo_apps=76	memo_nodes=52	forget_apps=76	forget_nodes=52
+  contradiction	12	size=0	memo_apps=108	memo_nodes=76	forget_apps=108	forget_nodes=76
+  contradiction	16	size=0	memo_apps=140	memo_nodes=100	forget_apps=140	forget_nodes=100
+  excluded-middle	4	size=0	memo_apps=54	memo_nodes=16	forget_apps=54	forget_nodes=16
+  excluded-middle	8	size=0	memo_apps=110	memo_nodes=32	forget_apps=110	forget_nodes=32
+  excluded-middle	12	size=0	memo_apps=166	memo_nodes=48	forget_apps=166	forget_nodes=48
+  excluded-middle	16	size=0	memo_apps=222	memo_nodes=64	forget_apps=222	forget_nodes=64
+  equivalences	4	size=7	memo_apps=54	memo_nodes=32	forget_apps=78	forget_nodes=32
+  equivalences	8	size=15	memo_apps=238	memo_nodes=128	forget_apps=1510	forget_nodes=128
+  equivalences	12	size=23	memo_apps=494	memo_nodes=228	forget_apps=18446	forget_nodes=228
+  equivalences	16	size=31	memo_apps=694	memo_nodes=332	forget_apps=265158	forget_nodes=332
+  doubled	16	size=1	memo_apps=62	memo_nodes=2	forget_apps=62	forget_nodes=2
+  doubled	32	size=1	memo_apps=126	memo_nodes=2	forget_apps=126	forget_nodes=2
+  doubled	48	size=1	memo_apps=190	memo_nodes=2	forget_apps=190	forget_nodes=2
+  doubled	64	size=1	memo_apps=254	memo_nodes=2	forget_apps=254	forget_nodes=2
+  pigeonhole	2	size=0	memo_apps=262	memo_nodes=92	forget_apps=290	forget_nodes=92
+  pigeonhole	3	size=0	memo_apps=1442	memo_nodes=490	forget_apps=2190	forget_nodes=490
+  pigeonhole	4	size=0	memo_apps=7150	memo_nodes=2352	forget_apps=22878	forget_nodes=2352
+  pigeonhole	5	size=0	memo_apps=32448	memo_nodes=10272	forget_apps=325392	forget_nodes=10272
+  pigeonhole	6	size=0	memo_apps=132702	memo_nodes=40756	forget_apps=-	forget_nodes=-
+  pigeonhole	7	size=0	memo_apps=494182	memo_nodes=148396	forget_apps=-	forget_nodes=-
+  random 3-cnf	8	size=18	memo_apps=1580	memo_nodes=396	forget_apps=1996	forget_nodes=396
+  random 3-cnf	16	size=69	memo_apps=15146	memo_nodes=3474	forget_apps=30270	forget_nodes=3474
+  random 3-cnf	24	size=0	memo_apps=168922	memo_nodes=34506	forget_apps=905802	forget_nodes=34506
+  random 3-cnf	32	size=329	memo_apps=1526878	memo_nodes=303978	forget_apps=-	forget_nodes=-
+  ordering interleaved	4	size=8	memo_apps=78	memo_nodes=48
+  ordering separated	4	size=30	memo_apps=162	memo_nodes=90
+  ordering interleaved	8	size=16	memo_apps=286	memo_nodes=160
+  ordering separated	8	size=510	memo_apps=3066	memo_nodes=1530
+  ordering interleaved	12	size=24	memo_apps=622	memo_nodes=336
+  ordering separated	12	size=8190	memo_apps=50282	memo_nodes=24570
+  ordering interleaved	16	size=32	memo_apps=1086	memo_nodes=576
+  ordering separated	16	size=131070	memo_apps=804798	memo_nodes=393210
+Counts, complement edges (f4a6f68):
+  pairs	4	size=30	memo_apps=166	memo_nodes=90	forget_apps=186	forget_nodes=90
+  pairs	8	size=510	memo_apps=3098	memo_nodes=1530	forget_apps=5114	forget_nodes=1530
+  pairs	12	size=8190	memo_apps=38614	memo_nodes=18454	forget_apps=65538	forget_nodes=18454
+  pairs	16	size=131070	memo_apps=559922	memo_nodes=264702	forget_apps=1327122	forget_nodes=264702
+  contradiction	4	size=0	memo_apps=34	memo_nodes=26	forget_apps=34	forget_nodes=26
+  contradiction	8	size=0	memo_apps=66	memo_nodes=50	forget_apps=66	forget_nodes=50
+  contradiction	12	size=0	memo_apps=98	memo_nodes=74	forget_apps=98	forget_nodes=74
+  contradiction	16	size=0	memo_apps=130	memo_nodes=98	forget_apps=130	forget_nodes=98
+  excluded-middle	4	size=0	memo_apps=14	memo_nodes=8	forget_apps=14	forget_nodes=8
+  excluded-middle	8	size=0	memo_apps=30	memo_nodes=16	forget_apps=30	forget_nodes=16
+  excluded-middle	12	size=0	memo_apps=46	memo_nodes=24	forget_apps=46	forget_nodes=24
+  excluded-middle	16	size=0	memo_apps=62	memo_nodes=32	forget_apps=62	forget_nodes=32
+  equivalences	4	size=4	memo_apps=30	memo_nodes=20	forget_apps=50	forget_nodes=20
+  equivalences	8	size=8	memo_apps=126	memo_nodes=72	forget_apps=1002	forget_nodes=72
+  equivalences	12	size=12	memo_apps=230	memo_nodes=128	forget_apps=4162	forget_nodes=128
+  equivalences	16	size=16	memo_apps=342	memo_nodes=188	forget_apps=6074	forget_nodes=188
+  doubled	16	size=1	memo_apps=62	memo_nodes=2	forget_apps=62	forget_nodes=2
+  doubled	32	size=1	memo_apps=126	memo_nodes=2	forget_apps=126	forget_nodes=2
+  doubled	48	size=1	memo_apps=190	memo_nodes=2	forget_apps=190	forget_nodes=2
+  doubled	64	size=1	memo_apps=254	memo_nodes=2	forget_apps=254	forget_nodes=2
+  pigeonhole	2	size=0	memo_apps=206	memo_nodes=72	forget_apps=222	forget_nodes=72
+  pigeonhole	3	size=0	memo_apps=1286	memo_nodes=436	forget_apps=1986	forget_nodes=436
+  pigeonhole	4	size=0	memo_apps=6890	memo_nodes=2238	forget_apps=22382	forget_nodes=2238
+  pigeonhole	5	size=0	memo_apps=31970	memo_nodes=10066	forget_apps=324162	forget_nodes=10066
+  pigeonhole	6	size=0	memo_apps=131854	memo_nodes=40420	forget_apps=-	forget_nodes=-
+  pigeonhole	7	size=0	memo_apps=492950	memo_nodes=147886	forget_apps=-	forget_nodes=-
+  random 3-cnf	8	size=18	memo_apps=1430	memo_nodes=374	forget_apps=1666	forget_nodes=374
+  random 3-cnf	16	size=67	memo_apps=14770	memo_nodes=3418	forget_apps=28294	forget_nodes=3418
+  random 3-cnf	24	size=0	memo_apps=168206	memo_nodes=34434	forget_apps=881950	forget_nodes=34434
+  random 3-cnf	32	size=329	memo_apps=1525938	memo_nodes=303894	forget_apps=-	forget_nodes=-
+  ordering interleaved	4	size=8	memo_apps=78	memo_nodes=48
+  ordering separated	4	size=30	memo_apps=162	memo_nodes=90
+  ordering interleaved	8	size=16	memo_apps=286	memo_nodes=160
+  ordering separated	8	size=510	memo_apps=3074	memo_nodes=1530
+  ordering interleaved	12	size=24	memo_apps=622	memo_nodes=336
+  ordering separated	12	size=8190	memo_apps=50342	memo_nodes=24570
+  ordering interleaved	16	size=32	memo_apps=1086	memo_nodes=576
+  ordering separated	16	size=131070	memo_apps=805070	memo_nodes=393210
+Chain p00 <=> ... <=> p<n-1>, names zero-padded so that the order by
+name is the formula's, sat only (scratch crate chain-*, same method):
+  n:            2  3  4   5   6   8    10    12     16
+  94faeb7 Bdd:  7 22 53 116 243 1009 4079 16365 262121; memoised 527 at 16
+  f4a6f68 Bdd:  3 10 25  56 119  501 2035  8177 131053; memoised 255 at 16
+
+Times: min over the two rounds of each id (noise only adds time);
+columns part 13, shortcuts, complement edges, then 13/shortcuts,
+shortcuts/complement, 13/complement:
+  pairs/bdd/4                                7.21 µs   4.76 µs   3.96 µs  sc  1.51x  ce/sc  1.20x  total   1.82x
+  pairs/bdd/8                                 139 µs   75.2 µs   42.9 µs  sc  1.85x  ce/sc  1.75x  total   3.25x
+  pairs/bdd/12                               3.32 ms    955 µs    545 µs  sc  3.48x  ce/sc  1.75x  total   6.10x
+  pairs/bdd/16                               91.7 ms   33.3 ms   24.9 ms  sc  2.76x  ce/sc  1.34x  total   3.68x
+  pairs/memoised bdd/4                       5.99 µs      5 µs    4.4 µs  sc  1.20x  ce/sc  1.14x  total   1.36x
+  pairs/memoised bdd/8                       64.7 µs   53.7 µs   41.6 µs  sc  1.21x  ce/sc  1.29x  total   1.56x
+  pairs/memoised bdd/12                      1.76 ms    1.3 ms   1.28 ms  sc  1.35x  ce/sc  1.02x  total   1.37x
+  pairs/memoised bdd/16                      56.8 ms   41.8 ms   38.6 ms  sc  1.36x  ce/sc  1.08x  total   1.47x
+  contradiction/bdd/4                        2.92 µs    2.3 µs   2.12 µs  sc  1.27x  ce/sc  1.09x  total   1.38x
+  contradiction/bdd/8                        5.71 µs   4.62 µs   4.34 µs  sc  1.24x  ce/sc  1.06x  total   1.32x
+  contradiction/bdd/12                       8.53 µs   6.85 µs   6.57 µs  sc  1.25x  ce/sc  1.04x  total   1.30x
+  contradiction/bdd/16                       11.8 µs   9.29 µs   8.93 µs  sc  1.27x  ce/sc  1.04x  total   1.32x
+  contradiction/memoised bdd/4               3.18 µs   2.45 µs   2.34 µs  sc  1.30x  ce/sc  1.05x  total   1.36x
+  contradiction/memoised bdd/8               5.95 µs   4.62 µs    4.4 µs  sc  1.29x  ce/sc  1.05x  total   1.35x
+  contradiction/memoised bdd/12              8.83 µs   6.89 µs   6.59 µs  sc  1.28x  ce/sc  1.05x  total   1.34x
+  contradiction/memoised bdd/16              12.1 µs   9.45 µs   9.27 µs  sc  1.28x  ce/sc  1.02x  total   1.31x
+  excluded-middle/bdd/4                      1.72 µs   1.68 µs    981 ns  sc  1.03x  ce/sc  1.71x  total   1.75x
+  excluded-middle/bdd/8                      3.64 µs   3.56 µs   2.27 µs  sc  1.02x  ce/sc  1.57x  total   1.61x
+  excluded-middle/bdd/12                     5.46 µs   5.29 µs   3.39 µs  sc  1.03x  ce/sc  1.56x  total   1.61x
+  excluded-middle/bdd/16                     7.67 µs   7.39 µs   5.01 µs  sc  1.04x  ce/sc  1.47x  total   1.53x
+  excluded-middle/memoised bdd/4             1.83 µs   1.77 µs   1.16 µs  sc  1.03x  ce/sc  1.52x  total   1.57x
+  excluded-middle/memoised bdd/8              3.7 µs   3.42 µs   2.32 µs  sc  1.08x  ce/sc  1.47x  total   1.59x
+  excluded-middle/memoised bdd/12            5.37 µs   4.97 µs   3.28 µs  sc  1.08x  ce/sc  1.51x  total   1.63x
+  excluded-middle/memoised bdd/16            7.53 µs   7.06 µs   4.62 µs  sc  1.07x  ce/sc  1.53x  total   1.63x
+  equivalences/bdd/4                         2.68 µs   2.38 µs   1.52 µs  sc  1.12x  ce/sc  1.56x  total   1.76x
+  equivalences/bdd/8                           23 µs   17.9 µs    8.3 µs  sc  1.28x  ce/sc  2.16x  total   2.77x
+  equivalences/bdd/12                         330 µs    149 µs   24.2 µs  sc  2.21x  ce/sc  6.16x  total  13.63x
+  equivalences/bdd/16                        5.19 ms   1.88 ms   34.8 µs  sc  2.75x  ce/sc 54.23x  total 149.29x
+  equivalences/memoised bdd/4                2.52 µs   2.28 µs   1.67 µs  sc  1.11x  ce/sc  1.36x  total   1.51x
+  equivalences/memoised bdd/8                6.94 µs   7.01 µs   4.54 µs  sc  0.99x  ce/sc  1.54x  total   1.53x
+  equivalences/memoised bdd/12               13.5 µs   12.2 µs   6.97 µs  sc  1.10x  ce/sc  1.76x  total   1.93x
+  equivalences/memoised bdd/16               18.4 µs     17 µs   9.34 µs  sc  1.08x  ce/sc  1.81x  total   1.97x
+  doubled/bdd/16                              3.7 µs   2.01 µs   2.03 µs  sc  1.84x  ce/sc  0.99x  total   1.82x
+  doubled/bdd/32                              7.8 µs    4.3 µs   4.25 µs  sc  1.81x  ce/sc  1.01x  total   1.84x
+  doubled/bdd/48                             12.8 µs   7.34 µs   6.99 µs  sc  1.75x  ce/sc  1.05x  total   1.83x
+  doubled/bdd/64                               18 µs   10.4 µs   10.4 µs  sc  1.72x  ce/sc  1.01x  total   1.73x
+  doubled/memoised bdd/16                    1.92 µs   1.83 µs   1.83 µs  sc  1.05x  ce/sc  1.00x  total   1.05x
+  doubled/memoised bdd/32                     3.7 µs   3.54 µs   3.44 µs  sc  1.05x  ce/sc  1.03x  total   1.08x
+  doubled/memoised bdd/48                    6.06 µs    5.9 µs   5.58 µs  sc  1.03x  ce/sc  1.06x  total   1.09x
+  doubled/memoised bdd/64                    8.27 µs   8.29 µs   8.21 µs  sc  1.00x  ce/sc  1.01x  total   1.01x
+  pigeonhole/bdd/2                             10 µs   6.18 µs   4.17 µs  sc  1.62x  ce/sc  1.48x  total   2.40x
+  pigeonhole/bdd/3                            106 µs   35.4 µs     19 µs  sc  3.00x  ce/sc  1.86x  total   5.57x
+  pigeonhole/bdd/4                           1.89 ms    270 µs    143 µs  sc  7.00x  ce/sc  1.89x  total  13.24x
+  pigeonhole/bdd/5                           43.4 ms   3.44 ms    1.8 ms  sc 12.63x  ce/sc  1.91x  total  24.13x
+  pigeonhole/memoised bdd/2                   7.2 µs   5.62 µs   4.16 µs  sc  1.28x  ce/sc  1.35x  total   1.73x
+  pigeonhole/memoised bdd/3                  33.8 µs   26.7 µs   17.5 µs  sc  1.26x  ce/sc  1.53x  total   1.93x
+  pigeonhole/memoised bdd/4                   148 µs    122 µs   91.4 µs  sc  1.22x  ce/sc  1.33x  total   1.62x
+  pigeonhole/memoised bdd/5                   744 µs    592 µs    476 µs  sc  1.26x  ce/sc  1.24x  total   1.56x
+  pigeonhole/memoised bdd/6                  3.32 ms   2.95 ms   2.69 ms  sc  1.12x  ce/sc  1.10x  total   1.24x
+  pigeonhole/memoised bdd/7                    16 ms   15.5 ms   12.9 ms  sc  1.03x  ce/sc  1.20x  total   1.24x
+  random 3-cnf/bdd/8                         77.9 µs   32.7 µs   21.4 µs  sc  2.38x  ce/sc  1.53x  total   3.64x
+  random 3-cnf/bdd/16                        1.68 ms    360 µs    178 µs  sc  4.68x  ce/sc  2.03x  total   9.47x
+  random 3-cnf/bdd/24                        47.4 ms   10.9 ms   6.26 ms  sc  4.36x  ce/sc  1.74x  total   7.57x
+  random 3-cnf/memoised bdd/8                38.1 µs   27.4 µs   21.1 µs  sc  1.39x  ce/sc  1.30x  total   1.80x
+  random 3-cnf/memoised bdd/16                306 µs    215 µs    150 µs  sc  1.42x  ce/sc  1.44x  total   2.04x
+  random 3-cnf/memoised bdd/24               5.14 ms   4.06 ms   3.76 ms  sc  1.27x  ce/sc  1.08x  total   1.37x
+  random 3-cnf/memoised bdd/32               80.2 ms   62.7 ms   52.3 ms  sc  1.28x  ce/sc  1.20x  total   1.53x
+  variable ordering/interleaved/4            4.99 µs   4.08 µs   3.75 µs  sc  1.22x  ce/sc  1.09x  total   1.33x
+  variable ordering/interleaved/8            12.6 µs   10.7 µs   9.41 µs  sc  1.17x  ce/sc  1.14x  total   1.33x
+  variable ordering/interleaved/12           23.8 µs   20.4 µs   17.6 µs  sc  1.16x  ce/sc  1.16x  total   1.35x
+  variable ordering/interleaved/16           37.9 µs   33.8 µs   28.4 µs  sc  1.12x  ce/sc  1.19x  total   1.33x
+  variable ordering/separated/4              6.46 µs   5.25 µs    4.7 µs  sc  1.23x  ce/sc  1.12x  total   1.38x
+  variable ordering/separated/8              65.8 µs   55.9 µs   42.5 µs  sc  1.18x  ce/sc  1.32x  total   1.55x
+  variable ordering/separated/12             1.22 ms    935 µs    843 µs  sc  1.31x  ce/sc  1.11x  total   1.45x
+  variable ordering/separated/16             47.1 ms   37.9 ms   31.5 ms  sc  1.24x  ce/sc  1.20x  total   1.49x
+  bdd shortcuts geomean 2.00 min 1.02 max 12.63 median 1.75
+  bdd complement geomean 1.72 min 0.99 max 54.23 median 1.56
+  bdd total geomean 3.45 min 1.30 max 149.29 median 1.84
+  memoised bdd shortcuts geomean 1.18 min 0.99 max 1.42 median 1.21
+  memoised bdd complement geomean 1.25 min 1.00 max 1.81 median 1.24
+  memoised bdd total geomean 1.47 min 1.01 max 2.04 median 1.53
+  interleaved shortcuts geomean 1.17 min 1.12 max 1.22 median 1.17
+  interleaved complement geomean 1.14 min 1.09 max 1.19 median 1.16
+  interleaved total geomean 1.34 min 1.33 max 1.35 median 1.33
+  separated shortcuts geomean 1.24 min 1.18 max 1.31 median 1.24
+  separated complement geomean 1.18 min 1.11 max 1.32 median 1.20
+  separated total geomean 1.47 min 1.38 max 1.55 median 1.49
+
+On the merged base, one round, one after the other: d069731
+--save-baseline m-part-13, then aebff8d m-complement. Geomean by prover:
+memoised bdd 1.48 (0.99, 2.11), bdd 3.58 (1.31, 144), interleaved 1.32,
+separated 1.45: the factors of the two rounds on 94faeb7 hold. Against
+round 2 on 94faeb7: part 13 1.00 (0.92, 1.07), complement 1.02 (0.94,
+1.55: pairs/bdd/16, 24.9 ms there, 16.1 ms here). Raw, m-part-13 ->
+m-complement:
+  pairs/bdd/4                                      7.32 µs    3.86 µs   1.90x
+  pairs/bdd/8                                       140 µs    42.1 µs   3.32x
+  pairs/bdd/12                                     3.31 ms     542 µs   6.11x
+  pairs/bdd/16                                      100 ms    16.1 ms   6.24x
+  pairs/memoised bdd/4                             6.15 µs    4.43 µs   1.39x
+  pairs/memoised bdd/8                             64.4 µs    41.2 µs   1.57x
+  pairs/memoised bdd/12                            1.85 ms    1.27 ms   1.46x
+  pairs/memoised bdd/16                              56 ms    42.7 ms   1.31x
+  contradiction/bdd/4                              2.96 µs    2.09 µs   1.42x
+  contradiction/bdd/8                              5.86 µs    4.35 µs   1.35x
+  contradiction/bdd/12                             8.63 µs     6.4 µs   1.35x
+  contradiction/bdd/16                             11.9 µs    9.08 µs   1.31x
+  contradiction/memoised bdd/4                      3.2 µs    2.32 µs   1.38x
+  contradiction/memoised bdd/8                     6.03 µs     4.4 µs   1.37x
+  contradiction/memoised bdd/12                    9.13 µs     6.4 µs   1.43x
+  contradiction/memoised bdd/16                    12.5 µs    9.19 µs   1.36x
+  excluded-middle/bdd/4                             1.8 µs     950 ns   1.89x
+  excluded-middle/bdd/8                            3.79 µs    2.19 µs   1.73x
+  excluded-middle/bdd/12                           5.72 µs    3.39 µs   1.69x
+  excluded-middle/bdd/16                              8 µs       5 µs   1.60x
+  excluded-middle/memoised bdd/4                   1.88 µs    1.13 µs   1.67x
+  excluded-middle/memoised bdd/8                    3.8 µs    2.27 µs   1.68x
+  excluded-middle/memoised bdd/12                  5.56 µs    3.23 µs   1.72x
+  excluded-middle/memoised bdd/16                  7.85 µs    4.59 µs   1.71x
+  equivalences/bdd/4                               2.78 µs    1.52 µs   1.83x
+  equivalences/bdd/8                               23.2 µs     8.2 µs   2.83x
+  equivalences/bdd/12                               329 µs    24.4 µs  13.49x
+  equivalences/bdd/16                               5.2 ms    36.2 µs 143.58x
+  equivalences/memoised bdd/4                      2.49 µs    1.68 µs   1.49x
+  equivalences/memoised bdd/8                      7.09 µs    4.42 µs   1.60x
+  equivalences/memoised bdd/12                     13.4 µs    6.82 µs   1.97x
+  equivalences/memoised bdd/16                     18.4 µs    9.46 µs   1.95x
+  doubled/bdd/16                                   3.92 µs    2.02 µs   1.94x
+  doubled/bdd/32                                    7.9 µs    4.16 µs   1.90x
+  doubled/bdd/48                                   12.6 µs     7.1 µs   1.77x
+  doubled/bdd/64                                   17.7 µs    10.6 µs   1.67x
+  doubled/memoised bdd/16                          2.08 µs    1.86 µs   1.12x
+  doubled/memoised bdd/32                          3.75 µs    3.45 µs   1.09x
+  doubled/memoised bdd/48                           5.9 µs    5.73 µs   1.03x
+  doubled/memoised bdd/64                          8.43 µs     8.5 µs   0.99x
+  pigeonhole/bdd/2                                 10.2 µs    4.19 µs   2.44x
+  pigeonhole/bdd/3                                  106 µs    18.9 µs   5.60x
+  pigeonhole/bdd/4                                 1.85 ms     141 µs  13.15x
+  pigeonhole/bdd/5                                 43.1 ms    1.79 ms  24.08x
+  pigeonhole/memoised bdd/2                        7.05 µs    4.09 µs   1.73x
+  pigeonhole/memoised bdd/3                          33 µs      17 µs   1.95x
+  pigeonhole/memoised bdd/4                         146 µs    88.7 µs   1.65x
+  pigeonhole/memoised bdd/5                         724 µs     462 µs   1.57x
+  pigeonhole/memoised bdd/6                        3.27 ms    2.71 ms   1.21x
+  pigeonhole/memoised bdd/7                        15.6 ms    13.6 ms   1.14x
+  random 3-cnf/bdd/8                                 79 µs    21.2 µs   3.72x
+  random 3-cnf/bdd/16                              1.67 ms     176 µs   9.48x
+  random 3-cnf/bdd/24                              47.1 ms    6.43 ms   7.32x
+  random 3-cnf/memoised bdd/8                      38.5 µs    20.7 µs   1.86x
+  random 3-cnf/memoised bdd/16                      310 µs     147 µs   2.11x
+  random 3-cnf/memoised bdd/24                     5.13 ms    3.85 ms   1.33x
+  random 3-cnf/memoised bdd/32                     77.2 ms    57.5 ms   1.34x
+  variable ordering/interleaved/4                  4.91 µs    3.83 µs   1.28x
+  variable ordering/interleaved/8                  12.4 µs    9.34 µs   1.33x
+  variable ordering/interleaved/12                 23.1 µs    17.4 µs   1.33x
+  variable ordering/interleaved/16                 37.1 µs    27.8 µs   1.33x
+  variable ordering/separated/4                    6.33 µs    4.63 µs   1.37x
+  variable ordering/separated/8                    64.8 µs    41.3 µs   1.57x
+  variable ordering/separated/12                   1.19 ms     828 µs   1.43x
+  variable ordering/separated/16                   45.2 ms    31.7 ms   1.43x
+  geomean 2.115 n 65 min 0.99 max 143.58
+
+Sudoku: examples/sudoku.rs, release build of d069731 (git archive into a
+scratch dir) and of aebff8d, memoised-bdd, minimal encoding, sat only,
+three runs each, OLD and NEW alternating; the table takes the minimum.
+4x4 = 1004000000000320, easy = the part 10 easy grid:
+  OLD run1 1004000000000320 --in-turn :: memoised-bdd: 0.002545 s, 32388 applications, 8934 nodes built, largest conjunction 362 nodes
+  OLD run1 1004000000000320 :: memoised-bdd: 1.581976 s, 26443757 applications, 1971971 nodes built, largest conjunction 0 nodes
+  OLD run1 easy --in-turn :: memoised-bdd: 3.716191 s, 35256492 applications, 10459251 nodes built, largest conjunction 50696 nodes
+  NEW run1 1004000000000320 --in-turn :: memoised-bdd: 0.002598 s, 27304 applications, 8866 nodes built, largest conjunction 362 nodes
+  NEW run1 1004000000000320 :: memoised-bdd: 1.171719 s, 21728957 applications, 1971831 nodes built, largest conjunction 0 nodes
+  NEW run1 easy --in-turn :: memoised-bdd: 3.443433 s, 33635562 applications, 10458489 nodes built, largest conjunction 50696 nodes
+  OLD run2 1004000000000320 --in-turn :: memoised-bdd: 0.002471 s, 32388 applications, 8934 nodes built, largest conjunction 362 nodes
+  OLD run2 1004000000000320 :: memoised-bdd: 1.541760 s, 26443757 applications, 1971971 nodes built, largest conjunction 0 nodes
+  OLD run2 easy --in-turn :: memoised-bdd: 3.668306 s, 35256492 applications, 10459251 nodes built, largest conjunction 50696 nodes
+  NEW run2 1004000000000320 --in-turn :: memoised-bdd: 0.002177 s, 27304 applications, 8866 nodes built, largest conjunction 362 nodes
+  NEW run2 1004000000000320 :: memoised-bdd: 1.136027 s, 21728957 applications, 1971831 nodes built, largest conjunction 0 nodes
+  NEW run2 easy --in-turn :: memoised-bdd: 3.446607 s, 33635562 applications, 10458489 nodes built, largest conjunction 50696 nodes
+  OLD run3 1004000000000320 --in-turn :: memoised-bdd: 0.002739 s, 32388 applications, 8934 nodes built, largest conjunction 362 nodes
+  OLD run3 1004000000000320 :: memoised-bdd: 1.587083 s, 26443757 applications, 1971971 nodes built, largest conjunction 0 nodes
+  OLD run3 easy --in-turn :: memoised-bdd: 3.922241 s, 35256492 applications, 10459251 nodes built, largest conjunction 50696 nodes
+  NEW run3 1004000000000320 --in-turn :: memoised-bdd: 0.002327 s, 27304 applications, 8866 nodes built, largest conjunction 362 nodes
+  NEW run3 1004000000000320 :: memoised-bdd: 1.183722 s, 21728957 applications, 1971831 nodes built, largest conjunction 0 nodes
+  NEW run3 easy --in-turn :: memoised-bdd: 3.456104 s, 33635562 applications, 10458489 nodes built, largest conjunction 50696 nodes
+#+end_comment
+
+#+begin_comment
+TODO: the branch is local until part 14 is pushed.
+#+end_comment
+
+#+begin_comment
+TODO (Richard): check in Brace, Rudell & Bryant 1990 which edge they keep
+regular. The code keeps the high (then) edge regular, the convention I
+know from CUDD; I could not read the paper itself to confirm that it is
+the paper's rule, so the text below says "the rule we follow" and cites
+the paper for complement edges only.
+#+end_comment
+
+This is the fourteenth part of a blog series about automated theorem
+proving for propositional logic. [[file:bdd.org][Part 7]] built binary decision diagrams,
+and [[file:optimisations.org][part 13]] made them faster with a better hash and a lossy computed
+table. Both left out the classic of BDD packages, /complement edges/, with
+the same excuse: they change the canonical form and every operation on it.
+This part pays that price.
+
+The promise is twofold. A function and its negation share their nodes,
+so a diagram needs up to half as many; and negation, which part 7 did by
+running apply against the false leaf, costs one bit flip. We check both
+claims. The second one holds, and is where most of the speed comes from.
+The first holds on the formulas full of negations, and barely moves the
+others.
+
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-14-complement-edges][=part-14-complement-edges= branch]]
+of the =prop= repository.
+
+* The idea
+
+In part 7, the BDD of $p \Leftrightarrow q$, atoms in that order, has
+three tests: $p$ at the root; below it, when $p$ is true, a test of $q$
+that goes to true when $q$ is true; when $p$ is false, a second test of
+$q$, the other way round. That second test is $\neg q$. The BDD of $p
+\oplus q$, exclusive or, has the same shape with the children of $p$
+swapped. In one arena, the two share their tests of $q$ and $\neg q$, and
+need a root each: four tests, for two functions that are each other's
+negation, built from two sub-diagrams that are each other's negation.
+
+A complement edge is an edge with a bit that says "the negation of the
+node at the end". With it, $\neg q$ is the edge to the node of $q$, bit
+set. The BDD of $p \Leftrightarrow q$ becomes two tests: $p$, whose high
+edge goes to $q$ and whose low edge goes to $q$ negated. And $p \oplus q$
+is the edge to that same node of $p$, bit set. Two tests, for both
+functions.
+
+Three things follow.
+
+- Negation is free: flip the bit of the edge. No node is built, nothing is
+  walked.
+- One leaf is enough. True is the leaf; false is the edge to it, negated.
+- The node count can drop by at most half. A diagram without complement
+  edges has one test per function it meets on the way down; a node with
+  complement edges stands for at most two of those, itself and its
+  negation.
+
+* A canonical form again
+
+Canonicity, the property that makes a BDD worth building, is at risk. Let
+$x ? h : l$ be the test of $x$ with high child $h$ and low child $l$.
+Negating it negates both children:
+
+$$\neg (x ? h : l) \equiv x ? \neg h : \neg l.$$
+
+So one function has two representations: a plain edge to the node
+$(x, \neg h, \neg l)$, and a negated edge to the node $(x, h, l)$. If the
+diagram held both nodes, equivalent formulas could end with different
+edges, and the comparison of edges would no longer decide equivalence.
+
+The fix is a rule that picks one of the two. The rule we follow keeps the
+high edge of every test plain: of $(x, h, l)$ and $(x, \neg h, \neg l)$,
+exactly one has a plain high edge, and that is the node built. When a
+test is asked for with a negated high child, the unique table builds the
+node with both children negated, and hands back the edge to it, negated.
+With one leaf, true, the bottom of every diagram is fixed as well: there
+is no second leaf to be the negation of the first.
+
+Brace, Rudell and Bryant describe complement edges in their paper of
+1990 on the implementation of a BDD package, next to the unique table and
+the computed table of part 7. At the same conference, Minato, Ishiura and
+Yajima put attributes on the edges of a shared BDD.
+
+* Edges in the code
+
+An edge is a node number and a bit, packed in one integer: the number
+shifted left, the low bit for the negation. The leaf is node 0, so true
+is the integer 0 and false the integer 1.
+
+#+SNIPPET: :file lib/bdd.rs :title "Edges"
+
+A test now holds edges, not node numbers, and the unique table maps a test
+to its edge. The leaf is the only node without a test, so the tests start
+at 1:
+
+#+SNIPPET: :file lib/bdd.rs :title "Nodes in an arena"
+
+=make=, the unique table at work, is where the canonical form is kept.
+Equal children give the child, as before; a negated high child turns the
+request around:
+
+#+SNIPPET: :file lib/bdd.rs :title "The unique table"
+
+The smallest case is an atom and its negation: asked for the test of
+$q$ with its children swapped, =make= finds the node of $q$ and hands back
+the edge to it, negated. One node for both:
+
+#+SNIPPET: :file lib/bdd.rs :title "One node for both signs"
+
+* Fewer operations
+
+With negation free, apply needs fewer connectives. Disjunction is a
+negated conjunction of negations, $p \lor q \equiv \neg(\neg p \land \neg
+q)$; implication is $\neg(p \land \neg q)$; equivalence is the negation
+of exclusive or. Apply knows two operations, conjunction and exclusive
+or, and the walk over the formula puts the negations where they go:
+
+#+SNIPPET: :file lib/bdd.rs :title "Connectives"
+
+The two operations get a normal form before the computed table sees a
+pair. Both commute, so the smaller edge goes first and $f \land g$ and $g
+\land f$ share an entry. Exclusive or lets negations through, $\neg f
+\oplus g \equiv \neg(f \oplus g)$, so its operands are stripped of their
+bits and the result carries them: the four pairs $f \oplus g$, $\neg f
+\oplus g$, $f \oplus \neg g$ and $\neg f \oplus \neg g$ are one entry.
+Before any of that, the pairs a leaf or a single node settles are
+decided on the spot: $f \land \bot$, $f \land \top$, $f \land f$, $f
+\land \neg f$, and their counterparts for exclusive or.
+
+#+SNIPPET: :file lib/bdd.rs :title "Logical operations"
+
+The computed table is the one of part 13, its entries edges instead of
+nodes; it doubles its slots by node number, as before, so that the two
+versions have tables of the same size. Apply keeps the shape of part 7,
+pending pairs on a stack of frames. Each frame now remembers whether its
+result is to be negated, from the normal form, and the negation is
+applied as the node comes back:
+
+#+SNIPPET: :file lib/bdd.rs :title "Apply"
+
+#+begin_rust
+The leaf is the node with no test, and =level_of= puts it after every
+atom, at =usize::MAX=. =expand= takes the smaller level of its two
+edges without asking whether both are leaves: the normal form has
+already decided every pair with a leaf in it, so the case cannot come up,
+and nothing has to be written for it. The crate's lints forbid
+=unreachable!=; this way there is no unreachable branch to write.
+#+end_rust
+
+A path to a leaf, the model or the counterexample of part 7, follows the
+cofactors, which carry the negations down: at each test, the children
+are the node's own, negated if the edge into the node was. The rest of
+the walk is unchanged: go low unless low is the leaf to avoid.
+
+* Shortcuts first
+
+Some of the shortcuts of the normal form owe nothing to complement edges:
+$f \land \bot$ is $\bot$, $f \land f$ is $f$, whatever the
+representation. Part 7's apply did not take them; it expanded until both
+operands were leaves. To know what the complement edges themselves buy,
+the shortcuts went in first, on part 13's representation, as a commit of
+their own: each connective decided at once when a leaf or two equal
+operands settle it, and the commutative ones keyed by the smaller node
+first. The diagrams built are the same, node for node; only the work to
+build them changes.
+
+So there are three versions to compare: part 13, part 13 with the
+shortcuts, and complement edges, which include the shortcuts.
+
+* What it saves
+
+** Tests
+
+First the claim about size. The table counts the tests both questions
+build, intermediate diagrams included, for the memoised BDD; the last
+column is the size of the formula's final BDD.
+
+#+attr_html: :class syntax-table
+| Family            | $n$ |  Part 13 | Complement edges | Factor | Final BDD, part 13 | Final BDD |
+|-------------------+-----+----------+------------------+--------+--------------------+-----------|
+| pairs             |  16 |  264 702 |          264 702 |  1.00× |            131 070 |   131 070 |
+| contradiction     |  16 |      100 |               98 |  1.02× |                  0 |         0 |
+| excluded middle   |  16 |       64 |               32 |  2.00× |                  0 |         0 |
+| equivalences      |  16 |      332 |              188 |  1.77× |                 31 |        16 |
+| doubled           |  64 |        2 |                2 |  1.00× |                  1 |         1 |
+| pigeonhole        |   7 |  148 396 |          147 886 |  1.00× |                  0 |         0 |
+| random 3-CNF      |  16 |    3 474 |            3 418 |  1.02× |                 69 |        67 |
+| random 3-CNF      |  32 |  303 978 |          303 894 |  1.00× |                329 |       329 |
+| ordering, separated |  16 |  393 210 |          393 210 |  1.00× |            131 070 |   131 070 |
+
+A final BDD of 0 tests is a leaf: the formula is valid or unsatisfiable.
+The factor is part 13's count divided by the new one; the bound says it
+can never pass 2×.
+
+The halving shows up where the formulas are made of negations. The
+excluded middle, $(p_0 \lor \neg p_0) \land \dots$, built a test for each
+$p_i$ and one for each $\neg p_i$; now one per atom, exactly half. The
+chain of equivalences, $p_0 \Leftrightarrow p_1 \Leftrightarrow \dots$,
+is the $p \Leftrightarrow q$ of the first section, repeated: its BDD
+falls from $2n - 1$ tests to $n$, and the tests built on the way from 332
+to 188 at 16 atoms.
+
+Everywhere else, the saving is in the noise. The pairs, $(q_0 \lor r_0)
+\land \dots$, and the ordering example of part 7 have no negation at all,
+and a node is never met with both signs: the counts do not move. The
+pigeonhole and the random 3-CNF have negated atoms in their clauses, but
+the functions met on the way down are rarely each other's negation: 0.3%
+fewer tests for the pigeons at 7, 84 fewer out of 304 000 for the random
+3-CNF at 32. Complement edges halve the diagram of a function that
+contains its own negation, and only that.
+
+** Applications
+
+The work, counted in applications, one per pair apply is asked to
+combine, both questions:
+
+#+attr_html: :class syntax-table
+| Family          | $n$ | Prover       |   Part 13 | Shortcuts | Complement edges |
+|-----------------+-----+--------------+-----------+-----------+------------------|
+| pairs           |  16 | memoised BDD |   861 650 |   557 146 |          559 922 |
+| contradiction   |  16 | memoised BDD |       396 |       140 |              130 |
+| excluded middle |  16 | memoised BDD |       222 |       222 |               62 |
+| equivalences    |  16 | memoised BDD |       798 |       694 |              342 |
+| doubled         |  64 | memoised BDD |       258 |       254 |              254 |
+| pigeonhole      |   7 | memoised BDD |   556 762 |   494 182 |          492 950 |
+| random 3-CNF    |  32 | memoised BDD | 2 109 334 | 1 526 878 |        1 525 938 |
+| pairs           |  16 | BDD          | 6 291 638 | 1 327 122 |        1 327 122 |
+| equivalences    |  16 | BDD          |   524 242 |   265 158 |            6 074 |
+| doubled         |  64 | BDD          |       762 |       254 |              254 |
+| pigeonhole      |   5 | BDD          | 4 523 020 |   325 392 |          324 162 |
+| random 3-CNF    |  24 | BDD          | 4 703 430 |   905 802 |          881 950 |
+
+The shortcuts do most of the saving: 35% of the memoised BDD's pairs at
+16 pairs, 28% for the random 3-CNF at 32, and on the plain BDD, which
+expanded the same trivial pairs again and again, a factor of 14 on the
+pigeons. Complement edges add little to that, and on the pairs, which
+have no negation, the memoised count even grows by half a percent: a
+disjunction is now a conjunction of negations, its pairs have other keys,
+and presumably collide differently in the lossy cache. Where complement edges count is
+negation. The excluded middle drops from 222 applications to 62, since
+$p \lor \neg p$ is now $\neg(\neg p \land p)$, a pair whose second
+edge is the negation of the first, decided at once.
+
+The equivalences need a closer look. =<=>= associates to the left, so
+the chain is built one atom at a time, $G_k = G_{k-1} \Leftrightarrow
+p_k$, and the atoms are ordered by name: =p0 p1 p10 p11 ... p15 p2 ...
+p9=. When $p_{10}$ joins the chain, its test goes above every atom from
+$p_2$ to $p_9$. Apply walks down to its level and finds, on one side, the
+rest of the chain, and on the other, $p_{10}$ false or true: the pairs
+$(G, \bot)$ and $(G, \top)$, where $G$ is a sub-diagram that tests
+$p_2$ to $p_9$. One of the two is $G$ itself, the other its negation.
+In part 13 that negation was an apply of its own, a walk over every path
+of $G$; with complement edges, it is a bit flip, and the normal form
+returns it on the spot. That is where the plain BDD's 265 158
+applications become 6 074.
+
+With the atoms named =p00= to =p15=, so that the order by name is the
+formula's, no atom ever goes above the chain, and the story is different:
+the plain BDD's applications for one question only halve, 262 121 to
+131 053 at 16 atoms, and still double with every atom. A node of the
+chain and its negation are now one node, so each test meets the same
+pair twice where it met two pairs, and without a computed table it
+expands both. Part 7's diagnosis stands: apply forgets. The memoised BDD
+goes from 527 applications to 255.
+
+** Time
+
+Times for both questions, from the construction of the prover, as in
+part 13: the largest size each prover runs at, for each family. The
+factors divide the time before by the time after, so 2× is twice as
+fast; the last column compares part 13 with complement edges.
+
+#+attr_html: :class syntax-table
+| Family              | $n$ | Prover       | Part 13 | Shortcuts | Complement edges | Shortcuts | Complement | Together |
+|---------------------+-----+--------------+---------+-----------+------------------+-----------+------------+----------|
+| pairs               |  16 | memoised BDD | 56.8 ms |   41.8 ms |          38.6 ms |     1.36× |      1.08× |    1.47× |
+| contradiction       |  16 | memoised BDD | 12.1 µs |   9.45 µs |          9.27 µs |     1.28× |      1.02× |    1.31× |
+| excluded middle     |  16 | memoised BDD | 7.53 µs |   7.06 µs |          4.62 µs |     1.07× |      1.53× |    1.63× |
+| equivalences        |  16 | memoised BDD | 18.4 µs |   17.0 µs |          9.34 µs |     1.08× |      1.81× |    1.97× |
+| doubled             |  64 | memoised BDD | 8.27 µs |   8.29 µs |          8.21 µs |     1.00× |      1.01× |    1.01× |
+| pigeonhole          |   7 | memoised BDD |   16 ms |   15.5 ms |          12.9 ms |     1.03× |      1.20× |    1.24× |
+| random 3-CNF        |  32 | memoised BDD | 80.2 ms |   62.7 ms |          52.3 ms |     1.28× |      1.20× |    1.53× |
+| ordering, separated |  16 | memoised BDD | 47.1 ms |   37.9 ms |          31.5 ms |     1.24× |      1.20× |    1.49× |
+| pairs               |  16 | BDD          | 91.7 ms |   33.3 ms |          24.9 ms |     2.76× |      1.34× |    3.68× |
+| equivalences        |  16 | BDD          | 5.19 ms |   1.88 ms |          34.8 µs |     2.75× |       54×  |     149× |
+| doubled             |  64 | BDD          |   18 µs |   10.4 µs |          10.4 µs |     1.72× |      1.01× |    1.73× |
+| pigeonhole          |   5 | BDD          | 43.4 ms |   3.44 ms |           1.8 ms |     12.6× |      1.91× |    24.1× |
+| random 3-CNF        |  24 | BDD          | 47.4 ms |   10.9 ms |          6.26 ms |     4.36× |      1.74× |    7.57× |
+
+Over the 30 measurements of the memoised BDD, every family and size, the
+two changes together make it 1.47× faster in geometric mean, from 1.01×
+to 2.04×; complement edges alone, on top of the shortcuts, 1.25×, from
+1.00× to 1.81×. The plain BDD gains 3.45× in geometric mean, from 1.30×
+to 149×: 2.00× from the shortcuts, 1.72× from complement edges. The
+=variable ordering= runs, which use the memoised BDD, gain 1.33×
+interleaved and 1.47× separated. Measured once more on the code of
+parts 9 to 12 merged in, the factors hold: 1.48× for the memoised BDD,
+3.58× for the plain one.
+
+Part of the gain is not in the counts. On the pairs and the ordering
+example, complement edges build the same nodes with the same number of
+applications, and the memoised BDD is still 1.02× to 1.32× faster; the
+plain BDD on the pigeons makes as many applications as with the
+shortcuts alone, and is 1.9× faster. Each application costs less: the
+inner loop matches on two operations instead of four, and finds the
+level of a pair without building an iterator. We did not profile, and
+cannot say which of these matters.
+
+** Sudoku
+
+The largest BDDs of the series are those of the Sudoku grids of
+[[file:sudoku-faster.org][part 10]], with the minimal encoding and the
+atoms ordered by name. The example of part 10 solves a grid with the
+memoised BDD and counts its work; each version ran three times, and the
+table gives the fastest run. The comparison is part 13 against
+complement edges, the shortcuts included.
+
+#+attr_html: :class syntax-table
+| Grid      | Conjunctions |    Tests, part 13 | Tests, part 14 | Largest BDD | Part 13 | Part 14 | Factor |
+|-----------+--------------+-------------------+----------------+-------------+---------+---------+--------|
+| 4×4       | as written   |         1 971 971 |      1 971 831 |           — |  1.54 s |  1.14 s |  1.36× |
+| 4×4       | in turn      |             8 934 |          8 866 |         362 | 2.47 ms | 2.18 ms |  1.13× |
+| easy 9×9  | in turn      |        10 459 251 |     10 458 489 |      50 696 |  3.67 s |  3.44 s |  1.07× |
+
+The tests are those built on the way, every intermediate BDD included;
+the largest BDD is the same in both versions. The grids are clauses,
+conjoined, and the functions met on the way are rarely each other's
+negations: complement edges save 762 tests out of ten million on the
+easy grid. Its 7% of time follow the 5% fewer applications rather than
+any saving of nodes. Part 10's 8.6 s for the same grid predate part 13's
+hash and cache.
+
+** Where it does not pay
+
+The halving of the diagram, the selling point, did not happen on any
+family but the two built on negations. The large diagrams of this series,
+the pairs, the pigeons, the random 3-CNF, the separated ordering and the
+Sudoku grids, keep their size to within 0.3%. Memory is the usual argument for complement
+edges, and on these formulas they save none.
+
+The doubled formula gains nothing: it is one conjunction of a formula
+with itself after another, which the shortcuts already decide, and no
+negation. The contradiction gains 2% to 9% over the shortcuts, within a
+few points of the noise.
+
+The price is in the code. Every function that reads a child must carry
+the sign of the edge it came in by: the cofactors, the path to a leaf,
+the count of the nodes. Forgetting it in one place gives a diagram that
+is still well formed and answers wrongly, which is why the evaluation of
+the BDD on every row is a property test of its own. The rule of the
+canonical form lives in =make= alone, and the tests above are what keep
+it honest.
+
+* Testing in Rust
+
+This section covers the tests of this part. It is neither compulsory nor
+exhaustive.
+
+The canonicity test of part 7 holds unchanged, edges in place of nodes:
+two formulas get the same edge exactly when they agree on every row of
+the truth table. It is the test that would catch a wrong rule in =make=.
+
+#+SNIPPET: :file lib/bdd.rs :title "Canonicity"
+
+The new properties come with it. A negation is the edge of its operand,
+bit flipped, and builds nothing:
+
+#+SNIPPET: :file lib/bdd.rs :title "Negation is a bit"
+
+The bound on the saving is a property too. The size of the BDD without
+complement edges can be read off the one with them: walk down, carrying
+the negations, and count the distinct edges met, each sign a function of
+its own. It is never smaller than the count of nodes, and never more
+than twice it:
+
+#+SNIPPET: :file lib/bdd.rs :title "At most half"
+
+Further property tests check that no node has a negated high edge, and
+that walking the BDD down a row gives the formula's value on that row.
+The integration tests of part 7 still pass: both provers agree with the
+proposition set and with the truth table, evidence included. The counts
+of work they pinned have changed, and the new ones are pinned against
+part 13's:
+
+#+SNIPPET: :file tests/bdd.rs :title "Fewer tests"
+
+* What next
+
+With complement edges, our BDD has the three devices this series takes
+from Brace, Rudell and Bryant: the unique table, the computed table and
+complemented edges. BDD packages build every operation from
+one, if-then-else on three diagrams, with a normal form for the triples of
+the same kind as the one above for pairs; two binary operations were
+enough for the connectives of our formulas, and kept the apply of part 7.
+
+What none of this touches is the order of the atoms. The pairs keep their
+131 070 tests, the random 3-CNF its 304 000 intermediate ones, because
+the order by name is a poor one, and no representation of the same
+diagram changes its size. Packages reorder the atoms as the diagram
+grows.
+
+* References
+
+- Karl S. Brace, Richard L. Rudell and Randal E. Bryant, [[https://doi.org/10.1145/123186.123222][/Efficient implementation of a BDD package/]], DAC 1990, pp. 40–45. Complement edges, with the unique table and the computed table.
+- Shin-ichi Minato, Nagisa Ishiura and Shuzo Yajima, [[https://doi.org/10.1145/123186.123225][/Shared binary decision diagram with attributed edges for efficient Boolean function manipulation/]], DAC 1990, pp. 52–57. Edges that carry attributes, at the same conference: one arena shared by many functions.
+- Randal E. Bryant, [[https://doi.org/10.1109/TC.1986.1676819][/Graph-Based Algorithms for Boolean Function Manipulation/]], IEEE Transactions on Computers C-35(8), 1986, pp. 677–691. Reduced ordered BDDs and their algorithms.
+- Randal E. Bryant, [[https://doi.org/10.1145/136035.136043][/Symbolic Boolean manipulation with ordered binary-decision diagrams/]], ACM Computing Surveys 24(3), 1992, pp. 293–318. The survey: variable orders, applications, and the refinements of the packages.
+- Donald E. Knuth, /The Art of Computer Programming, Volume 4A: Combinatorial Algorithms, Part 1/, Addison-Wesley, 2011. Section 7.1.4 on BDDs.
