@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-22 Tue 10:39 -->
+<!-- 2026-12-22 Tue 11:18 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Normal forms</title>
@@ -290,7 +290,7 @@ Computing both results together is what lets the rules for \(\Leftrightarrow\)
 convert each operand once, as the next section shows.
 </p>
 
-<div class="rust" id="org0130e33">
+<div class="rust" id="org6de1505">
 <p>
 The conversion is <code>TryFrom&lt;&amp;PropFormula&gt;</code> and returns an error, <code>TooLarge</code>,
 past <code>Nnf::MAX_SIZE</code> (\(2^{20}\)) nodes. The size is the size of the tree,
@@ -310,7 +310,7 @@ negated. The conversion builds the two results of an operand once, and the
 nodes above point to them. Where the tree had copies, the NNF is a graph.
 </p>
 
-<div class="rust" id="orge8f2aef">
+<div class="rust" id="org51b51c4">
 <p>
 <a href="syntax.html#rust-box">Part 1</a> stored the operands of a formula in a <a href="https://doc.rust-lang.org/std/boxed/struct.Box.html"><code>Box</code></a> and left a point to
 revisit. A <code>Box</code> owns what it points to, so <a href="https://doc.rust-lang.org/std/clone/trait.Clone.html#tymethod.clone"><code>clone</code></a> copies the whole tree,
@@ -567,7 +567,7 @@ setting its literals true. This is very much the basic tableaux method
 introduced in the <a href="tableaux.html">next part</a>.
 </p>
 
-<div class="rust" id="orga10808b">
+<div class="rust" id="orgae2b33c">
 <p>
 <code>BTreeSet&lt;BTreeSet&lt;Literal&gt;&gt;</code> makes duplicates vanish and keeps the same
 order on every run. <code>Signed</code> compares its value before its sign, so that a literal and

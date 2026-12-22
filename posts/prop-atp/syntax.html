@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-22 Tue 10:39 -->
+<!-- 2026-12-22 Tue 11:18 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Syntax, parsing and pretty-printing</title>
@@ -319,7 +319,7 @@ where
 What an identifier is, <a href="#org40dc8d3">the lexer</a> decides.
 </p>
 
-<div class="rust" id="org9988725">
+<div class="rust" id="org3f66436">
 <p>
 <code>atom</code> panics on any other name; <code>try_atom</code> returns an error, for names
 that come from input.
@@ -800,7 +800,7 @@ pub fn iff(lhs: Self, rhs: Self) -&gt; Self {
 </div>
 </details>
 
-<div class="rust" id="org290da55">
+<div class="rust" id="org9ca531f">
 <p>
 The parser calls the <code>try_</code> versions of the constructors, which return an
 error instead of panicking. It also refuses to nest deeper than
@@ -903,7 +903,7 @@ fn operand(f: &amp;mut fmt::Formatter&lt;'_&gt;, formula: &amp;PropFormula, min:
 </div>
 </details>
 
-<div class="rust" id="org3902ea5">
+<div class="rust" id="org01a9c86">
 <p>
 Printing implements the standard <code>Display</code> trait. Its <code>fmt::Result</code> only
 carries the errors of the formatter: printing has no error case of its own.
