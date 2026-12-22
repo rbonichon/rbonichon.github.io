@@ -99,7 +99,7 @@ Resolution refutes $\neg f$ too, but from the other normal form, the
 when a contradiction follows from them, and resolution looks for one by
 deriving their consequences.
 
-The [[file:normal-forms.org::#decision-procedures][simplified CNF]] already decides validity, without any
+[[file:normal-forms.org::#decision-procedures][Simplified CNF]] already decides validity, without any
 search. Its trouble is size. The CNF of
 $(p_0 \land q_0) \lor \dots \lor (p_{n-1} \land q_{n-1})$ has $2^n$ clauses,
 and distribution builds them all before simplification looks at any. The
