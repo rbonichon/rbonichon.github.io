@@ -503,8 +503,7 @@ leaf. This part makes them faster, in the order a BDD package would: a
 cheaper hash, a computed table that forgets, and then the classic that
 part 7 left out, /complement edges/.
 
-The first two are small changes, made alongside the [[file:optimisations.org][easy speed-ups]] of
-part 13 and measured as those were, each against the shootout of
+The first two are small changes, made alongside the [[file:optimisations.org][easy speed-ups]] and measured as those were, each against the shootout of
 [[file:shootout.org][part 8]]. Complement edges are not small: they change the canonical form
 and every operation on it. Their promise is twofold. A function and its
 negation share their nodes, so a diagram needs up to half as many; and

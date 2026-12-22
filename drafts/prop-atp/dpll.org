@@ -109,7 +109,7 @@ TODO: the branch is local until part 6 is pushed.
 * Davis–Putnam
 
 Davis–Putnam answers one question: does a set of clauses, the
-[[file:resolution.org][clause form]] of part 5, have a model? That question is about every atom at
+[[file:resolution.org][clause form]], have a model? That question is about every atom at
 once. The idea of the procedure is to take the atoms away one by one, each
 time replacing the set by a smaller one, over one atom less, that has a
 model exactly when the old one has.
@@ -309,7 +309,7 @@ pure-literal rules, and replaced elimination by a /splitting rule/.
 
 ** From truth tables to DPLL
 
-The [[file:truth-tables.org][truth table]] of part 2 decides a formula by trying every valuation of its atoms, one
+The [[file:truth-tables.org][truth table]] decides a formula by trying every valuation of its atoms, one
 row at a time. Most rows are lost causes long before they are complete. In
 the clauses $\neg p \lor q$ and $\neg p \lor \neg q$, making $p$ and $q$
 true falsifies the second clause, whatever the other atoms are. The truth

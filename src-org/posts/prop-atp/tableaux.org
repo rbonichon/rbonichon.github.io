@@ -249,7 +249,7 @@ sides, and the left one is expanded first.
 
 ** The prover
 
-=Tableaux= implements the [[file:truth-tables.org::#prover][=Prover= trait]] of part 2. =sat= grows the
+=Tableaux= implements the [[file:truth-tables.org::#prover][=Prover= trait]]. =sat= grows the
 tableau of $\mathsf{T}\,f$, and =prove= the tableau of $\mathsf{F}\,f$. An
 open branch is the evidence, and its literals give a model or a
 counterexample. The atoms it does not mention can take any value; the code

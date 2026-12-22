@@ -103,7 +103,7 @@ deriving their consequences.
 search. Its trouble is size. The CNF of
 $(p_0 \land q_0) \lor \dots \lor (p_{n-1} \land q_{n-1})$ has $2^n$ clauses,
 and distribution builds them all before simplification looks at any. The
-[[file:tableaux.org::#through-dnf][first tableau]] of part 4 has the same trouble on the other side: it
+[[file:tableaux.org::#through-dnf][tableau through the DNF]] has the same trouble on the other side: it
 builds the whole DNF before it closes a single branch.
 
 * Clause form without the blow-up
@@ -157,7 +157,7 @@ value of $g$, and the unit clause forces $x_f$ to be true.
 
 To prove $f$ valid, we refute $\neg f$. Its clause form has the same
 definitions, and the unit clause $\neg x_f$ instead of $x_f$. As with the
-[[file:tableaux.org::#signed][signs]] of part 4, nothing negates $f$ itself.
+[[file:tableaux.org::#signed][signs]], nothing negates $f$ itself.
 
 ** Fresh atoms
 
@@ -187,7 +187,7 @@ The prover compares atoms far more often than it prints them, so the clause
 form numbers them. An =AtomId= is an index into an =AtomTable=, which keeps
 the names: the atoms of the formula first, in sorted order, then the fresh
 ones in the order the conversion makes them. A literal signs an =AtomId=, as
-the [[file:normal-forms.org::#literals][literals]] of part 3 sign a name, and a clause is a sorted set of
+the [[file:normal-forms.org::#literals][literals]] sign a name, and a clause is a sorted set of
 literals.
 
 #+SNIPPET: :file lib/clause_form.rs :title "Clause form"
@@ -355,7 +355,7 @@ given clause meets.
 A clause holding an atom and its opposite, $p \lor \neg p \lor C$, is true
 under every valuation. It agrees with everything and helps derive nothing,
 least of all the empty clause, so the loop
-drops it when its turn comes, as the [[file:normal-forms.org::#simplification][simplification]] of part 3 drops it
+drops it when its turn comes, as the [[file:normal-forms.org::#simplification][simplification]] drops it
 from a CNF.
 
 ** Subsumption
