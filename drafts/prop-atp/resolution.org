@@ -244,20 +244,66 @@ The four clauses over $p$ and $q$ rule out the four rows of the truth table,
 one each, so they have no model. No two of them resolve into the empty
 clause, but three steps get there:
 
-#+begin_example
-1. p \/ q
-2. ~p \/ q
-3. p \/ ~q
-4. ~p \/ ~q
-5. q            1 and 2, on p
-6. ~q           3 and 4, on p
-7. (empty)      5 and 6, on q
-#+end_example
+#+begin_export html
+<figure class="derivation">
+<svg viewBox="0 0 540 126" role="img" aria-label="A resolution refutation drawn as a tree: p or q, not p or q, p or not q, not p or not q at the top; resolving the first two on p gives q, the last two give not q; q and not q give the empty clause, drawn as falsum. Beside each clause, a two by two truth table of p and q with the valuations it rules out filled in: one each at the top, two for q and not q, all four for the empty clause.">
+  <text x="76.2" y="30" text-anchor="end"><tspan font-style="italic">p</tspan> ∨ <tspan font-style="italic">q</tspan></text>
+  <rect class="out" x="82.2" y="27.0" width="8" height="8"/>
+  <rect class="in" x="82.2" y="17.5" width="8" height="8"/>
+  <rect class="in" x="91.8" y="27.0" width="8" height="8"/>
+  <rect class="in" x="91.8" y="17.5" width="8" height="8"/>
+  <text x="199.9" y="30" text-anchor="end">¬<tspan font-style="italic">p</tspan> ∨ <tspan font-style="italic">q</tspan></text>
+  <rect class="in" x="205.9" y="27.0" width="8" height="8"/>
+  <rect class="in" x="205.9" y="17.5" width="8" height="8"/>
+  <rect class="out" x="215.4" y="27.0" width="8" height="8"/>
+  <rect class="in" x="215.4" y="17.5" width="8" height="8"/>
+  <text x="339.8" y="30" text-anchor="end"><tspan font-style="italic">p</tspan> ∨ ¬<tspan font-style="italic">q</tspan></text>
+  <rect class="in" x="345.8" y="27.0" width="8" height="8"/>
+  <rect class="out" x="345.8" y="17.5" width="8" height="8"/>
+  <rect class="in" x="355.3" y="27.0" width="8" height="8"/>
+  <rect class="in" x="355.3" y="17.5" width="8" height="8"/>
+  <text x="463.4" y="30" text-anchor="end">¬<tspan font-style="italic">p</tspan> ∨ ¬<tspan font-style="italic">q</tspan></text>
+  <rect class="in" x="469.4" y="27.0" width="8" height="8"/>
+  <rect class="in" x="469.4" y="17.5" width="8" height="8"/>
+  <rect class="in" x="478.9" y="27.0" width="8" height="8"/>
+  <rect class="out" x="478.9" y="17.5" width="8" height="8"/>
+  <line x1="25" y1="46" x2="235" y2="46"/>
+  <text class="on" x="241" y="50">p</text>
+  <line x1="285" y1="46" x2="495" y2="46"/>
+  <text class="on" x="501" y="50">p</text>
+  <text x="121.9" y="72" text-anchor="end"><tspan font-style="italic">q</tspan></text>
+  <rect class="out" x="127.9" y="69.0" width="8" height="8"/>
+  <rect class="in" x="127.9" y="59.5" width="8" height="8"/>
+  <rect class="out" x="137.4" y="69.0" width="8" height="8"/>
+  <rect class="in" x="137.4" y="59.5" width="8" height="8"/>
+  <text x="385.4" y="72" text-anchor="end">¬<tspan font-style="italic">q</tspan></text>
+  <rect class="in" x="391.4" y="69.0" width="8" height="8"/>
+  <rect class="out" x="391.4" y="59.5" width="8" height="8"/>
+  <rect class="in" x="400.9" y="69.0" width="8" height="8"/>
+  <rect class="out" x="400.9" y="59.5" width="8" height="8"/>
+  <line x1="95" y1="88" x2="425" y2="88"/>
+  <text class="on" x="431" y="92">q</text>
+  <text x="254.2" y="114" text-anchor="end">⊥</text>
+  <rect class="out" x="260.2" y="111.0" width="8" height="8"/>
+  <rect class="out" x="260.2" y="101.5" width="8" height="8"/>
+  <rect class="out" x="269.8" y="111.0" width="8" height="8"/>
+  <rect class="out" x="269.8" y="101.5" width="8" height="8"/>
+</svg>
+</figure>
+#+end_export
 
-Clause 5 says that $q$ must hold whatever $p$ is, and clause 6 that it must
-not: together, the four clauses ask too much. A refutation is a tree like
-this one, with the input clauses at its leaves and the empty clause at its
-root. The provers below search for one.
+Each bar is one step, and the atom at its end is the one resolved on. Next
+to each clause, a small truth table of $p$ and $q$ ($p$ false on the left,
+$q$ false at the bottom) has the valuations it rules out filled in. Each
+input clause rules out one row of the truth table; $q$, from the first two,
+rules out the two where $q$ is false, whatever $p$ is, and $\neg q$ the
+other two. A resolvent never rules out a valuation that its two parents
+leave open, which is why it follows from them; resolution only gathers
+what they already rule out, until the empty clause, drawn $\bot$, rules
+out everything.
+
+A refutation is a tree like this one, with the input clauses at its leaves
+and the empty clause at its root. The provers below search for one.
 
 Conversely, when a set of clauses has no model, resolution derives the
 empty clause from it. The rule is /refutation complete/, a result of the
