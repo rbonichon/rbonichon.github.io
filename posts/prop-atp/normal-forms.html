@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-22 Tue 11:18 -->
+<!-- 2026-12-22 Tue 16:48 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Normal forms</title>
@@ -78,9 +78,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-3-normal-forms"><code>part-3-normal-forms</code> branch</a>
 of the <code>prop</code> repository.
 </p>
-<div id="outline-container-org85f030b" class="outline-2">
-<h2 id="org85f030b">Normal form</h2>
-<div class="outline-text-2" id="text-org85f030b">
+<div id="outline-container-orgb7e96c3" class="outline-2">
+<h2 id="orgb7e96c3">Normal form</h2>
+<div class="outline-text-2" id="text-orgb7e96c3">
 <p>
 A normal form is a restricted shape such that every formula has an
 equivalent formula of that shape. Each shape here is also what some
@@ -90,14 +90,13 @@ equivalent DNFs and CNFs.
 </p>
 
 <p>
-This first definition might be somewhat abstract. Let's get into a concrete
-normal form definition.
+Negation normal form comes first, since the other two start from it.
 </p>
 </div>
 </div>
-<div id="outline-container-org3521f92" class="outline-2">
-<h2 id="org3521f92">Negation Normal Form (NNF)</h2>
-<div class="outline-text-2" id="text-org3521f92">
+<div id="outline-container-org1e997ff" class="outline-2">
+<h2 id="org1e997ff">Negation Normal Form (NNF)</h2>
+<div class="outline-text-2" id="text-org1e997ff">
 <p>
 A negation normal form of a formula is an equivalent formula built from
 literals with \(\land\) and \(\lor\) only, so negation applies only to atoms. We
@@ -290,7 +289,7 @@ Computing both results together is what lets the rules for \(\Leftrightarrow\)
 convert each operand once, as the next section shows.
 </p>
 
-<div class="rust" id="org6de1505">
+<div class="rust" id="orga24ba76">
 <p>
 The conversion is <code>TryFrom&lt;&amp;PropFormula&gt;</code> and returns an error, <code>TooLarge</code>,
 past <code>Nnf::MAX_SIZE</code> (\(2^{20}\)) nodes. The size is the size of the tree,
@@ -310,7 +309,7 @@ negated. The conversion builds the two results of an operand once, and the
 nodes above point to them. Where the tree had copies, the NNF is a graph.
 </p>
 
-<div class="rust" id="org51b51c4">
+<div class="rust" id="orga25c64d">
 <p>
 <a href="syntax.html#rust-box">Part 1</a> stored the operands of a formula in a <a href="https://doc.rust-lang.org/std/boxed/struct.Box.html"><code>Box</code></a> and left a point to
 revisit. A <code>Box</code> owns what it points to, so <a href="https://doc.rust-lang.org/std/clone/trait.Clone.html#tymethod.clone"><code>clone</code></a> copies the whole tree,
@@ -379,18 +378,18 @@ once per path, which is why <code>Nnf::MAX_SIZE</code> counts the size of the tr
 </div>
 </div>
 </div>
-<div id="outline-container-org1531e6a" class="outline-2">
-<h2 id="org1531e6a">Disjunctive Normal Form (DNF)</h2>
-<div class="outline-text-2" id="text-org1531e6a">
+<div id="outline-container-dnf" class="outline-2">
+<h2 id="dnf">Disjunctive Normal Form (DNF)</h2>
+<div class="outline-text-2" id="text-dnf">
 <p>
 A <i>disjunctive</i> normal form of a formula is an equivalent formula of the form
 \(\bigvee_{i}\bigwedge_{j} L_{ij}\), where each \(L_{ij}\) is a literal. It is a
 disjunction of conjunctions.
 </p>
 </div>
-<div id="outline-container-org6eca510" class="outline-3">
-<h3 id="org6eca510">From the truth table</h3>
-<div class="outline-text-3" id="text-org6eca510">
+<div id="outline-container-orge152bca" class="outline-3">
+<h3 id="orge152bca">From the truth table</h3>
+<div class="outline-text-3" id="text-orge152bca">
 <p>
 We already have a DNF at hand: the truth table gives one. Each row where the formula is true gives a
 conjunction of literals, one per atom, with \(p\) when the row gives it 1 and
@@ -563,11 +562,11 @@ fn minimal(sets: BTreeSet&lt;Literals&gt;) -&gt; BTreeSet&lt;Literals&gt; {
 <p>
 Once simplified, a DNF with no conjunction left is the empty disjunction,
 which is false, so the formula is unsatisfiable. Any conjunction left gives models,
-setting its literals true. This is very much the basic tableaux method
+setting its literals true. This is the basic tableau method
 introduced in the <a href="tableaux.html">next part</a>.
 </p>
 
-<div class="rust" id="orgae2b33c">
+<div class="rust" id="orgd0e758c">
 <p>
 <code>BTreeSet&lt;BTreeSet&lt;Literal&gt;&gt;</code> makes duplicates vanish and keeps the same
 order on every run. <code>Signed</code> compares its value before its sign, so that a literal and
@@ -575,8 +574,7 @@ its opposite are neighbours in a set, and <code>complementary</code> only compar
 neighbours. <code>minimal</code> compares each set only with the smaller ones, found by
 sorting the sets by size. That is quadratic in the worst case, and costs no
 comparison at all when every set has the same size. With it, simplification is
-Harrison's <code>simpdnf</code> in full, from §2.6 of his <a href="https://www.cl.cam.ac.uk/~jrh13/atp/">Handbook of Practical Logic and
-Automated Reasoning</a>.
+Harrison's <code>simpdnf</code> in full <a class="cite" href="#ref-harrison2009">(2009, §2.6)</a>.
 </p>
 
 </div>
@@ -629,7 +627,7 @@ empty conjunction, which is true, and the formula is valid.
 <h2 id="decision-procedures">Normal forms as decision procedures</h2>
 <div class="outline-text-2" id="text-decision-procedures">
 <p>
-The two simplified forms decide the questions of <a href="truth-tables.html">part 2</a>:
+The two simplified forms decide <a href="truth-tables.html#sat-valid">satisfiability and validity</a>:
 </p>
 
 <ul class="org-ul">
@@ -647,11 +645,11 @@ blow-up</a>.
 </p>
 </div>
 </div>
-<div id="outline-container-org6c0dbd4" class="outline-2">
-<h2 id="org6c0dbd4">Normal forms against the truth table</h2>
-<div class="outline-text-2" id="text-org6c0dbd4">
+<div id="outline-container-orga9a08bd" class="outline-2">
+<h2 id="orga9a08bd">Normal forms against the truth table</h2>
+<div class="outline-text-2" id="text-orga9a08bd">
 <p>
-Every normal form is checked against the truth table of <a href="truth-tables.html">part 2</a>, on random
+Every normal form is checked against the <a href="truth-tables.html">truth table</a>, on random
 formulas over four atoms. The NNF of a formula is equivalent to it, and the
 NNF of its negation to its negation.
 </p>
@@ -710,14 +708,14 @@ empty CNF.
 </p>
 </div>
 </div>
-<div id="outline-container-orgbb3778a" class="outline-2">
-<h2 id="orgbb3778a">References</h2>
-<div class="outline-text-2" id="text-orgbb3778a">
+<div id="outline-container-org4d3e181" class="outline-2">
+<h2 id="org4d3e181">References</h2>
+<div class="outline-text-2" id="text-org4d3e181">
 <ul class="org-ul">
-<li>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.</li>
-<li>G. S. Tseitin, <a href="https://doi.org/10.1007/978-3-642-81955-1_28"><i>On the Complexity of Derivation in Propositional Calculus</i></a>, 1968; reprinted in <i>Automation of Reasoning 2</i>, Springer, 1983, pp. 466–483. The definitional clause form.</li>
-<li>David A. Plaisted and Steven Greenbaum, <a href="https://doi.org/10.1016/S0747-7171(86)80028-1"><i>A Structure-preserving Clause Form Translation</i></a>, Journal of Symbolic Computation 2(3), 1986, pp. 293–304. Definitions for one polarity only: fewer clauses than Tseitin's.</li>
-<li>Andreas Nonnengart and Christoph Weidenbach, <a href="https://doi.org/10.1016/B978-044450813-3/50008-4"><i>Computing Small Clause Normal Forms</i></a>, in <i>Handbook of Automated Reasoning</i>, Elsevier, 2001, pp. 335–367. What a clause form converter does in practice.</li>
+<li><span id="ref-harrison2009"></span>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.</li>
+<li><span id="ref-tseitin1968"></span>G. S. Tseitin, <a href="https://doi.org/10.1007/978-3-642-81955-1_28"><i>On the Complexity of Derivation in Propositional Calculus</i></a>, 1968; reprinted in <i>Automation of Reasoning 2</i>, Springer, 1983, pp. 466–483. The definitional clause form.</li>
+<li><span id="ref-plaisted1986"></span>David A. Plaisted and Steven Greenbaum, <a href="https://doi.org/10.1016/S0747-7171(86)80028-1"><i>A Structure-preserving Clause Form Translation</i></a>, Journal of Symbolic Computation 2(3), 1986, pp. 293–304. Definitions for one polarity only: fewer clauses than Tseitin's.</li>
+<li><span id="ref-nonnengart2001"></span>Andreas Nonnengart and Christoph Weidenbach, <a href="https://doi.org/10.1016/B978-044450813-3/50008-4"><i>Computing Small Clause Normal Forms</i></a>, in <i>Handbook of Automated Reasoning</i>, Elsevier, 2001, pp. 335–367. What a clause form converter does in practice.</li>
 </ul>
 </div>
 </div>

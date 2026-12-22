@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-22 Tue 11:18 -->
+<!-- 2026-12-22 Tue 16:48 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Truth tables and SAT</title>
@@ -84,9 +84,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-2-truth-tables"><code>part-2-truth-tables</code> branch</a>
 of the <code>prop</code> repository.
 </p>
-<div id="outline-container-org424b857" class="outline-2">
-<h2 id="org424b857">Valuations and evaluation</h2>
-<div class="outline-text-2" id="text-org424b857">
+<div id="outline-container-org8669f69" class="outline-2">
+<h2 id="org8669f69">Valuations and evaluation</h2>
+<div class="outline-text-2" id="text-org8669f69">
 <p>
 A <i>valuation</i> gives a truth value, true or false, to each atom. Under a
 valuation, every formula gets a truth value too, computed from the truth
@@ -245,7 +245,7 @@ pub fn eval(&amp;self, valuation: &amp;Valuation) -&gt; Option&lt;bool&gt; {
 </div>
 </details>
 
-<div class="rust" id="org54a4a27">
+<div class="rust" id="orgbe34efa">
 <p>
 <code>Valuation</code> is a <code>BTreeMap</code> and <code>atoms</code> returns a <code>BTreeSet</code>, both sorted,
 rather than their hash-based counterparts: the atoms, and so the columns and
@@ -357,18 +357,18 @@ there, \(q\) holds, and \(p\) does not.
 </p>
 </div>
 </div>
-<div id="outline-container-orgb625a1c" class="outline-2">
-<h2 id="orgb625a1c">Truth tables</h2>
-<div class="outline-text-2" id="text-orgb625a1c">
+<div id="outline-container-org524d74f" class="outline-2">
+<h2 id="org524d74f">Truth tables</h2>
+<div class="outline-text-2" id="text-org524d74f">
 <p>
 A formula with \(n\) atoms has \(2^n\) valuations of them, one per row of its
 truth table. The rows come in binary counting order, the first atom being the
 most significant bit: 00, 01, 10, 11 for \(p\) and \(q\).
 </p>
 </div>
-<div id="outline-container-org671a4c2" class="outline-3">
-<h3 id="org671a4c2">Counting the rows</h3>
-<div class="outline-text-3" id="text-org671a4c2">
+<div id="outline-container-org7c2edbd" class="outline-3">
+<h3 id="org7c2edbd">Counting the rows</h3>
+<div class="outline-text-3" id="text-org7c2edbd">
 <p>
 The obvious way to enumerate the rows is to count from \(0\) to \(2^n - 1\) and
 read the bits of each number:
@@ -412,9 +412,9 @@ So we need a row without this limit: a bitvector.
 </p>
 </div>
 </div>
-<div id="outline-container-orgecf9b15" class="outline-3">
-<h3 id="orgecf9b15">A bitvector-based odometer</h3>
-<div class="outline-text-3" id="text-orgecf9b15">
+<div id="outline-container-orgc45d796" class="outline-3">
+<h3 id="orgc45d796">A bitvector-based odometer</h3>
+<div class="outline-text-3" id="text-orgc45d796">
 <p>
 The version the code keeps holds the current row as a bitvector. This bitvector
 is incremented like an odometer: from the right, a 1 becomes 0 and carries, a 0
@@ -470,7 +470,7 @@ impl FusedIterator for Valuations {}
 </div>
 </details>
 
-<div class="rust" id="org7cf5151">
+<div class="rust" id="org3fc9bc0">
 <p>
 <code>Valuations</code> implements <code>Iterator</code>, so it produces rows only when asked: a
 <code>find</code> or an <code>any</code> on it reads rows until it has its answer and goes no
@@ -678,7 +678,7 @@ impl Prover for TruthTable {
 </div>
 </details>
 
-<div class="rust" id="org59cc6a3">
+<div class="rust" id="orgc26646d">
 <p>
 <code>SatStatus</code> and <code>ProofStatus</code> are <code>#[non_exhaustive]</code>: later provers may add
 answers, such as giving up after a time limit, without breaking the code that
@@ -689,9 +689,9 @@ wildcard arm.
 </div>
 </div>
 </div>
-<div id="outline-container-orgcda7593" class="outline-2">
-<h2 id="orgcda7593">Printing truth tables</h2>
-<div class="outline-text-2" id="text-orgcda7593">
+<div id="outline-container-org429b793" class="outline-2">
+<h2 id="org429b793">Printing truth tables</h2>
+<div class="outline-text-2" id="text-org429b793">
 <p>
 The tables of this post come from the code: <code>Printout</code> lays out the truth
 table of a few formulas over the union of their atoms<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup><span class="sidenote-number"></span><span class="sidenote">
@@ -758,7 +758,7 @@ fn tex(formula: &amp;PropFormula) -&gt; String {
 
 <p>
 With <code>--text</code>, the example prints the same table as plain text for the
-terminal, with headers in the concrete syntax of part 1:
+terminal, with headers in the <a href="syntax.html">concrete syntax</a>:
 </p>
 
 <div class="org-src-container">
@@ -766,7 +766,7 @@ terminal, with headers in the concrete syntax of part 1:
 </code></pre>
 </div>
 
-<pre class="example" id="org54d1543">
+<pre class="example" id="org2ef43c4">
 | p | q | p =&gt; q | (p =&gt; q) =&gt; q =&gt; p |
 | 0 | 0 |   1    |         1          |
 | 0 | 1 |   1    |         0          |
@@ -775,9 +775,9 @@ terminal, with headers in the concrete syntax of part 1:
 </pre>
 </div>
 </div>
-<div id="outline-container-org4798a05" class="outline-2">
-<h2 id="org4798a05">Truth tables do not scale</h2>
-<div class="outline-text-2" id="text-org4798a05">
+<div id="outline-container-org47b577e" class="outline-2">
+<h2 id="org47b577e">Truth tables do not scale</h2>
+<div class="outline-text-2" id="text-org47b577e">
 <p>
 Truth tables take time exponential in the number of atoms.
 </p>
@@ -796,9 +796,9 @@ forms</a> of the next part are where they start.
 </p>
 </div>
 </div>
-<div id="outline-container-org37c2f0f" class="outline-2">
-<h2 id="org37c2f0f">A test set with answers</h2>
-<div class="outline-text-2" id="text-org37c2f0f">
+<div id="outline-container-orge0cef31" class="outline-2">
+<h2 id="orge0cef31">A test set with answers</h2>
+<div class="outline-text-2" id="text-orge0cef31">
 <p>
 From this part on, every prover is checked twice: on a fixed set of
 formulas whose status is known, and against the truth table on random
@@ -929,9 +929,9 @@ fn the_truth_table_confirms_the_status(#[case] prop: Prop) {
 </details>
 </div>
 </div>
-<div id="outline-container-org0fd13d8" class="outline-3">
-<h3 id="org0fd13d8">Validity against satisfiability</h3>
-<div class="outline-text-3" id="text-org0fd13d8">
+<div id="outline-container-org89f0819" class="outline-3">
+<h3 id="org89f0819">Validity against satisfiability</h3>
+<div class="outline-text-3" id="text-org89f0819">
 <p>
 The duality between validity and satisfiability is a property, checked on
 random formulas over four atoms, at most 16 rows each:
@@ -951,15 +951,15 @@ fn tautology_is_unsatisfiable_negation(formula in formula()) {
 </div>
 </div>
 </div>
-<div id="outline-container-orgf0b5156" class="outline-2">
-<h2 id="orgf0b5156">References</h2>
-<div class="outline-text-2" id="text-orgf0b5156">
+<div id="outline-container-orgf7d4d2c" class="outline-2">
+<h2 id="orgf7d4d2c">References</h2>
+<div class="outline-text-2" id="text-orgf7d4d2c">
 <ul class="org-ul">
-<li>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.</li>
-<li>Raymond M. Smullyan, <a href="https://doi.org/10.1007/978-3-642-86718-7"><i>First-Order Logic</i></a>, Springer, 1968; Dover reprint, 1995. Its first part treats propositional logic, through tableaux.</li>
-<li>Melvin Fitting, <a href="https://doi.org/10.1007/978-1-4612-2360-3"><i>First-Order Logic and Automated Theorem Proving</i></a>, 2nd edition, Springer, 1996. Opens with propositional logic: its semantics, then tableaux and resolution, with implementations.</li>
-<li>Emil L. Post, <a href="https://doi.org/10.2307/2370324"><i>Introduction to a General Theory of Elementary Propositions</i></a>, American Journal of Mathematics 43(3), 1921. Truth tables as a decision method, and the completeness of propositional logic.</li>
-<li>Stephen A. Cook, <a href="https://doi.org/10.1145/800157.805047"><i>The complexity of theorem-proving procedures</i></a>, STOC 1971, pp. 151–158. Why no method is expected to beat the truth table's exponential worst case.</li>
+<li><span id="ref-harrison2009"></span>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.</li>
+<li><span id="ref-smullyan1968"></span>Raymond M. Smullyan, <a href="https://doi.org/10.1007/978-3-642-86718-7"><i>First-Order Logic</i></a>, Springer, 1968; Dover reprint, 1995. Its first part treats propositional logic, through tableaux. Reviewed by Jeremy Avigad, <i>Journal of Symbolic Logic</i> 61(1), 1996, p. 351: <a href="https://www.andrew.cmu.edu/user/avigad/Reviews/smullyan.pdf">PDF</a>, <a href="http://web.archive.org/web/20250815162845/https://www.andrew.cmu.edu/user/avigad/Reviews/smullyan.pdf">archived copy</a>.</li>
+<li><span id="ref-fitting1996"></span>Melvin Fitting, <a href="https://doi.org/10.1007/978-1-4612-2360-3"><i>First-Order Logic and Automated Theorem Proving</i></a>, 2nd edition, Springer, 1996. Opens with propositional logic: its semantics, then tableaux and resolution, with implementations.</li>
+<li><span id="ref-post1921"></span>Emil L. Post, <a href="https://doi.org/10.2307/2370324"><i>Introduction to a General Theory of Elementary Propositions</i></a>, American Journal of Mathematics 43(3), 1921. Truth tables as a decision method, and the completeness of propositional logic.</li>
+<li><span id="ref-cook1971"></span>Stephen A. Cook, <a href="https://doi.org/10.1145/800157.805047"><i>The complexity of theorem-proving procedures</i></a>, STOC 1971, pp. 151–158. Why no method is expected to beat the truth table's exponential worst case.</li>
 </ul>
 </div>
 </div>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-22 Tue 11:18 -->
+<!-- 2026-12-22 Tue 16:48 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Introduction</title>
@@ -43,9 +43,9 @@ place to play. This post tells you what I am after, where we are going,
 and how the posts are put together, so that you can pick your own way
 through them.
 </p>
-<div id="outline-container-org5b0fcf8" class="outline-2">
-<h2 id="org5b0fcf8">Goals</h2>
-<div class="outline-text-2" id="text-org5b0fcf8">
+<div id="outline-container-org1e7b928" class="outline-2">
+<h2 id="org1e7b928">Goals</h2>
+<div class="outline-text-2" id="text-org1e7b928">
 <p>
 I would like the series to be a foundational and practical guide to
 automated theorem proving for propositional logic, one you can follow at
@@ -74,16 +74,17 @@ John Harrison's <a href="https://www.cl.cam.ac.uk/~jrh13/atp/"><i>Handbook of Pr
 guide throughout, and I warmly recommend it, as does <a href="https://www.andrew.cmu.edu/user/avigad/Reviews/harrison.pdf">Jeremy Avigad's
 review</a><sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup><span class="sidenote-number"></span><span class="sidenote">
 I could not reach this review on 22 December 2026, as I wrote this
-post. The link is the one Harrison's own page for the book gives.
-</span>. Its code is in <a href="https://ocaml.org/">OCaml</a>; this series very much follows its
-propositional chapters initially, albeit using another language and making other
-trade-offs.  After that, we go off on our own.
+post. The link is the one Harrison's own page for the book gives; the
+Internet Archive keeps <a href="http://web.archive.org/web/20250815160749/https://www.andrew.cmu.edu/user/avigad/Reviews/harrison.pdf">a copy</a>.
+</span>. Its code is in <a href="https://ocaml.org/">OCaml</a>; this series follows its
+propositional chapters at first, in another language and with other
+trade-offs. After that, we go off on our own.
 </p>
 </div>
 </div>
-<div id="outline-container-org8f28792" class="outline-2">
-<h2 id="org8f28792">The plan</h2>
-<div class="outline-text-2" id="text-org8f28792">
+<div id="outline-container-org2298c50" class="outline-2">
+<h2 id="org2298c50">The plan</h2>
+<div class="outline-text-2" id="text-org2298c50">
 <ol class="org-ol">
 <li><a href="syntax.html">Syntax, parsing and pretty-printing</a>: formulas as data, read and written back.</li>
 <li><a href="truth-tables.html">Truth tables and SAT</a>: the semantics, and the first decision procedure.</li>
@@ -108,9 +109,9 @@ ones, but feel free to jump to whatever catches your eye.
 </p>
 </div>
 </div>
-<div id="outline-container-orgec5ef10" class="outline-2">
-<h2 id="orgec5ef10">How the posts work</h2>
-<div class="outline-text-2" id="text-orgec5ef10">
+<div id="outline-container-orgbcff957" class="outline-2">
+<h2 id="orgbcff957">How the posts work</h2>
+<div class="outline-text-2" id="text-orgbcff957">
 <ul class="org-ul">
 <li>All the code lives in the <a href="https://github.com/rbonichon/prop"><code>prop</code></a> repository. Each part has a branch
 of its own, named and linked at its start, and the code you see in a
@@ -201,14 +202,14 @@ it.
 </p>
 </div>
 </div>
-<div id="outline-container-org2dd95d1" class="outline-2">
-<h2 id="org2dd95d1">References</h2>
-<div class="outline-text-2" id="text-org2dd95d1">
+<div id="outline-container-org34dbed5" class="outline-2">
+<h2 id="org34dbed5">References</h2>
+<div class="outline-text-2" id="text-org34dbed5">
 <ul class="org-ul">
-<li>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The guide of the series; its <a href="https://assets.cambridge.org/97805218/99574/excerpt/9780521899574_excerpt.pdf">introduction</a> is free to read.</li>
-<li>Raymond M. Smullyan, <a href="https://doi.org/10.1007/978-3-642-86718-7"><i>First-Order Logic</i></a>, Springer, 1968; Dover reprint, 1995. Its first part treats propositional logic, through tableaux.</li>
-<li>Melvin Fitting, <a href="https://doi.org/10.1007/978-1-4612-2360-3"><i>First-Order Logic and Automated Theorem Proving</i></a>, 2nd edition, Springer, 1996. Opens with propositional logic: its semantics, then tableaux and resolution, with implementations.</li>
-<li>Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), <a href="https://doi.org/10.3233/FAIA336"><i>Handbook of Satisfiability</i></a>, 2nd edition, IOS Press, 2021. Where the techniques of this series lead.</li>
+<li><span id="ref-harrison2009"></span>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The guide of the series; its <a href="https://assets.cambridge.org/97805218/99574/excerpt/9780521899574_excerpt.pdf">introduction</a> is free to read.</li>
+<li><span id="ref-smullyan1968"></span>Raymond M. Smullyan, <a href="https://doi.org/10.1007/978-3-642-86718-7"><i>First-Order Logic</i></a>, Springer, 1968; Dover reprint, 1995. Its first part treats propositional logic, through tableaux. Reviewed by Jeremy Avigad, <i>Journal of Symbolic Logic</i> 61(1), 1996, p. 351: <a href="https://www.andrew.cmu.edu/user/avigad/Reviews/smullyan.pdf">PDF</a>, <a href="http://web.archive.org/web/20250815162845/https://www.andrew.cmu.edu/user/avigad/Reviews/smullyan.pdf">archived copy</a>.</li>
+<li><span id="ref-fitting1996"></span>Melvin Fitting, <a href="https://doi.org/10.1007/978-1-4612-2360-3"><i>First-Order Logic and Automated Theorem Proving</i></a>, 2nd edition, Springer, 1996. Opens with propositional logic: its semantics, then tableaux and resolution, with implementations.</li>
+<li><span id="ref-biere2021"></span>Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), <a href="https://doi.org/10.3233/FAIA336"><i>Handbook of Satisfiability</i></a>, 2nd edition, IOS Press, 2021. Where the techniques of this series lead.</li>
 </ul>
 </div>
 </div>
@@ -225,7 +226,8 @@ Reasoning</a>.
 
 <div class="footdef"><sup><a id="fn.2" class="footnum" href="#fnr.2" role="doc-backlink">2</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 I could not reach this review on 22 December 2026, as I wrote this
-post. The link is the one Harrison's own page for the book gives.
+post. The link is the one Harrison's own page for the book gives; the
+Internet Archive keeps <a href="http://web.archive.org/web/20250815160749/https://www.andrew.cmu.edu/user/avigad/Reviews/harrison.pdf">a copy</a>.
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.3" class="footnum" href="#fnr.3" role="doc-backlink">3</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">

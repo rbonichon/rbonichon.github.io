@@ -601,3 +601,32 @@ span.sidenote {
   color: var(--muted-text);
   font-variant-numeric: tabular-nums;
 }
+
+/* Resolution derivations (scripts/derivation_svg.py): clauses in the body
+ * font, thin inference bars, each clause's ruled-out valuations filled. */
+#content figure.derivation svg {
+  width: 100%;
+  display: block;
+  font-family: var(--serif);
+  font-size: 15px;
+  fill: var(--text);
+}
+#content figure.derivation line {
+  stroke: var(--text);
+  stroke-width: 0.8;
+}
+#content figure.derivation text.on {
+  font-size: 12px;
+  font-style: italic;
+  fill: var(--muted-text);
+}
+#content figure.derivation rect.in {
+  fill: none;
+  stroke: var(--muted-text);
+  stroke-width: 0.6;
+}
+#content figure.derivation rect.out {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 0.6;
+}
