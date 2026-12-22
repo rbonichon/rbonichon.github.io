@@ -188,7 +188,7 @@ The warm-up grid, with four givens and a single solution:
 #+end_example
 
 The formula has 164 clauses over 64 atoms. Each prover gets a minute, and
-answers =sat= only, in a release build:
+answers =sat= only, in a release build, on the [[file:../hardware.org][laptop]] of the earlier parts:
 
 #+attr_html: :class syntax-table
 | Prover             | Time    |

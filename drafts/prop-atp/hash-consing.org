@@ -289,7 +289,7 @@ chance. Two more families repeat themselves on purpose:
   $((p \land p) \land (p \land p)) \dots$, so that its $2^n$ copies of $p$
   share nothing in memory.
 
-Times are Criterion medians on the laptop of the earlier parts (AMD Ryzen
+Times are Criterion medians on the [[file:../hardware.org][laptop]] of the earlier parts (AMD Ryzen
 AI 9 HX 370), with both questions asked, conversion included: "by id"
 includes building the table. The tests pin most counts quoted here; the
 others come from a program run on the same code.

@@ -514,7 +514,7 @@ family. The lazy tableau's counts are smaller still.
 
 The benchmarks of [[file:tableaux.org::#slow-and-lazy][part 4]] now run both resolution provers too, with the
 same commands: =cargo bench --bench provers -- resolution= runs both. The
-table gives median times on the same laptop (AMD Ryzen AI 9 HX 370), at
+table gives median times on the same [[file:../hardware.org][laptop]] (AMD Ryzen AI 9 HX 370), at
 commit =e41896a= of =part-5-resolution=. Each run asks both questions. A
 dash marks a run left out: a truth table past 16 atoms, or unrestricted
 resolution past the size where a run takes seconds.

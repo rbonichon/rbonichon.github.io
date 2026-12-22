@@ -536,7 +536,7 @@ included, with a limit of five minutes:
 
 A prover is not run past the size where it, or Lean, took minutes in a
 first run. The times are those of one run at commit =ff54100=, on the
-laptop of the earlier parts.
+[[file:../hardware.org][laptop]] of the earlier parts.
 
 | Family          |  n | Truth table   | Tableau            | Resolution   | Ordered resolution  |
 |-----------------+----+---------------+--------------------+--------------+---------------------|

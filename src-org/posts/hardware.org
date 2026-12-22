@@ -1,0 +1,36 @@
+#+title: The machine behind the benchmarks
+#+date: [2026-12-23]
+#+filetags: :hardware:benchmarks:
+
+The timings on this blog come from one laptop. They mean little without
+it, so here it is, once, for every post to point to.
+
+* The laptop
+
+A [[https://www.tuxedocomputers.com/][TUXEDO]] InfinityBook Pro AMD Gen10.
+
+| Processor | AMD Ryzen AI 9 HX 370: 12 cores, 24 threads, up to 5.1 GHz       |
+| Caches    | 48 KiB L1 data per core, 1 MiB L2 per core, 2 × 12 MiB L3        |
+| Memory    | 64 GB                                                            |
+| System    | NixOS 26.11, Linux 7.3                                           |
+| Rust      | rustc 1.100.1, pinned by the project's Nix development shell     |
+
+The processor mixes two kinds of cores: four Zen 5 and eight of the
+compact Zen 5c, which share the instruction set and run at lower clocks.
+A single-threaded benchmark can land on either, one source of the noise
+below.
+
+* How the numbers are taken
+
+- Benchmarks run with [[https://github.com/bheisler/criterion.rs][Criterion]] in an optimised build, one thread, and the
+  posts quote medians. Programs timed outside Criterion say how many runs
+  they took.
+- The laptop runs on mains power, with the balanced power profile and the
+  performance frequency governor.
+- The machine is meant to be otherwise idle. When it was not, a post says
+  so, and treats differences of a few per cent as noise.
+- Counts, of expansions, clauses, nodes or splits, do not depend on the
+  machine; the tests of each part pin most of them. Times do.
+
+Absolute times will differ on another computer. Ratios between provers on
+the same formula travel better, and the shapes of the curves best of all.

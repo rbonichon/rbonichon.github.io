@@ -474,7 +474,7 @@ run. Like every formula, they go through the clause form of part 5.
 
 The table asks =sat= only, of one formula of each size at about 4.26
 clauses per atom. The times are from one run each, in a release build, on
-the same laptop as the benchmarks of parts 4 and 5.
+the same [[file:../hardware.org][laptop]] as the benchmarks of parts 4 and 5.
 
 #+attr_html: :class syntax-table
 | Atoms | Clauses | Satisfiable | Davis–Putnam resolvents | Time   | DPLL splits | Time  |
