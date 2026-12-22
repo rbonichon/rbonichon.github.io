@@ -242,7 +242,10 @@ valid.
 One step is rarely enough: usually resolvents must themselves be resolved.
 The four clauses over $p$ and $q$ rule out the four rows of the truth table,
 one each, so they have no model. No two of them resolve into the empty
-clause, but three steps get there:
+clause. Not even $\neg p \lor q$ and $p \lor \neg q$, which clash on both
+atoms: the rule removes one atom at a time, and on either one their
+resolvent is a tautology. Removing both at once would be unsound, since the
+two clauses hold whenever $p$ and $q$ are equal. Three steps get there:
 
 #+begin_export html
 <figure class="derivation">
