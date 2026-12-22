@@ -226,8 +226,7 @@ where a name is a string to compare character by character.
 
 * The resolution rule
 
-Resolution has a single rule: this keeps the rulebook short ... and the proofs
-long. From two clauses that hold an atom with
+Resolution has a single rule[fn:3]. From two clauses that hold an atom with
 opposite signs, it derives the clause of everything else they hold:
 
 $$\frac{C \lor p \qquad D \lor \neg p}{C \lor D}$$
@@ -737,3 +736,5 @@ connectives.
 
 [fn:2] Underscores, because nobody names an atom =___x=. Anybody who does
 gets =____0=, one underscore more, and no collision.
+
+[fn:3] This keeps the rulebook short… and the proofs long.
