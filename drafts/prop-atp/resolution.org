@@ -91,16 +91,20 @@ TODO: the branch is local until part 5 is pushed.
 * From tableaux to resolution
 
 A tableau refutes a formula $f$ by showing that $\neg f$ has no model. It
-grows the branches of $\neg f$, the conjunctions of its DNF, and closes each
-one on a literal and its opposite. Resolution refutes $\neg f$ too, from the
-other normal form. A [[file:normal-forms.org::#cnf][CNF]] is a set of clauses, all of which must hold. It
-has no model when a contradiction follows from its clauses, and resolution
-looks for one by deriving their consequences.
+grows the branches of $\neg f$, the conjunctions of its [[file:normal-forms.org::#dnf][DNF]], and closes each
+one on a literal and its opposite.
+
+Resolution refutes $\neg f$ too, but from the other normal form, the
+[[file:normal-forms.org::#cnf][CNF]]: a set of clauses, all of which must hold. The clauses have no model
+when a contradiction follows from them, and resolution looks for one by
+deriving their consequences.
 
 The simplified CNF of [[file:normal-forms.org::#decision-procedures][part 3]] already decides validity, without any
 search. Its trouble is size. The CNF of
 $(p_0 \land q_0) \lor \dots \lor (p_{n-1} \land q_{n-1})$ has $2^n$ clauses,
-and distribution builds them all before simplification looks at any.
+and distribution builds them all before simplification looks at any. The
+[[file:tableaux.org::#through-dnf][first tableau]] of part 4 has the same trouble on the other side: it
+builds the whole DNF before it closes a single branch.
 
 * Clause form without the blow-up
 

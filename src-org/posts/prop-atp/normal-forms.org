@@ -190,6 +190,9 @@ once per path, which is why =Nnf::MAX_SIZE= counts the size of the tree.
 
 
 * Disjunctive Normal Form (DNF)
+:PROPERTIES:
+:CUSTOM_ID: dnf
+:END:
 
 A /disjunctive/ normal form of a formula is an equivalent formula of the form
 $\bigvee_{i}\bigwedge_{j} L_{ij}$, where each $L_{ij}$ is a literal. It is a

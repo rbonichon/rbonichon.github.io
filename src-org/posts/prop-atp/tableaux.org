@@ -84,6 +84,9 @@ $f$. Run on $f$ itself, the same search decides satisfiability, and what it
 finds is a model.
 
 * A slow tableau: the DNF
+:PROPERTIES:
+:CUSTOM_ID: through-dnf
+:END:
 
 The previous part already built such a search. Put $f$ in DNF
 [[file:normal-forms.org::#distribution][by distribution]]. Each conjunction of
