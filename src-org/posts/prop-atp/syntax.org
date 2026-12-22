@@ -7,11 +7,9 @@
 #+SNIPPET_URL: ~/code/prop
 #+SNIPPET_BRANCH: part-1-syntax
 
-This is the first part, after the [[file:introduction.org][introduction]], of a series covering automated
-theorem proving techniques for propositional logic. The series aims to be a foundational and practical
-guide to this subject. The practical aspect means we will implement
-everything, and I chose Rust to do that[fn:1]. This series assumes basic Rust; it
-needs no background in logic.
+This is the first part of a series on automated theorem proving for
+propositional logic, in Rust. The [[file:introduction.org][introduction]] says what the series is
+after, what it covers, and how its posts work.
 
 This part covers the abstract syntax of propositional logic,
 and its concrete counterpart, together with its parsing and pretty-printing.
@@ -288,6 +286,3 @@ skips the checks of the constructors.
 
 [fn:2] I could have used the term /smart/ constructors, but this would have been
 overselling the smartness of what we do within the function bodies.
-[fn:1] In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
-has this more than covered in his [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook of Practical Logic and Automated
-Reasoning]].

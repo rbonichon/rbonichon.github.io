@@ -18,16 +18,16 @@ theorem proving for propositional logic.
 - /Foundational/: each technique comes with the idea that makes it work,
   where it comes from, and what it cannot do. It needs no background in
   logic.
-- /Practical/: everything is implemented, tested and measured. The code
-  assumes basic Rust; Rust-specific points get boxes of their own.
+- /Practical/: everything is implemented, tested and measured, in Rust[fn:1].
+  The code assumes basic Rust; Rust-specific points get boxes of their own.
 - /Comparative/: the provers answer the same two questions, through the
   same interface, on the same formulas, so that they can be compared on
   the same footing, in time and in work done.
 
-John Harrison's [[https://www.cl.cam.ac.uk/~jrh13/atp/][/Handbook of Practical Logic and Automated Reasoning/]] is
-the guide throughout. Its code is in OCaml; this series follows its
-propositional chapters in another language and with other trade-offs,
-and goes off on its own after them.
+John Harrison's [[https://www.cl.cam.ac.uk/~jrh13/atp/][/Handbook of Practical Logic and Automated Reasoning/]] is the
+guide throughout. Its code is in OCaml; this series very much follows its
+propositional chapters in another language and with other trade-offs, and goes
+off on its own after them.
 
 * The plan
 
@@ -93,3 +93,9 @@ the same formula travel better, and the shapes of the curves best of all.
 - John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The guide of the series; its [[https://assets.cambridge.org/97805218/99574/excerpt/9780521899574_excerpt.pdf][introduction]] is free to read.
 - Mordechai Ben-Ari, [[https://doi.org/10.1007/978-1-4471-4129-7][/Mathematical Logic for Computer Science/]], 3rd edition, Springer, 2012. A gentler companion on the logic side.
 - Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where the techniques of this series lead.
+
+* Footnotes
+
+[fn:1] In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
+has this more than covered in his [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook of Practical Logic and Automated
+Reasoning]].
