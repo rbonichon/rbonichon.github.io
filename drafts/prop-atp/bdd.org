@@ -149,7 +149,7 @@ of $(p \land q) \lor r$ tests $p$ at the root, $q$ on the next level, $r$
 on the last, and has eight leaves, one per row.
 
 Each node splits the formula into two simpler ones: $f$ with its atom
-false, and $f$ with its atom true. That is /Shannon expansion/,
+false, and $f$ with its atom true. That is [[https://en.wikipedia.org/wiki/Boole%27s_expansion_theorem][/Shannon expansion/]],
 
 $$f \equiv (\neg p \land f[p := \bot]) \lor (p \land f[p := \top]),$$
 
@@ -488,6 +488,7 @@ leaf, and a conjunction of 5 000 atoms built without deep recursion.
 
 * References
 
+- Claude E. Shannon, [[https://doi.org/10.1002/j.1538-7305.1949.tb03624.x][/The Synthesis of Two-Terminal Switching Circuits/]], Bell System Technical Journal 28(1), 1949, pp. 59–98. The expansion of a function on one of its variables, which every BDD node performs.
 - Randal E. Bryant, [[https://doi.org/10.1109/TC.1986.1676819][/Graph-Based Algorithms for Boolean Function Manipulation/]], IEEE Transactions on Computers C-35(8), 1986, pp. 677–691. Reduced ordered BDDs and their algorithms.
 - Randal E. Bryant, [[https://doi.org/10.1145/136035.136043][/Symbolic Boolean manipulation with ordered binary-decision diagrams/]], ACM Computing Surveys 24(3), 1992, pp. 293–318. The survey: variable orders, applications.
 - Henrik Reif Andersen, [[https://www.cmi.ac.in/~madhavan/courses/verification-2011/andersen-bdd.pdf][/An Introduction to Binary Decision Diagrams/]], lecture notes, 1999. Short, with the algorithms in pseudo-code.
