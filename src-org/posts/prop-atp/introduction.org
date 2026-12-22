@@ -32,7 +32,7 @@ your own pace.
   plain one is half the fun.
 
 John Harrison's [[https://www.cl.cam.ac.uk/~jrh13/atp/][/Handbook of Practical Logic and Automated Reasoning/]] is my
-guide throughout, and I warmly recommend it. Its code is in OCaml; this series very much follows its
+guide throughout, and I warmly recommend it, as does [[https://www.andrew.cmu.edu/user/avigad/Reviews/harrison.pdf][Jeremy Avigad's review]]. Its code is in OCaml; this series very much follows its
 propositional chapters in another language and with other trade-offs, and goes
 off on its own after them.
 
@@ -54,7 +54,7 @@ off on its own after them.
 13. Easy speed-ups: data structures and compiler settings left on the table.
 14. Complement edges: negation for free in a BDD.
 
-Parts without a link are on their way. Each part stands on the previous
+Parts without a link are on their way, at about one a week. Each part stands on the previous
 ones, but feel free to jump to whatever catches your eye.
 
 * How the posts work
@@ -83,8 +83,9 @@ were measured on, so here it is, once, for every part to point to.
 | System    | NixOS 26.11, Linux 7.3                                       |
 | Rust      | rustc 1.100.1, pinned by the project's Nix development shell |
 
-The processor mixes two kinds of cores: four Zen 5 and eight of the
-compact Zen 5c, which share the instruction set and run at lower clocks.
+The processor mixes two kinds of cores: four Zen 5, up to 5.1 GHz, and
+eight of the compact Zen 5c, up to 3.3 GHz, with the same instruction
+set.
 A single-threaded benchmark can land on either, one source of noise.
 
 - Benchmarks run with [[https://github.com/bheisler/criterion.rs][Criterion]] in an optimised build, on one thread,
@@ -103,7 +104,6 @@ surprising, I would love to hear about it.
 * References
 
 - John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The guide of the series; its [[https://assets.cambridge.org/97805218/99574/excerpt/9780521899574_excerpt.pdf][introduction]] is free to read.
-- Mordechai Ben-Ari, [[https://doi.org/10.1007/978-1-4471-4129-7][/Mathematical Logic for Computer Science/]], 3rd edition, Springer, 2012. A gentler companion on the logic side.
 - Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where the techniques of this series lead.
 
 * Footnotes
