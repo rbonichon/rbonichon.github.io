@@ -278,6 +278,8 @@ skips the checks of the constructors.
 * References
 
 - John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.
+- Raymond M. Smullyan, [[https://doi.org/10.1007/978-3-642-86718-7][/First-Order Logic/]], Springer, 1968; Dover reprint, 1995. Its first part treats propositional logic, through tableaux.
+- Melvin Fitting, [[https://doi.org/10.1007/978-1-4612-2360-3][/First-Order Logic and Automated Theorem Proving/]], 2nd edition, Springer, 1996. Opens with propositional logic: its semantics, then tableaux and resolution, with implementations.
 
 * Footnotes
 [fn:5] As in most programming languages, this is the /longest match/ rule.
