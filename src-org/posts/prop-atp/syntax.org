@@ -278,7 +278,6 @@ skips the checks of the constructors.
 * References
 
 - John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.
-- Michael Huth and Mark Ryan, [[https://doi.org/10.1017/CBO9780511810275][/Logic in Computer Science: Modelling and Reasoning about Systems/]], 2nd edition, Cambridge University Press, 2004. Chapter 1 for propositional logic, chapter 6 for BDDs.
 
 * Footnotes
 [fn:5] As in most programming languages, this is the /longest match/ rule.
