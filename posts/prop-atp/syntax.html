@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-22 Tue 09:56 -->
+<!-- 2026-12-22 Tue 10:30 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Syntax, parsing and pretty-printing</title>
@@ -13,6 +13,7 @@
 <script defer src="/js/highlight.min.js"></script>
 <script defer src="/js/highlight-languages.min.js"></script>
 <script defer src="/js/highlight-init.js"></script>
+<link rel="alternate" type="application/atom+xml" title="Writing" href="/feed.xml"/>
 <script>
   window.MathJax = {
     tex: {
@@ -63,16 +64,11 @@
 <header>
 <h1 class="title">Syntax, parsing and pretty-printing</h1>
 <p class="subtitle" role="doc-subtitle">Propositional theorem proving in Rust, part 1</p>
-</header><p>
-This is the first part of a series covering automated theorem proving techniques
-for propositional logic. The series aims to be a foundational and practical
-guide to this subject. The practical aspect means we will implement
-everything, and I chose Rust to do that<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup><span class="sidenote-number"></span><span class="sidenote">
-In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
-has this more than covered in his <a href="https://www.cl.cam.ac.uk/~jrh13/atp/">Handbook of Practical Logic and Automated
-Reasoning</a>.
-</span>. This series assumes basic Rust; it
-needs no background in logic.
+</header><p class="post-dates"><time datetime="2026-12-21">2026-12-21</time> · last updated <time datetime="2026-12-22">2026-12-22</time></p>
+<p>
+This is the first part of a series on automated theorem proving for
+propositional logic, in Rust. The <a href="introduction.html">introduction</a> says what the series is
+after, what it covers, and how its posts work.
 </p>
 
 <p>
@@ -90,9 +86,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-1-syntax"><code>part-1-syntax</code> branch</a> of the
 <code>prop</code> repository.
 </p>
-<div id="outline-container-orgce48d81" class="outline-2">
-<h2 id="orgce48d81">Mathematical syntax</h2>
-<div class="outline-text-2" id="text-orgce48d81">
+<div id="outline-container-org7131056" class="outline-2">
+<h2 id="org7131056">Mathematical syntax</h2>
+<div class="outline-text-2" id="text-org7131056">
 <p>
 Let's start by giving a mathematical definition of the syntax of propositional
 logic. It is an <i>inductive</i> definition where the base case is the <i>atom</i>, and
@@ -112,9 +108,9 @@ smaller ones:
 \end{equation*}
 </div>
 </div>
-<div id="outline-container-org4a6fac8" class="outline-2">
-<h2 id="org4a6fac8">Abstract syntax</h2>
-<div class="outline-text-2" id="text-org4a6fac8">
+<div id="outline-container-orge5b50dc" class="outline-2">
+<h2 id="orge5b50dc">Abstract syntax</h2>
+<div class="outline-text-2" id="text-orge5b50dc">
 <p>
 The <i>abstract</i> syntax is the way we internally represent logical
 formulas. It follows the inductive definition above one-to-one: one variant
@@ -194,9 +190,9 @@ skips the checks of the constructors.
 </div>
 </div>
 </div>
-<div id="outline-container-orgb76c97f" class="outline-2">
-<h2 id="orgb76c97f">Concrete syntax</h2>
-<div class="outline-text-2" id="text-orgb76c97f">
+<div id="outline-container-orga90ea48" class="outline-2">
+<h2 id="orga90ea48">Concrete syntax</h2>
+<div class="outline-text-2" id="text-orga90ea48">
 <p>
 The <i>concrete</i> syntax corresponds to the characters we write when
 defining a logical formula.
@@ -267,7 +263,7 @@ concrete one borrows from <a href="https://rocq-prover.org/">Rocq</a>. The abstr
 
 <p>
 Using the constructors keeps the column readable, at least to my
-subjective eye, and lets them run simple checks<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup><span class="sidenote-number"></span><span class="sidenote">
+subjective eye, and lets them run simple checks<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup><span class="sidenote-number"></span><span class="sidenote">
 I could have used the term <i>smart</i> constructors, but this would have been
 overselling the smartness of what we do within the function bodies.
 </span>.
@@ -320,10 +316,10 @@ where
 </details>
 
 <p>
-What an identifier is, <a href="#org50ae280">the lexer</a> decides.
+What an identifier is, <a href="#org3c7025b">the lexer</a> decides.
 </p>
 
-<div class="rust" id="org165d99c">
+<div class="rust" id="org67bb8f1">
 <p>
 <code>atom</code> panics on any other name; <code>try_atom</code> returns an error, for names
 that come from input.
@@ -331,9 +327,9 @@ that come from input.
 
 </div>
 </div>
-<div id="outline-container-org7c04535" class="outline-3">
-<h3 id="org7c04535">Parsing</h3>
-<div class="outline-text-3" id="text-org7c04535">
+<div id="outline-container-org6e68856" class="outline-3">
+<h3 id="org6e68856">Parsing</h3>
+<div class="outline-text-3" id="text-org6e68856">
 <p>
 Parsing transforms concrete syntax into abstract syntax, or produces an error
 in case of failure to do so.
@@ -415,7 +411,7 @@ The parser follows this grammar, one method per production:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-text" id="org702a929"><code>prop     → iff
+<pre class="src src-text" id="orgb944bcf"><code>prop     → iff
 iff      → implies (IFF implies)*
 implies  → or (IMPLIES or)*
 or       → and (OR and)*
@@ -436,12 +432,12 @@ language. Operators are keywords in our case (we will not allow redefining
 them). How do we obtain tokens to parse? Through <i>lexing</i>!
 </p>
 </div>
-<div id="outline-container-org50ae280" class="outline-4">
-<h4 id="org50ae280">Lexer</h4>
-<div class="outline-text-4" id="text-org50ae280">
+<div id="outline-container-org3c7025b" class="outline-4">
+<h4 id="org3c7025b">Lexer</h4>
+<div class="outline-text-4" id="text-org3c7025b">
 <p>
 The lexer cuts the input into words and categorizes
-each one as a <i>token</i>. It skips whitespace, then reads the longest token<sup><a id="fnr.3" class="footref" href="#fn.3" role="doc-backlink">3</a></sup><span class="sidenote-number"></span><span class="sidenote">
+each one as a <i>token</i>. It skips whitespace, then reads the longest token<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup><span class="sidenote-number"></span><span class="sidenote">
 As in most programming languages, this is the <i>longest match</i> rule.
 </span>
 that starts at the current position: an operator such as <code>&lt;=&gt;</code> or <code>/\</code>, a
@@ -589,11 +585,11 @@ fn is_ident_continue(ch: char) -&gt; bool {
 </details>
 </div>
 </div>
-<div id="outline-container-orgae3a6f1" class="outline-4">
-<h4 id="orgae3a6f1">Parser</h4>
-<div class="outline-text-4" id="text-orgae3a6f1">
+<div id="outline-container-orgbb87ad6" class="outline-4">
+<h4 id="orgbb87ad6">Parser</h4>
+<div class="outline-text-4" id="text-orgbb87ad6">
 <p>
-The parser implements the <a href="#org702a929">grammar</a> above.
+The parser implements the <a href="#orgb944bcf">grammar</a> above.
 </p>
 
 <details class="snippet"><summary>lib/syntax/parser.rs</summary>
@@ -804,7 +800,7 @@ pub fn iff(lhs: Self, rhs: Self) -&gt; Self {
 </div>
 </details>
 
-<div class="rust" id="org09351af">
+<div class="rust" id="org9e54e55">
 <p>
 The parser calls the <code>try_</code> versions of the constructors, which return an
 error instead of panicking. It also refuses to nest deeper than
@@ -816,9 +812,9 @@ error instead of panicking. It also refuses to nest deeper than
 </div>
 </div>
 </div>
-<div id="outline-container-orge21cba4" class="outline-3">
-<h3 id="orge21cba4">Printing</h3>
-<div class="outline-text-3" id="text-orge21cba4">
+<div id="outline-container-orgfef6264" class="outline-3">
+<h3 id="orgfef6264">Printing</h3>
+<div class="outline-text-3" id="text-orgfef6264">
 <p>
 Printing is the opposite transformation, from abstract to concrete
 syntax. The printer writes a pair of parentheses only where the parser
@@ -907,7 +903,7 @@ fn operand(f: &amp;mut fmt::Formatter&lt;'_&gt;, formula: &amp;PropFormula, min:
 </div>
 </details>
 
-<div class="rust" id="orgb005f53">
+<div class="rust" id="orgde60621">
 <p>
 Printing implements the standard <code>Display</code> trait. Its <code>fmt::Result</code> only
 carries the errors of the formatter: printing has no error case of its own.
@@ -916,9 +912,9 @@ carries the errors of the formatter: printing has no error case of its own.
 </div>
 </div>
 </div>
-<div id="outline-container-org27457ff" class="outline-3">
-<h3 id="org27457ff">Round trip</h3>
-<div class="outline-text-3" id="text-org27457ff">
+<div id="outline-container-org57cc4e2" class="outline-3">
+<h3 id="org57cc4e2">Round trip</h3>
+<div class="outline-text-3" id="text-org57cc4e2">
 <p>
 Printer and parser should be inverses. The strong form,
 <code>print(parse(s)) = s</code> for every string <code>s</code>, fails here. The weak form,
@@ -964,9 +960,9 @@ fn printing_then_parsing_keeps_the_tree(#[case] prop: &amp;str) {
 </div>
 </div>
 </div>
-<div id="outline-container-org1a10c1d" class="outline-2">
-<h2 id="org1a10c1d">Testing the round trip</h2>
-<div class="outline-text-2" id="text-org1a10c1d">
+<div id="outline-container-org8384da6" class="outline-2">
+<h2 id="org8384da6">Testing the round trip</h2>
+<div class="outline-text-2" id="text-org8384da6">
 <p>
 Most parts end with a section like this one, on how their code is
 tested; skip it if the provers are all you are after. Here the claim is
@@ -974,9 +970,9 @@ that printing a formula and parsing it back gives the same formula. Two
 Rust tools check it, and both come back in later parts.
 </p>
 </div>
-<div id="outline-container-org27d4acc" class="outline-3">
-<h3 id="org27d4acc">Property-based tests with <code>proptest</code></h3>
-<div class="outline-text-3" id="text-org27d4acc">
+<div id="outline-container-org68cc4df" class="outline-3">
+<h3 id="org68cc4df">Property-based tests with <code>proptest</code></h3>
+<div class="outline-text-3" id="text-org68cc4df">
 <p>
 The round trip is a <i>property</i>: it must hold for every formula.
 <a href="https://docs.rs/proptest">proptest</a> checks it on randomly generated
@@ -1040,7 +1036,7 @@ committed since later runs replay its cases first.
 <p>
 <a href="https://docs.rs/rstest">rstest</a> turns one function into one test per
 <code>#[case]</code>, as <code>printing_rewrites_the_string</code> in the "Weak round trip"
-snippet <a href="#org27457ff">above</a>. Unlike a loop, each case passes or fails on its own, under
+snippet <a href="#org57cc4e2">above</a>. Unlike a loop, each case passes or fails on its own, under
 its own name: <code>cargo test case_2_implication_nests_to_the_right</code> runs only
 that case.
 </p>
@@ -1097,33 +1093,26 @@ pastes its <code>#[case]</code> lines into the applying file, hence the full
 </div>
 </div>
 </div>
-<div id="outline-container-org4405ae9" class="outline-2">
-<h2 id="org4405ae9">References</h2>
-<div class="outline-text-2" id="text-org4405ae9">
+<div id="outline-container-orgf94843a" class="outline-2">
+<h2 id="orgf94843a">References</h2>
+<div class="outline-text-2" id="text-orgf94843a">
 <ul class="org-ul">
 <li>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.</li>
-<li>Mordechai Ben-Ari, <a href="https://doi.org/10.1007/978-1-4471-4129-7"><i>Mathematical Logic for Computer Science</i></a>, 3rd edition, Springer, 2012. Propositional logic, tableaux, resolution and BDDs, written for programmers.</li>
 <li>Michael Huth and Mark Ryan, <a href="https://doi.org/10.1017/CBO9780511810275"><i>Logic in Computer Science: Modelling and Reasoning about Systems</i></a>, 2nd edition, Cambridge University Press, 2004. Chapter 1 for propositional logic, chapter 6 for BDDs.</li>
 </ul>
 </div>
 </div>
-<nav class="series-nav"><a class="series-next" href="truth-tables.html">Part 2: Truth tables and SAT →</a></nav>
+<nav class="series-nav"><a class="series-prev" href="introduction.html">← Part 0: Introduction</a><a class="series-next" href="truth-tables.html">Part 2: Truth tables and SAT →</a></nav>
 <div id="footnotes">
 <h2 class="footnotes">Footnotes: </h2>
 <div id="text-footnotes">
 
 <div class="footdef"><sup><a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
-has this more than covered in his <a href="https://www.cl.cam.ac.uk/~jrh13/atp/">Handbook of Practical Logic and Automated
-Reasoning</a>.
-</p></div></div>
-
-<div class="footdef"><sup><a id="fn.2" class="footnum" href="#fnr.2" role="doc-backlink">2</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 I could have used the term <i>smart</i> constructors, but this would have been
 overselling the smartness of what we do within the function bodies.
 </p></div></div>
 
-<div class="footdef"><sup><a id="fn.3" class="footnum" href="#fnr.3" role="doc-backlink">3</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<div class="footdef"><sup><a id="fn.2" class="footnum" href="#fnr.2" role="doc-backlink">2</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 As in most programming languages, this is the <i>longest match</i> rule.
 </p></div></div>
 

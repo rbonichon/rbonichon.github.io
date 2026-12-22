@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-22 Tue 09:56 -->
+<!-- 2026-12-22 Tue 10:30 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Normal forms</title>
@@ -13,6 +13,7 @@
 <script defer src="/js/highlight.min.js"></script>
 <script defer src="/js/highlight-languages.min.js"></script>
 <script defer src="/js/highlight-init.js"></script>
+<link rel="alternate" type="application/atom+xml" title="Writing" href="/feed.xml"/>
 <script>
   window.MathJax = {
     tex: {
@@ -63,7 +64,8 @@
 <header>
 <h1 class="title">Normal forms</h1>
 <p class="subtitle" role="doc-subtitle">Propositional theorem proving in Rust, part 3</p>
-</header><p>
+</header><p class="post-dates"><time datetime="2026-12-21">2026-12-21</time> · last updated <time datetime="2026-12-22">2026-12-22</time></p>
+<p>
 This is the third part of a blog series about automated theorem proving for
 propositional logic. The first two instalments covered <a href="syntax.html">syntax</a> and <a href="truth-tables.html">truth tables
 and satisfiability</a>. This one covers <i>normal forms</i>, the restricted shapes
@@ -76,9 +78,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-3-normal-forms"><code>part-3-normal-forms</code> branch</a>
 of the <code>prop</code> repository.
 </p>
-<div id="outline-container-orgc43245f" class="outline-2">
-<h2 id="orgc43245f">Normal form</h2>
-<div class="outline-text-2" id="text-orgc43245f">
+<div id="outline-container-org85f030b" class="outline-2">
+<h2 id="org85f030b">Normal form</h2>
+<div class="outline-text-2" id="text-org85f030b">
 <p>
 A normal form is a restricted shape such that every formula has an
 equivalent formula of that shape. Each shape here is also what some
@@ -93,9 +95,9 @@ normal form definition.
 </p>
 </div>
 </div>
-<div id="outline-container-org7d029bb" class="outline-2">
-<h2 id="org7d029bb">Negation Normal Form (NNF)</h2>
-<div class="outline-text-2" id="text-org7d029bb">
+<div id="outline-container-org3521f92" class="outline-2">
+<h2 id="org3521f92">Negation Normal Form (NNF)</h2>
+<div class="outline-text-2" id="text-org3521f92">
 <p>
 A negation normal form of a formula is an equivalent formula built from
 literals with \(\land\) and \(\lor\) only, so negation applies only to atoms. We
@@ -288,7 +290,7 @@ Computing both results together is what lets the rules for \(\Leftrightarrow\)
 convert each operand once, as the next section shows.
 </p>
 
-<div class="rust" id="org4d1477b">
+<div class="rust" id="org5089706">
 <p>
 The conversion is <code>TryFrom&lt;&amp;PropFormula&gt;</code> and returns an error, <code>TooLarge</code>,
 past <code>Nnf::MAX_SIZE</code> (\(2^{20}\)) nodes. The size is the size of the tree,
@@ -308,7 +310,7 @@ negated. The conversion builds the two results of an operand once, and the
 nodes above point to them. Where the tree had copies, the NNF is a graph.
 </p>
 
-<div class="rust" id="org47d0ab7">
+<div class="rust" id="org49b1899">
 <p>
 <a href="syntax.html#rust-box">Part 1</a> stored the operands of a formula in a <a href="https://doc.rust-lang.org/std/boxed/struct.Box.html"><code>Box</code></a> and left a point to
 revisit. A <code>Box</code> owns what it points to, so <a href="https://doc.rust-lang.org/std/clone/trait.Clone.html#tymethod.clone"><code>clone</code></a> copies the whole tree,
@@ -377,18 +379,18 @@ once per path, which is why <code>Nnf::MAX_SIZE</code> counts the size of the tr
 </div>
 </div>
 </div>
-<div id="outline-container-org5cf6d9b" class="outline-2">
-<h2 id="org5cf6d9b">Disjunctive Normal Form (DNF)</h2>
-<div class="outline-text-2" id="text-org5cf6d9b">
+<div id="outline-container-org1531e6a" class="outline-2">
+<h2 id="org1531e6a">Disjunctive Normal Form (DNF)</h2>
+<div class="outline-text-2" id="text-org1531e6a">
 <p>
 A <i>disjunctive</i> normal form of a formula is an equivalent formula of the form
 \(\bigvee_{i}\bigwedge_{j} L_{ij}\), where each \(L_{ij}\) is a literal. It is a
 disjunction of conjunctions.
 </p>
 </div>
-<div id="outline-container-org16aaab7" class="outline-3">
-<h3 id="org16aaab7">From the truth table</h3>
-<div class="outline-text-3" id="text-org16aaab7">
+<div id="outline-container-org6eca510" class="outline-3">
+<h3 id="org6eca510">From the truth table</h3>
+<div class="outline-text-3" id="text-org6eca510">
 <p>
 We already have a DNF at hand: the truth table gives one. Each row where the formula is true gives a
 conjunction of literals, one per atom, with \(p\) when the row gives it 1 and
@@ -565,7 +567,7 @@ setting its literals true. This is very much the basic tableaux method
 introduced in the <a href="tableaux.html">next part</a>.
 </p>
 
-<div class="rust" id="org0867872">
+<div class="rust" id="org6b138d7">
 <p>
 <code>BTreeSet&lt;BTreeSet&lt;Literal&gt;&gt;</code> makes duplicates vanish and keeps the same
 order on every run. <code>Signed</code> compares its value before its sign, so that a literal and
@@ -645,9 +647,9 @@ blow-up</a>.
 </p>
 </div>
 </div>
-<div id="outline-container-org2ac9e70" class="outline-2">
-<h2 id="org2ac9e70">Normal forms against the truth table</h2>
-<div class="outline-text-2" id="text-org2ac9e70">
+<div id="outline-container-org6c0dbd4" class="outline-2">
+<h2 id="org6c0dbd4">Normal forms against the truth table</h2>
+<div class="outline-text-2" id="text-org6c0dbd4">
 <p>
 Every normal form is checked against the truth table of <a href="truth-tables.html">part 2</a>, on random
 formulas over four atoms. The NNF of a formula is equivalent to it, and the
@@ -708,9 +710,9 @@ empty CNF.
 </p>
 </div>
 </div>
-<div id="outline-container-org4175129" class="outline-2">
-<h2 id="org4175129">References</h2>
-<div class="outline-text-2" id="text-org4175129">
+<div id="outline-container-orgbb3778a" class="outline-2">
+<h2 id="orgbb3778a">References</h2>
+<div class="outline-text-2" id="text-orgbb3778a">
 <ul class="org-ul">
 <li>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.</li>
 <li>G. S. Tseitin, <a href="https://doi.org/10.1007/978-3-642-81955-1_28"><i>On the Complexity of Derivation in Propositional Calculus</i></a>, 1968; reprinted in <i>Automation of Reasoning 2</i>, Springer, 1983, pp. 466–483. The definitional clause form.</li>

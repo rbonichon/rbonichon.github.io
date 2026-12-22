@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-22 Tue 09:56 -->
+<!-- 2026-12-22 Tue 10:30 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Tableaux</title>
@@ -13,6 +13,7 @@
 <script defer src="/js/highlight.min.js"></script>
 <script defer src="/js/highlight-languages.min.js"></script>
 <script defer src="/js/highlight-init.js"></script>
+<link rel="alternate" type="application/atom+xml" title="Writing" href="/feed.xml"/>
 <script>
   window.MathJax = {
     tex: {
@@ -63,7 +64,8 @@
 <header>
 <h1 class="title">Tableaux</h1>
 <p class="subtitle" role="doc-subtitle">Propositional theorem proving in Rust, part 4</p>
-</header><p>
+</header><p class="post-dates"><time datetime="2026-12-21">2026-12-21</time> · last updated <time datetime="2026-12-22">2026-12-22</time></p>
+<p>
 This is the fourth part of a blog series about automated theorem proving for
 propositional logic. The previous instalments covered <a href="syntax.html">syntax</a>, <a href="truth-tables.html">truth tables and
 satisfiability</a> and <a href="normal-forms.html">normal forms</a>.
@@ -82,9 +84,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-4-tableaux"><code>part-4-tableaux</code> branch</a>
 of the <code>prop</code> repository.
 </p>
-<div id="outline-container-org40c15a8" class="outline-2">
-<h2 id="org40c15a8">Proving by refutation</h2>
-<div class="outline-text-2" id="text-org40c15a8">
+<div id="outline-container-org978daa5" class="outline-2">
+<h2 id="org978daa5">Proving by refutation</h2>
+<div class="outline-text-2" id="text-org978daa5">
 <p>
 A tableau proves a formula \(f\) valid by showing that \(\neg f\) has no model,
 since <a href="truth-tables.html#sat-valid">validity reduces to satisfiability</a>.
@@ -95,9 +97,9 @@ finds is a model.
 </p>
 </div>
 </div>
-<div id="outline-container-orge85c475" class="outline-2">
-<h2 id="orge85c475">A slow tableau: the DNF</h2>
-<div class="outline-text-2" id="text-orge85c475">
+<div id="outline-container-org5a83904" class="outline-2">
+<h2 id="org5a83904">A slow tableau: the DNF</h2>
+<div class="outline-text-2" id="text-org5a83904">
 <p>
 The previous part already built such a search. Put \(f\) in DNF
 <a href="normal-forms.html#distribution">by distribution</a>. Each conjunction of
@@ -234,9 +236,9 @@ then extended with \(p\) and \(\neg p\), then closed.
 </p>
 </div>
 </div>
-<div id="outline-container-orga98f1e8" class="outline-2">
-<h2 id="orga98f1e8">A lazy tableau</h2>
-<div class="outline-text-2" id="text-orga98f1e8">
+<div id="outline-container-org9e453ff" class="outline-2">
+<h2 id="org9e453ff">A lazy tableau</h2>
+<div class="outline-text-2" id="text-org9e453ff">
 <p>
 So why build the branches we never look at? Distribution finishes its work
 before closure starts, and a tableau does both at once. It grows the DNF one
@@ -257,18 +259,18 @@ search never builds \(\neg f\). To refute \(f\), it starts from
 </p>
 </div>
 </div>
-<div id="outline-container-orga7db8bb" class="outline-3">
-<h3 id="orga7db8bb">Expansion rules</h3>
-<div class="outline-text-3" id="text-orga7db8bb">
+<div id="outline-container-org38f0aae" class="outline-3">
+<h3 id="org38f0aae">Expansion rules</h3>
+<div class="outline-text-3" id="text-org38f0aae">
 <p>
 Each signed formula that is not a literal expands by one rule, which
 rewrites it into the signed formulas it asks for. A rule does one step
 of the <a href="normal-forms.html#nnf">NNF</a> or of distribution, on the outermost connective only.
 </p>
 </div>
-<div id="outline-container-org2879831" class="outline-4">
-<h4 id="org2879831">Alpha rules</h4>
-<div class="outline-text-4" id="text-org2879831">
+<div id="outline-container-orgf91867f" class="outline-4">
+<h4 id="orgf91867f">Alpha rules</h4>
+<div class="outline-text-4" id="text-orgf91867f">
 <p>
 An <i>α-rule</i> asserts all of its parts; \(\mathsf{T}\,(A \land B)\) needs both
 \(A\) and \(B\) true. It extends the branch with every formula of its result, as
@@ -326,9 +328,9 @@ a conjunction of the DNF grows by its literals.
 </table>
 </div>
 </div>
-<div id="outline-container-org7e2ae66" class="outline-4">
-<h4 id="org7e2ae66">Beta rules</h4>
-<div class="outline-text-4" id="text-org7e2ae66">
+<div id="outline-container-org0f84c1f" class="outline-4">
+<h4 id="org0f84c1f">Beta rules</h4>
+<div class="outline-text-4" id="text-org0f84c1f">
 <p>
 A <i>β-rule</i> offers a choice. \(\mathsf{T}\,(A \lor B)\) needs \(A\) true or \(B\)
 true, and the search must try both. It splits the branch in two, as
@@ -409,9 +411,9 @@ These are the rules of the <a href="normal-forms.html#nnf">negation normal form<
 </div>
 </div>
 </div>
-<div id="outline-container-org4141bbf" class="outline-3">
-<h3 id="org4141bbf">Closed and open branches</h3>
-<div class="outline-text-3" id="text-org4141bbf">
+<div id="outline-container-orgca19a40" class="outline-3">
+<h3 id="orgca19a40">Closed and open branches</h3>
+<div class="outline-text-3" id="text-orgca19a40">
 <p>
 Applying the rules grows a tree, and each path from its root is a branch.
 An α-rule extends the current branch, a β-rule splits it in two. Each branch
@@ -451,9 +453,9 @@ is the root; the others are the left sides of the 20 splits.
 </p>
 </div>
 </div>
-<div id="outline-container-org068b307" class="outline-3">
-<h3 id="org068b307">Signed formulas and rules in the code</h3>
-<div class="outline-text-3" id="text-org068b307">
+<div id="outline-container-org2a14661" class="outline-3">
+<h3 id="org2a14661">Signed formulas and rules in the code</h3>
+<div class="outline-text-3" id="text-org2a14661">
 <p>
 The signs that build <a href="normal-forms.html#literals">literals</a>, <code>Sign::Positive</code> and
 <code>Sign::Negative</code>, are the \(\mathsf{T}\) and \(\mathsf{F}\) of the tableau.
@@ -542,9 +544,9 @@ doubled 64 times is refuted in one expansion.
 </p>
 </div>
 </div>
-<div id="outline-container-orge368735" class="outline-3">
-<h3 id="orge368735">Branches</h3>
-<div class="outline-text-3" id="text-orge368735">
+<div id="outline-container-org7678a38" class="outline-3">
+<h3 id="org7678a38">Branches</h3>
+<div class="outline-text-3" id="text-org7678a38">
 <p>
 A branch keeps the formulas it has yet to expand, the literals it holds, and
 the β-rules it has met. It applies every α-rule before any β-rule. An α-rule
@@ -634,9 +636,9 @@ fn open_branch(signed: SignedFormula&lt;'_&gt;) -&gt; (Option&lt;Literals&lt;'_&
 </details>
 </div>
 </div>
-<div id="outline-container-org6700752" class="outline-3">
-<h3 id="org6700752">The prover</h3>
-<div class="outline-text-3" id="text-org6700752">
+<div id="outline-container-orgd0b05fd" class="outline-3">
+<h3 id="orgd0b05fd">The prover</h3>
+<div class="outline-text-3" id="text-orgd0b05fd">
 <p>
 <code>Tableaux</code> implements the <a href="truth-tables.html#prover"><code>Prover</code> trait</a> of part 2. <code>sat</code> grows the
 tableau of \(\mathsf{T}\,f\), and <code>prove</code> the tableau of \(\mathsf{F}\,f\). An
@@ -711,7 +713,7 @@ impl Prover for Tableaux {
 </div>
 </details>
 
-<div class="rust" id="org42950f4">
+<div class="rust" id="org0d54841">
 <p>
 A signed formula, <code>Signed&lt;&amp;PropFormula&gt;</code>, holds a reference rather than a
 copy. The rules hand out subformulas of the input, and no formula is ever
@@ -756,9 +758,9 @@ comes early. An open branch ends <code>sat</code>. A contradiction high in the t
 closes every branch below it at once.
 </p>
 </div>
-<div id="outline-container-orgea21043" class="outline-3">
-<h3 id="orgea21043">Counting the work</h3>
-<div class="outline-text-3" id="text-orgea21043">
+<div id="outline-container-org6d073d4" class="outline-3">
+<h3 id="org6d073d4">Counting the work</h3>
+<div class="outline-text-3" id="text-org6d073d4">
 <p>
 The work each version does to answer both <code>sat</code> and <code>prove</code> shows where the
 time goes, so we count it. The lazy tableau counts its <i>expansions</i>, the parts of the tree
@@ -928,9 +930,9 @@ fn past_the_size_limit_only_the_lazy_tableau_answers() {
 </details>
 </div>
 </div>
-<div id="outline-container-orgfd6987f" class="outline-3">
-<h3 id="orgfd6987f">Benchmarks</h3>
-<div class="outline-text-3" id="text-orgfd6987f">
+<div id="outline-container-orgb282436" class="outline-3">
+<h3 id="orgb282436">Benchmarks</h3>
+<div class="outline-text-3" id="text-orgb282436">
 <p>
 Each benchmark creates a prover and asks it both questions, <code>sat</code> then
 <code>prove</code>, on the two families above and two more:
@@ -958,7 +960,7 @@ cargo bench --bench provers -- 'tableaux/'      # one prover
 <p>
 <code>just bench</code> takes the same arguments, and Criterion writes its reports,
 HTML included, under <code>target/criterion/</code>. The table gives median times on my
-laptop (AMD Ryzen AI 9 HX 370), at commit <code>68b7754</code> of <code>part-4-tableaux</code>. In
+<a href="introduction.html#machine">laptop</a> (AMD Ryzen AI 9 HX 370), at commit <code>68b7754</code> of <code>part-4-tableaux</code>. In
 pairs and contradiction, \(n\) counts pairs of atoms; in the other two
 families, it counts atoms. A dash marks a run left out, either a truth table
 past 16 atoms or a DNF that <code>ThroughDnf::try_new</code> refuses.
@@ -1129,9 +1131,9 @@ which is valid, it has to read them all.
 </div>
 </div>
 </div>
-<div id="outline-container-org93e33cf" class="outline-2">
-<h2 id="org93e33cf">Tableaux against the set and the table</h2>
-<div class="outline-text-2" id="text-org93e33cf">
+<div id="outline-container-org9c1c98d" class="outline-2">
+<h2 id="org9c1c98d">Tableaux against the set and the table</h2>
+<div class="outline-text-2" id="text-org9c1c98d">
 <p>
 The tableaux agree with the <a href="truth-tables.html#statuses">status</a> of every formula of the set, and their
 evidence checks out. A model makes the formula true, a counterexample false.
@@ -1179,9 +1181,9 @@ branch exactly when its simplified DNF keeps a conjunction.
 </p>
 </div>
 </div>
-<div id="outline-container-orgcaa68d9" class="outline-2">
-<h2 id="orgcaa68d9">References</h2>
-<div class="outline-text-2" id="text-orgcaa68d9">
+<div id="outline-container-orgfcbbe0b" class="outline-2">
+<h2 id="orgfcbbe0b">References</h2>
+<div class="outline-text-2" id="text-orgfcbbe0b">
 <ul class="org-ul">
 <li>Raymond M. Smullyan, <a href="https://doi.org/10.1007/978-3-642-86718-7"><i>First-Order Logic</i></a>, Springer, 1968; Dover reprint, 1995. Signed formulas, α- and β-rules and the unified notation all come from here; the propositional part is in its first chapters.</li>
 <li>Melvin Fitting, <a href="https://doi.org/10.1007/978-1-4612-2360-3"><i>First-Order Logic and Automated Theorem Proving</i></a>, 2nd edition, Springer, 1996. Tableaux and resolution side by side, with implementations (in Prolog).</li>

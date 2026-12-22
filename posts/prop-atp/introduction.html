@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- 2026-12-22 Tue 10:30 -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Introduction</title>
+<meta name="generator" content="Org Mode" />
+<link rel="stylesheet" href="/css/tufte.css"/>
+<link rel="stylesheet" href="/css/site.css"/>
+<link rel="stylesheet" href="/css/hljs/github.min.css" media="(prefers-color-scheme: light)"/>
+<link rel="stylesheet" href="/css/hljs/github-dark.min.css" media="(prefers-color-scheme: dark)"/>
+<script defer src="/js/highlight.min.js"></script>
+<script defer src="/js/highlight-languages.min.js"></script>
+<script defer src="/js/highlight-init.js"></script>
+<link rel="alternate" type="application/atom+xml" title="Writing" href="/feed.xml"/>
+</head>
+<body>
+<div id="preamble" class="status">
+<nav class="site-nav">
+  <span class="site-brand"><a href="/">RB</a></span>
+  <ul class="site-menu">
+    <li><a href="/about.html">About</a></li>
+    <li><a href="/posts/">Writing</a></li>
+    <li><a href="/teaching/">Teaching</a></li>
+    <li><a href="/resume.html">Resume</a></li>
+    <li><a href="/biblio.html">Publications</a></li>
+  </ul>
+</nav>
+</div>
+<div id="content" class="content">
+<header>
+<h1 class="title">Introduction</h1>
+<p class="subtitle" role="doc-subtitle">Propositional theorem proving in Rust, part 0</p>
+</header><p class="post-dates"><time datetime="2026-12-22">2026-12-22</time></p>
+<p>
+Welcome! In this series we build, in <a href="https://www.rust-lang.org/">Rust</a>, the classic ways a program
+can decide whether a formula of propositional logic is valid or
+satisfiable, and then we put them side by side to see how they fare.
+Propositional logic is small enough to fit in a weekend, yet it already
+holds most of the ideas of automated reasoning, which makes it a lovely
+place to play. This post tells you what I am after, where we are going,
+and how the posts are put together, so that you can pick your own way
+through them.
+</p>
+<div id="outline-container-org3a264fc" class="outline-2">
+<h2 id="org3a264fc">Goals</h2>
+<div class="outline-text-2" id="text-org3a264fc">
+<p>
+I would like the series to be a foundational and practical guide to
+automated theorem proving for propositional logic, one you can follow at
+your own pace.
+</p>
+
+<ul class="org-ul">
+<li><i>Foundational</i>: each technique comes with the idea that makes it work,
+where it comes from, and what it cannot do. You need no background in
+logic; we build what we need as we go.</li>
+<li><i>Practical</i>: everything is implemented, tested and measured, in Rust<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup><span class="sidenote-number"></span><span class="sidenote">
+In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
+has this more than covered in his <a href="https://www.cl.cam.ac.uk/~jrh13/atp/">Handbook of Practical Logic and Automated
+Reasoning</a>.
+</span>.
+The code assumes basic Rust, and the Rust-specific points get boxes of
+their own, which you can skip or savour.</li>
+<li><i>Comparative</i>: the provers answer the same two questions, through the
+same interface, on the same formulas, so that we can compare them
+fairly, in time and in work done. Seeing a clever technique lose to a
+plain one is half the fun.</li>
+</ul>
+
+<p>
+John Harrison's <a href="https://www.cl.cam.ac.uk/~jrh13/atp/"><i>Handbook of Practical Logic and Automated Reasoning</i></a> is my
+guide throughout, and I warmly recommend it, as does <a href="https://www.andrew.cmu.edu/user/avigad/Reviews/harrison.pdf">Jeremy Avigad's
+review</a><sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup><span class="sidenote-number"></span><span class="sidenote">
+I could not reach this review on 22 December 2026, as I wrote this
+post. The link is the one Harrison's own page for the book gives.
+</span>. Its code is in <a href="https://ocaml.org/">OCaml</a>; this series very much follows its
+propositional chapters initially, albeit using another language and making other
+trade-offs.  After that, we go off on our own.
+</p>
+</div>
+</div>
+<div id="outline-container-orgda745e5" class="outline-2">
+<h2 id="orgda745e5">The plan</h2>
+<div class="outline-text-2" id="text-orgda745e5">
+<ol class="org-ol">
+<li><a href="syntax.html">Syntax, parsing and pretty-printing</a>: formulas as data, read and written back.</li>
+<li><a href="truth-tables.html">Truth tables and SAT</a>: the semantics, and the first decision procedure.</li>
+<li><a href="normal-forms.html">Normal forms</a>: NNF, DNF and CNF, and what they cost.</li>
+<li><a href="tableaux.html">Tableaux</a>: proof search by splitting cases, eagerly and lazily.</li>
+<li>Resolution: one rule on clauses, and the clause form it needs.</li>
+<li>DPLL: Davis–Putnam, then the splitting procedure that modern solvers
+grew from.</li>
+<li>Binary decision diagrams: compiling a formula into a canonical graph.</li>
+<li>A prover shootout: every prover on every family of formulas.</li>
+<li>Sudoku, as is: a real problem, given to the provers unchanged.</li>
+<li>Sudoku, made to fit: what each technique needs to solve it.</li>
+<li>Hash consing: equal formulas as one node.</li>
+<li>Proof certificates for Lean: answers another program can check.</li>
+<li>Easy speed-ups: data structures and compiler settings left on the table.</li>
+<li>Complement edges: negation for free in a BDD.</li>
+</ol>
+
+<p>
+Parts without a link are on their way, at about one a week. Each part stands on the previous
+ones, but feel free to jump to whatever catches your eye.
+</p>
+</div>
+</div>
+<div id="outline-container-org66557a6" class="outline-2">
+<h2 id="org66557a6">How the posts work</h2>
+<div class="outline-text-2" id="text-org66557a6">
+<ul class="org-ul">
+<li>All the code lives in the <a href="https://github.com/rbonichon/prop"><code>prop</code></a> repository. Each part has a branch
+of its own, named and linked at its start, and the code you see in a
+post is read from that branch: clone it and play along.</li>
+<li>Most parts end with a section on how their code is tested; skip it if
+the provers are all you came for. Every part ends with references, if
+you want to go to the sources.</li>
+<li>Counts, of expansions, clauses, nodes or splits, come from the code and
+the tests pin most of them. Times come from the machine below.</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-machine" class="outline-2">
+<h2 id="machine">The machine</h2>
+<div class="outline-text-2" id="text-machine">
+<p>
+Every timing in the series comes from my everyday laptop, a TUXEDO<sup><a id="fnr.3" class="footref" href="#fn.3" role="doc-backlink">3</a></sup><span class="sidenote-number"></span><span class="sidenote">
+<a href="https://www.tuxedocomputers.com/">TUXEDO</a> is one of the hardware companies that actively support Linux:
+their machines ship with it, and they work on making it run well on them.
+<a href="https://slimbook.com/en">Slimbook</a> and <a href="https://system76.com/">System76</a> do the same.
+</span>
+InfinityBook Pro AMD Gen10. Numbers mean little without the machine they
+were measured on, so here it is, once, for every part to point to.
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<tbody>
+<tr>
+<td class="org-left">Processor</td>
+<td class="org-left">AMD Ryzen AI 9 HX 370: 12 cores, 24 threads, up to 5.1 GHz</td>
+</tr>
+
+<tr>
+<td class="org-left">Caches</td>
+<td class="org-left">48 KiB L1 data per core, 1 MiB L2 per core, 2 × 12 MiB L3</td>
+</tr>
+
+<tr>
+<td class="org-left">Memory</td>
+<td class="org-left">64 GB</td>
+</tr>
+
+<tr>
+<td class="org-left">System</td>
+<td class="org-left">NixOS 26.11, Linux 7.3</td>
+</tr>
+
+<tr>
+<td class="org-left">Rust</td>
+<td class="org-left">rustc 1.100.1, pinned by the project's Nix development shell</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+The processor mixes two kinds of cores: four Zen 5, up to 5.1 GHz, and
+eight of the compact Zen 5c, up to 3.3 GHz, with the same instruction
+set.
+Left to itself, the scheduler can run a single-threaded benchmark on
+either kind, and the times then could wander. So from part 5 on, every
+benchmark is pinned to one of the fast cores, with
+<code>taskset -c 2 cargo bench</code>, after compiling on all of them. Parts 1 to 4
+were measured before I pinned anything.
+</p>
+
+<ul class="org-ul">
+<li>Benchmarks run with <a href="https://github.com/bheisler/criterion.rs">Criterion</a> in an optimized build, on one thread,
+and the posts quote medians. Programs timed outside Criterion say how
+many runs they took.</li>
+<li>The laptop runs on mains power, with the balanced power profile and the
+performance frequency governor.</li>
+<li>The machine is meant to be otherwise idle. When it was not, a post says
+so, and treats differences of a few per cent as noise.</li>
+</ul>
+
+<p>
+Times can differ on your computer, and that is fine. Ratios between provers on
+the same formula should travel better, and curve shapes best of all. If
+you run the benchmarks and see something surprising, I'd love to hear about
+it.
+</p>
+</div>
+</div>
+<div id="outline-container-org467aaed" class="outline-2">
+<h2 id="org467aaed">References</h2>
+<div class="outline-text-2" id="text-org467aaed">
+<ul class="org-ul">
+<li>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The guide of the series; its <a href="https://assets.cambridge.org/97805218/99574/excerpt/9780521899574_excerpt.pdf">introduction</a> is free to read.</li>
+<li>Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), <a href="https://doi.org/10.3233/FAIA336"><i>Handbook of Satisfiability</i></a>, 2nd edition, IOS Press, 2021. Where the techniques of this series lead.</li>
+</ul>
+</div>
+</div>
+<nav class="series-nav"><a class="series-next" href="syntax.html">Part 1: Syntax, parsing and pretty-printing →</a></nav>
+<div id="footnotes">
+<h2 class="footnotes">Footnotes: </h2>
+<div id="text-footnotes">
+
+<div class="footdef"><sup><a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+In all honesty, I'd have chosen OCaml out of pure bias, but John Harrison
+has this more than covered in his <a href="https://www.cl.cam.ac.uk/~jrh13/atp/">Handbook of Practical Logic and Automated
+Reasoning</a>.
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.2" class="footnum" href="#fnr.2" role="doc-backlink">2</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+I could not reach this review on 22 December 2026, as I wrote this
+post. The link is the one Harrison's own page for the book gives.
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.3" class="footnum" href="#fnr.3" role="doc-backlink">3</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<a href="https://www.tuxedocomputers.com/">TUXEDO</a> is one of the hardware companies that actively support Linux:
+their machines ship with it, and they work on making it run well on them.
+<a href="https://slimbook.com/en">Slimbook</a> and <a href="https://system76.com/">System76</a> do the same.
+</p></div></div>
+
+
+</div>
+</div></div>
+<div id="postamble" class="status">
+<footer class="site-footer">
+  <p>Richard Bonichon &middot;
+     <a href="https://github.com/rbonichon">github</a> &middot;
+     built with <a href="https://orgmode.org/manual/Publishing.html">org-publish</a></p>
+</footer>
+</div>
+</body>
+</html>

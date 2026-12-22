@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Richard Bonichon: Writing</title>
+  <link href="https://rbonichon.github.io/posts/"/>
+  <link rel="self" href="https://rbonichon.github.io/feed.xml"/>
+  <id>https://rbonichon.github.io/posts/</id>
+  <updated>2026-12-22T00:00:00Z</updated>
+  <author><name>Richard Bonichon</name></author>
+  <entry>
+    <title>Propositional theorem proving in Rust, part 0: Introduction</title>
+    <link href="https://rbonichon.github.io/posts/prop-atp/introduction.html"/>
+    <id>https://rbonichon.github.io/posts/prop-atp/introduction.html</id>
+    <published>2026-12-22T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <category term="rust"/>
+    <category term="logic"/>
+  </entry>
+  <entry>
+    <title>Propositional theorem proving in Rust, part 4: Tableaux</title>
+    <link href="https://rbonichon.github.io/posts/prop-atp/tableaux.html"/>
+    <id>https://rbonichon.github.io/posts/prop-atp/tableaux.html</id>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <category term="rust"/>
+    <category term="logic"/>
+  </entry>
+  <entry>
+    <title>Propositional theorem proving in Rust, part 3: Normal forms</title>
+    <link href="https://rbonichon.github.io/posts/prop-atp/normal-forms.html"/>
+    <id>https://rbonichon.github.io/posts/prop-atp/normal-forms.html</id>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <category term="rust"/>
+    <category term="logic"/>
+  </entry>
+  <entry>
+    <title>Propositional theorem proving in Rust, part 2: Truth tables and SAT</title>
+    <link href="https://rbonichon.github.io/posts/prop-atp/truth-tables.html"/>
+    <id>https://rbonichon.github.io/posts/prop-atp/truth-tables.html</id>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <category term="rust"/>
+    <category term="logic"/>
+  </entry>
+  <entry>
+    <title>Propositional theorem proving in Rust, part 1: Syntax, parsing and pretty-printing</title>
+    <link href="https://rbonichon.github.io/posts/prop-atp/syntax.html"/>
+    <id>https://rbonichon.github.io/posts/prop-atp/syntax.html</id>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <category term="rust"/>
+    <category term="logic"/>
+  </entry>
+</feed>

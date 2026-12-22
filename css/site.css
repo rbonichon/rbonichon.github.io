@@ -590,3 +590,11 @@ span.sidenote {
     font-size: 1.1rem;
   }
 }
+
+/* Dates under the title of a post: published, and last updated (from git). */
+#content p.post-dates {
+  margin-top: -1.5rem;
+  margin-bottom: 2rem;
+  color: var(--muted-text);
+  font-variant-numeric: tabular-nums;
+}
