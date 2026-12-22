@@ -298,9 +298,8 @@ atoms on.
 * DPLL
 
 Davis and Putnam's procedure ran short of memory before it ran short of
-time. In 1962, Davis, Logemann and Loveland reported on programming it for
-the IBM 704 of New York University, in [[https://doi.org/10.1145/368273.368557][/A machine program for
-theorem-proving/]]. Their program proved theorems of first-order logic, and
+time. Davis, Logemann and Loveland [[dll-1962][(1962)]] reported on programming it
+for the IBM 704 of New York University. Their program proved theorems of first-order logic, and
 its core tested a growing set of propositional clauses for consistency.
 Elimination, they found, "can easily increase the number and the lengths of
 the clauses in the expression rather quickly", which is "prohibitive in a
@@ -602,7 +601,7 @@ literal and its opposite.
 * References
 
 - Martin Davis and Hilary Putnam, [[https://doi.org/10.1145/321033.321034][/A Computing Procedure for Quantification Theory/]], Journal of the ACM 7(3), 1960, pp. 201–215. The Davis–Putnam procedure.
-- Martin Davis, George Logemann and Donald Loveland, [[https://doi.org/10.1145/368273.368557][/A machine program for theorem-proving/]], Communications of the ACM 5(7), 1962, pp. 394–397. Splitting instead of eliminating: DPLL.
+- <<dll-1962>>Martin Davis, George Logemann and Donald Loveland, [[https://doi.org/10.1145/368273.368557][/A machine program for theorem-proving/]], Communications of the ACM 5(7), 1962, pp. 394–397. Splitting instead of eliminating: DPLL.
 - Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where DPLL went next: clause learning, heuristics, encodings, proofs.
 - João P. Marques-Silva and Karem A. Sakallah, [[https://doi.org/10.1109/12.769433][/GRASP: A Search Algorithm for Propositional Satisfiability/]], IEEE Transactions on Computers 48(5), 1999, pp. 506–521. Conflict-driven clause learning.
 - Matthew W. Moskewicz, Conor F. Madigan, Ying Zhao, Lintao Zhang and Sharad Malik, [[https://doi.org/10.1145/378239.379017][/Chaff: Engineering an Efficient SAT Solver/]], DAC 2001, pp. 530–535. Watched literals.

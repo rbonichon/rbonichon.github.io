@@ -281,8 +281,7 @@ numbered clauses directly and took about a millisecond in all; the
 difference is the names, not the search.
 
 The easy grid needs no split at all: propagation alone fills it. The two
-grids sold as the hardest in the world need a few dozen. Lynce and
-Ouaknine made the same observation in 2006, in [[http://sat.inesc-id.pt/~ines/publications/aimath06.pdf][/Sudoku as a SAT Problem/]]:
+grids sold as the hardest in the world need a few dozen. Lynce and Ouaknine [[lynce-2006][(2006)]] made the same observation:
 on their set of puzzles, unit propagation over the extended encoding
 solves almost half without a single guess, and slightly stronger
 propagation, the /failed literal/ rule, solves them all. The failed literal
@@ -481,7 +480,7 @@ clause form throws away.
 
 - John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. Section 2.8 for the clause form that keeps a formula's clauses.
 - Niklas Eén and Armin Biere, [[https://doi.org/10.1007/11499107_5][/Effective Preprocessing in SAT Through Variable and Clause Elimination/]], SAT 2005, LNCS 3569, Springer, pp. 61–75. SatELite: Davis–Putnam's elimination, bounded, as preprocessing.
-- Inês Lynce and Joël Ouaknine, [[http://sat.inesc-id.pt/~ines/publications/aimath06.pdf][/Sudoku as a SAT Problem/]], AIMATH 2006. The minimal and extended encodings, and how far unit propagation alone goes.
+- <<lynce-2006>>Inês Lynce and Joël Ouaknine, [[http://sat.inesc-id.pt/~ines/publications/aimath06.pdf][/Sudoku as a SAT Problem/]], AIMATH 2006. The minimal and extended encodings, and how far unit propagation alone goes.
 - Matthew W. Moskewicz, Conor F. Madigan, Ying Zhao, Lintao Zhang and Sharad Malik, [[https://doi.org/10.1145/378239.379017][/Chaff: Engineering an Efficient SAT Solver/]], DAC 2001, pp. 530–535. Watched literals.
 - Niklas Eén and Niklas Sörensson, [[https://doi.org/10.1007/978-3-540-24605-3_37][/An Extensible SAT-solver/]], SAT 2003, LNCS 2919, Springer, 2004, pp. 502–518. MiniSat: a small solver worth reading.
 - Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where DPLL went next: clause learning, heuristics, encodings, proofs.

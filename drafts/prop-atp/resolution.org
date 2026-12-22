@@ -140,8 +140,7 @@ the $n$ conjunctions and $n - 1$ disjunctions, and the unit clause. A
 subformula [[file:normal-forms.org::#sharing][shared]] in memory is defined once, however many formulas
 point to it.
 
-This is the [[https://en.wikipedia.org/wiki/Tseytin_transformation][/Tseitin/ transformation]], from Grigori Tseitin's 1968 paper,
-[[https://doi.org/10.1007/978-3-642-81955-1_28][/On the Complexity of Derivation in Propositional Calculus/]].
+This is the [[https://en.wikipedia.org/wiki/Tseytin_transformation][/Tseitin/ transformation]], due to Grigori Tseitin [[tseitin-1968][(1968)]].
 John Harrison calls it /definitional CNF/ (§2.8 of his
 [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook of Practical Logic and Automated Reasoning]]).
 
@@ -312,9 +311,8 @@ A refutation is a tree like this one, with the input clauses at its leaves
 and the empty clause at its root. The provers below search for one.
 
 Conversely, when a set of clauses has no model, resolution derives the
-empty clause from it. The rule is /refutation complete/, a result of the
-paper that introduced it, John Alan Robinson's
-[[https://doi.org/10.1145/321250.321253][/A Machine-Oriented Logic Based on the Resolution Principle/]] (1965).
+empty clause from it. The rule is /refutation complete/, a result of the paper that introduced it, by John Alan Robinson
+[[robinson-1965][(1965)]].
 
 * A slow prover: saturation
 
@@ -374,7 +372,7 @@ When the loop ends without the empty clause, the kept clauses have a model,
 and the prover builds one, as the tableaux read one off an open branch. It
 is a model of the input too: every clause the loop dropped is a tautology,
 or holds a kept clause. The
-construction is due to [[bachmair-ganzinger][Bachmair and Ganzinger (2001)]].
+construction is due to Bachmair and Ganzinger [[bachmair-ganzinger][(2001)]].
 
 It needs an order on the atoms, any order fixed once and for all. The code
 puts the formula's atoms above the fresh ones, for a reason the
@@ -539,8 +537,8 @@ resolved away.
 Ordering is not the only way to restrict resolution. Positive and semantic
 resolution, the set of support and hyperresolution cut the search in other
 ways. Harrison covers them in §3.13 of the Handbook. Ordered resolution,
-and the model construction that comes with it, are in
-[[bachmair-ganzinger][Bachmair and Ganzinger (2001)]].
+and the model construction that comes with it, are in Bachmair and
+Ganzinger [[bachmair-ganzinger][(2001)]].
 
 * Running the provers
 
@@ -720,11 +718,11 @@ the same answers, and fewer resolvents for the ordered one.
 
 * References
 
-- J. A. Robinson, [[https://doi.org/10.1145/321250.321253][/A Machine-Oriented Logic Based on the Resolution Principle/]], Journal of the ACM 12(1), 1965, pp. 23–41. Resolution, and subsumption.
+- <<robinson-1965>>J. A. Robinson, [[https://doi.org/10.1145/321250.321253][/A Machine-Oriented Logic Based on the Resolution Principle/]], Journal of the ACM 12(1), 1965, pp. 23–41. Resolution, and subsumption.
 - <<bachmair-ganzinger>>Leo Bachmair and Harald Ganzinger, [[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]], in /Handbook of Automated Reasoning/, Elsevier, 2001, pp. 19–99. Ordered resolution and redundancy.
 - Alexander Leitsch, [[https://doi.org/10.1007/978-3-642-60605-2][/The Resolution Calculus/]], Springer, 1997. A textbook on resolution and its refinements.
 - Melvin Fitting, [[https://doi.org/10.1007/978-1-4612-2360-3][/First-Order Logic and Automated Theorem Proving/]], 2nd edition, Springer, 1996. Tableaux and resolution side by side, with implementations (in Prolog).
-- G. S. Tseitin, [[https://doi.org/10.1007/978-3-642-81955-1_28][/On the Complexity of Derivation in Propositional Calculus/]], 1968; reprinted in /Automation of Reasoning 2/, Springer, 1983, pp. 466–483. The definitional clause form.
+- <<tseitin-1968>>G. S. Tseitin, [[https://doi.org/10.1007/978-3-642-81955-1_28][/On the Complexity of Derivation in Propositional Calculus/]], 1968; reprinted in /Automation of Reasoning 2/, Springer, 1983, pp. 466–483. The definitional clause form.
 - John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.
 
 * Footnotes
