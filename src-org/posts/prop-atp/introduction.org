@@ -33,9 +33,9 @@ your own pace.
 
 John Harrison's [[https://www.cl.cam.ac.uk/~jrh13/atp/][/Handbook of Practical Logic and Automated Reasoning/]] is my
 guide throughout, and I warmly recommend it, as does [[https://www.andrew.cmu.edu/user/avigad/Reviews/harrison.pdf][Jeremy Avigad's
-review]][fn:2]. Its code is in [[https://ocaml.org/][OCaml]]; this series very much follows its
-propositional chapters initially, albeit using another language and making other
-trade-offs.  After that, we go off on our own.
+review]][fn:2]. Its code is in [[https://ocaml.org/][OCaml]]; this series follows its
+propositional chapters at first, in another language and with other
+trade-offs. After that, we go off on our own.
 
 * The plan
 

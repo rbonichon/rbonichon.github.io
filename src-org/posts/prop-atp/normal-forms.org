@@ -40,8 +40,7 @@ rewriting rules reach when applied until none applies, in the sense of
 [[https://en.wikipedia.org/wiki/Normal_form_(abstract_rewriting)][abstract rewriting]]. These forms are not unique. One formula has many
 equivalent DNFs and CNFs.
 
-This first definition might be somewhat abstract. Let's get into a concrete
-normal form definition.
+Negation normal form comes first, since the other two start from it.
 
 * Negation Normal Form (NNF)
 
@@ -264,7 +263,7 @@ $\neg p \lor p$.
 
 Once simplified, a DNF with no conjunction left is the empty disjunction,
 which is false, so the formula is unsatisfiable. Any conjunction left gives models,
-setting its literals true. This is very much the basic tableaux method
+setting its literals true. This is the basic tableau method
 introduced in the [[file:tableaux.org][next part]].
 
 #+begin_rust
@@ -315,7 +314,7 @@ empty conjunction, which is true, and the formula is valid.
 :CUSTOM_ID: decision-procedures
 :END:
 
-The two simplified forms decide the questions of [[file:truth-tables.org][part 2]]:
+The two simplified forms decide [[file:truth-tables.org::#sat-valid][satisfiability and validity]]:
 
 - a formula is unsatisfiable exactly when its simplified DNF is empty;
 - a formula is valid exactly when its simplified CNF is empty.

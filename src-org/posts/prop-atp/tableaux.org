@@ -231,8 +231,8 @@ the sign, =!sign=, and leaves the formula as it is.
 
 #+SNIPPET: :file lib/tableaux/lazy.rs :title "Expansion rules"
 
-Three arms are not in the table. Since [[file:normal-forms.org::#sharing][part 3]], operands can be
-shared, and a formula can have one node as both its operands. $A \land A$
+Three arms are not in the table. Since operands can be
+[[file:normal-forms.org::#sharing][shared]], a formula can have one node as both its operands. $A \land A$
 and $A \lor A$ both mean $A$: the rule keeps one of them, as an α-rule,
 and never splits. A disjunction doubled $n$ times would otherwise split
 into $2^n$ branches; $p \land \neg p$ doubled 64 times is refuted in one

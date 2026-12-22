@@ -70,8 +70,8 @@ satisfiability]], [[file:normal-forms.org][normal forms]] and [[file:tableaux.or
 
 The tableaux search the disjunctive normal form of a formula. This
 part builds their dual, [[https://en.wikipedia.org/wiki/Resolution_(logic)][/resolution/]], which works on the [[file:normal-forms.org::#cnf][conjunctive
-normal form]]. Resolution does not search for a model. It never guesses
-either. It derives new clauses from old ones, until it derives the empty
+normal form]]. Resolution neither searches for a model nor guesses: it
+derives new clauses from old ones, until it derives the empty
 clause, which is false, or runs out of new clauses.
 
 We need two things for that: a way to put any formula in clause form without
@@ -146,8 +146,7 @@ This is the [[https://en.wikipedia.org/wiki/Tseytin_transformation][/Tseitin/ tr
 ** Equisatisfiable, not equivalent
 
 The clause form mentions atoms that $f$ does not, so it cannot be equivalent
-to $f$. It is [[https://en.wikipedia.org/wiki/Equisatisfiability][/equisatisfiable/]] instead, which is all a refutation needs: a
-refutation is not picky about atoms.
+to $f$. It is [[https://en.wikipedia.org/wiki/Equisatisfiability][/equisatisfiable/]] instead, which is all a refutation needs.
 Every model of $f$ extends to a model of its clause form: give each $x_g$
 the value of $g$. And every model of the clause form, restricted to the
 atoms of $f$, is a model of $f$: the definitions force each $x_g$ to the
@@ -310,8 +309,8 @@ A refutation is a tree like this one, with the input clauses at its leaves
 and the empty clause at its root. The provers below search for one.
 
 Conversely, when a set of clauses has no model, resolution derives the
-empty clause from it. The rule is /refutation complete/, a result of the paper that introduced it, by John Alan Robinson
-[cite/na:@robinson1965].
+empty clause from it. The rule is /refutation complete/: [cite/t:@robinson1965] proved
+it in the paper that introduced the rule.
 
 * A slow prover: saturation
 
@@ -328,12 +327,14 @@ can say for it.
 ** The given-clause loop
 
 Resolving every pair again after each new clause would redo most of the
-work. The prover keeps its clauses in two places instead. This is the
-given-clause loop of the [[https://en.wikipedia.org/wiki/Otter_(theorem_prover)][Otter]] prover. Harrison's resolution prover
-[cite/na:@harrison2009 §3.11] uses it too, with /used/ and /unused/ lists:
+work. The prover keeps its clauses in two places instead:
 
 - the /kept/ clauses, which have been resolved with one another;
 - a /queue/ of clauses waiting for their turn, shortest first.
+
+This is the given-clause loop of the [[https://en.wikipedia.org/wiki/Otter_(theorem_prover)][Otter]] prover. Harrison's resolution
+prover [cite/na:@harrison2009 §3.11] uses it too, with /used/ and /unused/
+lists.
 
 Each turn takes the first clause of the queue, the /given/ clause. If it is
 empty, the loop stops: the clauses have no model. Otherwise it resolves the
@@ -358,8 +359,9 @@ from a CNF.
 
 A clause $C$ /subsumes/ $D$ when every literal of $C$ is in $D$. Whatever
 $D$ helps derive, $C$ derives too, or something that subsumes it, so $D$ is
-redundant. This is the other half of part 3's simplification. [cite/t:@harrison2009 §3.12] gives it a section of its own. The loop uses it both ways when it takes a
-given clause:
+redundant. This is the other half of part 3's simplification.
+[cite/t:@harrison2009 §3.12] gives it a section of its own. The loop uses
+it both ways when it takes a given clause:
 
 - /forward/: a given clause subsumed by a kept clause is dropped;
 - /backward/: the kept clauses the given clause subsumes are dropped.
@@ -523,7 +525,7 @@ $\neg x$ meets $x$ in the empty clause.
 
 ** Why this order
 
-The order is not a detail. Put the fresh atoms above the formula's, and
+Put the fresh atoms above the formula's, and
 ordered resolution resolves the definitions away first. It replaces each
 fresh atom by what it stands for, which unfolds the formula, and rebuilds
 the distributive CNF that the clause form was there to avoid. With that
@@ -568,7 +570,7 @@ its prover's search. Each prover answers both =sat= and =prove=, on the
 |                 |  32 |            2 |      291 963 |     792 |
 |                 |  64 |            2 |            — |   1 624 |
 
-A dash marks a run left out: eight pairs already take unrestricted
+A dash marks a case left out: eight pairs already take unrestricted
 resolution well over ten seconds, where ordered resolution answers sixteen
 in 166 µs.
 
@@ -580,11 +582,12 @@ family. The lazy tableau's counts are smaller still.
 
 ** Benchmarks
 
-The [[file:tableaux.org::#slow-and-lazy][benchmarks]] now run both resolution provers too, with the
-same commands: =cargo bench --bench provers -- resolution= runs both. The table gives median times on the same [[file:introduction.org::#machine][laptop]] (AMD Ryzen AI 9
-HX 370), at commit =caa0233= of =part-5-resolution=. Each run asks both
-questions. A dash marks a run left out: a truth table past 16 atoms, or
-unrestricted resolution past the size where a run takes seconds.
+The [[file:tableaux.org::#slow-and-lazy][benchmarks]] now run the two resolution provers too:
+=cargo bench --bench provers -- resolution= runs just those. The table
+gives median times on the same [[file:introduction.org::#machine][laptop]] (AMD Ryzen AI 9 HX 370), at
+commit =caa0233= of =part-5-resolution=. Each benchmark asks both
+questions. A dash marks a benchmark left out: a truth table past 16 atoms,
+or unrestricted resolution past the size where one takes seconds.
 
 #+BENCH: :families "pairs,contradiction,excluded-middle,equivalences" :columns ("truth table" "Truth table" "tableaux" "Lazy tableau" "resolution" "Unrestricted" "ordered resolution" "Ordered")
 

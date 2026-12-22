@@ -93,7 +93,7 @@ skips the checks of the constructors.
 
 
   Using the constructors keeps the column readable, at least to my
-  subjective eye, and lets them run simple checks[fn:2].
+  eye, and lets them run simple checks[fn:2].
 
   An atom, for instance, must be named by an identifier of the concrete
   syntax, or it would not print as something that parses back to it.
@@ -109,8 +109,8 @@ skips the checks of the constructors.
 
 ** Parsing
 
-  Parsing transforms concrete syntax into abstract syntax, or produces an error
-  in case of failure to do so.
+  Parsing transforms concrete syntax into abstract syntax, or fails with an
+  error.
 
   We will roll our own [[https://en.wikipedia.org/wiki/Recursive_descent_parser][recursive descent parser]]. It encodes the binding
   power and the grouping of each connective, as follows:
@@ -234,10 +234,8 @@ skips the checks of the constructors.
 
 * Testing the round trip
 
-  Most parts end with a section like this one, on how their code is
-  tested; skip it if the provers are all you are after. Here the claim is
-  that printing a formula and parsing it back gives the same formula. Two
-  Rust tools check it, and both come back in later parts.
+  Here the claim is that printing a formula and parsing it back gives the
+  same formula. Two Rust tools check it, and both come back in later parts.
 
 ** Property-based tests with =proptest=
 
