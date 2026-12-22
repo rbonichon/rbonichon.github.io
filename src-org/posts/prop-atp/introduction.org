@@ -86,7 +86,11 @@ were measured on, so here it is, once, for every part to point to.
 The processor mixes two kinds of cores: four Zen 5, up to 5.1 GHz, and
 eight of the compact Zen 5c, up to 3.3 GHz, with the same instruction
 set.
-A single-threaded benchmark can land on either, one source of noise.
+Left to itself, the scheduler can run a single-threaded benchmark on
+either kind, and the times then wander. So from part 5 on, every
+benchmark is pinned to one of the fast cores, with
+=taskset -c 2 cargo bench=, after compiling on all of them. Parts 1 to 4
+were measured before I pinned anything.
 
 - Benchmarks run with [[https://github.com/bheisler/criterion.rs][Criterion]] in an optimised build, on one thread,
   and the posts quote medians. Programs timed outside Criterion say how
