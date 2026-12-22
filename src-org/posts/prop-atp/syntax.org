@@ -242,8 +242,11 @@ skips the checks of the constructors.
 ** Property-based tests with =proptest=
 
     The round trip is a /property/: it must hold for every formula.
-    [[https://docs.rs/proptest][proptest]] checks it on randomly generated
-    formulas.
+    [[https://docs.rs/proptest][=proptest=]] checks it on randomly generated
+    formulas. The idea comes from Haskell's QuickCheck, described by Claessen
+    and Hughes in
+    [[https://doi.org/10.1145/351240.351266][/QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs/]]
+    (ICFP 2000); [[https://proptest-rs.github.io/proptest/][the proptest book]] shows how it looks in Rust.
 
     #+SNIPPET: :file tests/roundtrip.rs :title "Round-trip property" :folded t
 
@@ -280,6 +283,7 @@ skips the checks of the constructors.
 - John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.
 - Raymond M. Smullyan, [[https://doi.org/10.1007/978-3-642-86718-7][/First-Order Logic/]], Springer, 1968; Dover reprint, 1995. Its first part treats propositional logic, through tableaux.
 - Melvin Fitting, [[https://doi.org/10.1007/978-1-4612-2360-3][/First-Order Logic and Automated Theorem Proving/]], 2nd edition, Springer, 1996. Opens with propositional logic: its semantics, then tableaux and resolution, with implementations.
+- Koen Claessen and John Hughes, [[https://doi.org/10.1145/351240.351266][/QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs/]], ICFP 2000, pp. 268–279. Property-based testing, which =proptest= brings to Rust.
 
 * Footnotes
 [fn:5] As in most programming languages, this is the /longest match/ rule.
