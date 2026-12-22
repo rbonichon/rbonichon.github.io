@@ -160,7 +160,7 @@ is named after its cell and digit, =r1c3d5= for a 5 in row 1, column 3:
 #+SNIPPET: :file lib/sudoku.rs :title "Encode"
 
 The first attempt wrote the clauses as text, joined them with =/\= and
-handed the result to the parser of [[file:syntax.org][part 1]]. It refused, with
+handed the result to the [[file:syntax.org][parser]]. It refused, with
 =ParseError::TooDeep=. A chain of 3 272 conjunctions, nested to the right,
 is a tree 3 272 levels deep, and every recursive function of the series
 would overflow its stack on it. Part 1 put a height limit in the parser for
@@ -202,7 +202,7 @@ answers =sat= only, in a release build, on the [[file:introduction.org::#machine
 
 Sixty-four atoms already put the truth table out of the race: $2^{64}$ rows
 are the 585 years of [[file:truth-tables.org][part 2]]. DPLL solves the grid in 20 ms, and the
-memoized BDD of [[file:bdd.org][part 7]] in two seconds. Nothing else finishes within a
+[[file:bdd.org][memoized BDD]] in two seconds. Nothing else finishes within a
 minute, on sixteen cells.
 
 ** A real grid: 9×9
@@ -252,7 +252,7 @@ single digit".
 ** The clause form
 
 First, what every clause-based prover sees. The formula is already a
-conjunction of clauses, but the clause form of [[file:resolution.org][part 5]] does not know that:
+conjunction of clauses, but the [[file:resolution.org][clause form]] does not know that:
 it names every subformula with a fresh atom. The 3 272 clauses over 729
 atoms become 26 338 clauses over 9 508 atoms. The conversion itself is
 fast, 7.7 ms; the provers then search a problem thirteen times larger in
@@ -267,7 +267,7 @@ a model.
 
 ** Tableaux
 
-The lazy tableau of [[file:tableaux.org][part 4]] splits on a disjunction and closes a branch when
+The [[file:tableaux.org][lazy tableau]] splits on a disjunction and closes a branch when
 it finds an atom with both signs. Each "at least one digit" clause is a
 nine-way split; nothing tells the tableau that a given already rules most
 of the branches out. It closes them one by one, after splitting on them.

@@ -623,7 +623,7 @@ profile of the package being built, and ignores those of its dependencies.
 
 * Truth tables
 
-The truth table of [[file:truth-tables.org][part 2]] reads its rows one at a time. Each row is a
+The [[file:truth-tables.org][truth table]] reads its rows one at a time. Each row is a
 =Valuation=, a =BTreeMap= from atom names to Booleans, built by cloning
 every name; =eval= then walks the formula's tree and looks each atom up by
 name. The formula is the same on every row, and so is the map's shape:
@@ -733,7 +733,7 @@ would take the better of each.
 
 * Tableaux
 
-The lazy tableau of [[file:tableaux.org][part 4]] already uses the heuristic every tableau
+The [[file:tableaux.org][lazy tableau]] already uses the heuristic every tableau
 prover starts with: it applies every α-rule before any β-rule, so that a
 branch closes, when it can, before a split doubles the work. The tableau
 through the DNF has no such order; it builds every branch. We changed the
@@ -845,7 +845,7 @@ length of the trail when it was made:
 
 #+SNIPPET: :file lib/tableaux/lazy.rs :title "Undo"
 
-This is the trail of [[file:sudoku-faster.org][part 10]], for a tableau.
+This is the [[file:sudoku-faster.org][trail]], for a tableau.
 
 #+attr_html: :class syntax-table
 | Family          | Size | Before   | After    | Factor |
@@ -876,14 +876,14 @@ which costs what the map's search cost: the strings are compared as
 often as before. And the numbering costs a walk of the formula and a set
 of owned names per question, which the small formulas never earn back. A
 number only pays when every literal carries it from the start, and that is
-the formula representation of [[file:hash-consing.org][part 11]], not a local change. We did not
+the [[file:hash-consing.org][formula representation]], not a local change. We did not
 keep it.
 
 * Resolution
 
 ** Signatures before subsumption
 
-The given-clause loop of [[file:resolution.org][part 5]] tests subsumption both ways for
+The [[file:resolution.org][given-clause loop]] tests subsumption both ways for
 every given clause: is it a superset of a kept clause, and which kept
 clauses are supersets of it. Each test walks two =BTreeSet=s, and most of
 them fail. A /signature/ fails most of them in one instruction. It maps

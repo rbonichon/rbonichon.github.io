@@ -352,7 +352,7 @@ was:
 
 Davis, Logemann and Loveland kept one side of each split on tape, "the last
 record written is the first to be read": a stack. The search is depth
-first, as the lazy tableau of [[file:tableaux.org][part 4]] is. The tableau splits on
+first, as the [[file:tableaux.org][lazy tableau]] is. The tableau splits on
 subformulas, and closes a branch on a literal and its opposite. DPLL splits
 on atoms, and propagates every unit before it splits again.
 
@@ -447,13 +447,13 @@ the clauses, however little it changes. Real solvers keep one valuation and
 one trail, undo the trail on backtracking, and find units without visiting
 every clause. On the families of part 5, that cost shows in the medians
 below.
-On the Sudoku of [[file:sudoku.org][part 9]], it is all that shows.
+On the [[file:sudoku.org][Sudoku]], it is all that shows.
 
 * Elimination against splitting
 
 ** The families
 
-The families of [[file:resolution.org][part 5]] do not separate the two procedures much. DPLL
+The [[file:resolution.org][families]] do not separate the two procedures much. DPLL
 counts its splits rather than resolvents, so the columns do not count the
 same work: a resolvent is one clause, a split is a branch, with a round of
 propagation on each side. Each prover answers both =sat= and =prove=:
@@ -489,7 +489,7 @@ contradiction. On the equivalences, each question takes $n - 1$ splits,
 against $4 n - 7$ resolvents. Doubled formulas take two splits, at any
 size. Every count grows at most linearly, for both procedures.
 
-Counts are not times, though. The medians from the benchmarks of [[file:shootout.org][part 8]],
+Counts are not times, though. The medians from the [[file:shootout.org][benchmarks]],
 in microseconds, for both questions together, at the largest size:
 
 #+attr_html: :class syntax-table

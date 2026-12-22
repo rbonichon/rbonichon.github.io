@@ -127,7 +127,7 @@ scratch. A /binary decision diagram/ (BDD) goes the other way: it compiles
 the formula into a graph that holds every model at once. Once the graph is
 built, validity, satisfiability and equivalence are read off it in constant
 time. All the work goes into building it, and sometimes the graph is
-enormous. To get there, we go back to the truth tables of [[file:truth-tables.org][part 2]] and
+enormous. To get there, we go back to the [[file:truth-tables.org][truth tables]] and
 squeeze them.
 
 The code of this part is on the
@@ -268,7 +268,7 @@ below.
 #+end_rust
 
 The formula is walked bottom up, apply at each connective. The walk uses
-the =Shared= helper of [[file:normal-forms.org::#sharing][part 3]]. A subformula shared by several parents is
+the [[file:normal-forms.org::#sharing][=Shared= helper]]. A subformula shared by several parents is
 built once. So $p$ doubled 64 times, with $2^{64}$ paths but about 128
 nodes, takes about 128 steps.
 
@@ -301,7 +301,7 @@ equivalences, it comes up again and again:
 The counts are for both questions. The BDD stays small: the final one has
 $2n - 1$ tests. The applications grow about sixteen times every four atoms,
 $2^n$. Apply walks every path of the BDD it is building, and a small graph
-can have many paths. It is the doubled formula of [[file:tableaux.org::#slow-and-lazy][part 4]] again, in another
+can have many paths. It is the [[file:tableaux.org::#slow-and-lazy][doubled formula]] again, in another
 form: a tree where a graph would do.
 
 * The fix: the computed table
@@ -406,7 +406,7 @@ chart, once prop-lr3 lands; the shootout of part 8 compares everything.
 * BDDs and DPLL
 
 DPLL looks for one model and keeps nothing. A BDD compiles all of them.
-Which wins depends on the formula, and the hardest formulas of [[file:dpll.org][part 6]] make
+Which wins depends on the formula, and the [[file:dpll.org][hardest formulas]] make
 a fair referee: random 3-CNF, 4.26 clauses per atom, the ratio where they
 are hardest. The benchmark builds one of each size from a fixed seed:
 
@@ -445,7 +445,7 @@ rechecked.
 ** Stålmarck's method
 
 Harrison places one more method between DPLL and BDDs (§2.10): Gunnar
-Stålmarck's. It works on the definitional form of [[file:resolution.org][part 5]], each subformula a
+Stålmarck's. It works on the [[file:resolution.org][definitional form]], each subformula a
 triple $x \Leftrightarrow p \mathbin{op} q$. Its simple rules derive
 /equivalences/ between literals, $x \equiv p$ or $x \equiv \neg q$, and
 keep them as classes, where DPLL's unit rule only learns values. Its

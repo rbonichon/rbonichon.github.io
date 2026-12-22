@@ -151,7 +151,7 @@ TODO: the branch is local until part 11 is pushed.
 
 Parse $(p \land q \lor r) \Rightarrow (p \land q \lor r)$. The parser builds
 the left operand, then the right one, and the two are equal trees that
-share no node. The clause form of [[file:resolution.org][part 5]] names every subformula built by
+share no node. The [[file:resolution.org][clause form]] names every subformula built by
 a binary connective, and a subformula shared in memory once. These two are
 not shared, so $p \land q$ and the disjunction each get two fresh atoms:
 eight atoms and sixteen clauses, where six atoms and ten clauses say the
@@ -175,9 +175,9 @@ table". They trace the idea to Ershov's
 Lisp (1974), and their paper, [[https://doi.org/10.1145/1159876.1159880][/Type-safe modular hash-consing/]] (ML
 Workshop 2006), is the reference for doing it well in a typed language.
 
-The series has met it twice already. The =AtomId= of [[file:resolution.org][part 5]] numbers atom
+The series has met it twice already. The [[file:resolution.org][=AtomId=]] numbers atom
 names, so that two literals compare as integers: hash consing at the
-leaves. The unique table of [[file:bdd.org][part 7]] builds each decision node once:
+leaves. The [[file:bdd.org][unique table]] builds each decision node once:
 hash consing on decision nodes, which, with the order of the atoms and the
 removal of redundant tests, makes equivalent formulas one node. This part
 does the same for formulas.
@@ -197,7 +197,7 @@ and it gets the next number:
 
 #+SNIPPET: :file lib/hash_consing.rs :title "The table"
 
-This is =make= of [[file:bdd.org][part 7]] without the rule for redundant tests. The
+This is [[file:bdd.org][=make=]] without the rule for redundant tests. The
 constructors go through it, and atoms through a map from names to ids,
 which numbers the names on the way:
 
@@ -210,7 +210,7 @@ bottom-up without recursion. =Formulas::subformulas= collects them with
 one pass down the arena from the root, marking the operands of every
 marked node. None of the procedures of this part recurses on a formula, so
 the table needs no height limit. Only the conversion back to a
-=PropFormula= checks the =MAX_HEIGHT= of [[file:syntax.org][part 1]].
+=PropFormula= checks the [[file:syntax.org][=MAX_HEIGHT=]].
 
 #+begin_rust
 An =Id= is a =u32=, not the =usize= of =AtomId= and of the BDD's
@@ -296,7 +296,7 @@ others come from a program run on the same code.
 
 ** Normal forms, memoized
 
-The NNF of [[file:normal-forms.org][part 3]] already shares the copies it makes: the rules for
+The [[file:normal-forms.org][NNF]] already shares the copies it makes: the rules for
 $\Leftrightarrow$ use each operand twice, and both uses point to one
 conversion. But it walks its input as a tree, converting a node once per
 path to it, and its functions walk the result as a tree too, so
@@ -320,7 +320,7 @@ they come from does not make them smaller.
 
 ** Clause form: one name per subformula
 
-The definitional clause form of [[file:resolution.org][part 5]] gives every subformula built by a
+The [[file:resolution.org][definitional clause form]] gives every subformula built by a
 binary connective a fresh atom. By id, the conversion is a loop over the
 distinct subformulas, operands first, with a map from each id to the
 literal that stands for it:
@@ -366,7 +366,7 @@ connective deep. That is hash consing in all but name.
 
 ** Tableaux: closure by lookup
 
-The lazy tableau of [[file:tableaux.org][part 4]] works on signed formulas, and holds the
+The [[file:tableaux.org][lazy tableau]] works on signed formulas, and holds the
 literals of a branch in a map from atom names to signs. By id, a signed
 formula is a =Signed<Id>=, and a branch can hold every signed formula put
 on it, in a hash set. Two things follow.

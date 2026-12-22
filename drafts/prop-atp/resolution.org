@@ -466,7 +466,7 @@ Resolving every pair it can, saturation derives many clauses that
 subsumption then throws away. On $p$ doubled $n$
 times, =PropFormula::and(f.clone(), f)=, the clause form has $6n - 2$
 clauses, but saturation builds some 4 000 resolvents at 8 doublings and
-290 000 at 32, about $n^3$. The lazy tableau of [[file:tableaux.org][part 4]] needs one expansion
+290 000 at 32, about $n^3$. The [[file:tableaux.org][lazy tableau]] needs one expansion
 per question.
 
 #+begin_comment
@@ -549,7 +549,7 @@ Ganzinger's chapter [[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolut
 =Resolution= and =OrderedResolution= count their resolvents, and the lazy
 tableau its expansions. The two units differ, but each counts one step of
 its prover's search. Each prover answers both =sat= and =prove=, on the
-families of [[file:tableaux.org::#slow-and-lazy][part 4]] and on $p$ doubled $n$ times:
+[[file:tableaux.org::#slow-and-lazy][families]] and on $p$ doubled $n$ times:
 
 #+attr_html: :class syntax-table
 | Family          | $n$ | Lazy tableau | Unrestricted | Ordered |
@@ -587,7 +587,7 @@ family. The lazy tableau's counts are smaller still.
 
 ** Benchmarks
 
-The benchmarks of [[file:tableaux.org::#slow-and-lazy][part 4]] now run both resolution provers too, with the
+The [[file:tableaux.org::#slow-and-lazy][benchmarks]] now run both resolution provers too, with the
 same commands: =cargo bench --bench provers -- resolution= runs both. The
 table gives median times on the same [[file:introduction.org::#machine][laptop]] (AMD Ryzen AI 9 HX 370), at
 commit =50e7449= of =part-5-resolution=, pinned to one fast core. Each
@@ -694,7 +694,7 @@ clauses of its row, and negation adds no atom.
 
 On random formulas, the clause form is equisatisfiable with the formula, and
 so is the clause form of the negation with the negation. The clauses also
-entail what they stand for, which the lazy tableau of [[file:tableaux.org][part 4]] proves:
+entail what they stand for, which the [[file:tableaux.org][lazy tableau]] proves:
 
 #+SNIPPET: :file tests/clause_form.rs :title "Clause form property"
 

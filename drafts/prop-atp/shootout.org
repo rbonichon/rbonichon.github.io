@@ -152,10 +152,10 @@ black, the others grey. A line stops where its prover was not run further.
 
 ** Pairs
 
-The contingent family of [[file:tableaux.org::#slow-and-lazy][part 4]], $(q_1 \lor r_1) \land \dots$. The lazy
+The [[file:tableaux.org::#slow-and-lazy][contingent family]], $(q_1 \lor r_1) \land \dots$. The lazy
 tableau finds an open branch at once: 16 µs at sixteen pairs. Unrestricted
 resolution stops at four. The BDDs pay for sorting every $q$ before every
-$r$, the bad order of [[file:bdd.org][part 7]]: 84 ms memoized, 120 ms without the table.
+$r$, the [[file:bdd.org][bad order]]: 84 ms memoized, 120 ms without the table.
 
 #+begin_export html
 <figure><img src="/img/prop-atp/shootout-pairs.svg" alt="Median time against the number of pairs, for every prover" /></figure>
@@ -199,7 +199,7 @@ lazy tableau follows at 7.9 µs. The DNF tableau builds $2^{n-1}$ disjuncts,
 One atom, sixty-four times over. The truth table evaluates the formula
 along every path, $2^n$ of them, and takes seconds at 32 for a formula with
 a single atom: it stops at sixteen. The lazy tableau and both BDDs walk the
-formula as the graph it is, through the sharing of [[file:normal-forms.org::#sharing][part 3]], and answer in
+formula as the graph it is, through the [[file:normal-forms.org::#sharing][sharing]], and answer in
 under 30 µs at 64. The clause-based provers sit in between, in
 milliseconds: their clause form names each node once.
 
@@ -232,7 +232,7 @@ not resolution".
 
 ** Random 3-CNF
 
-The hard instances of [[file:dpll.org][part 6]]. Both resolution provers give up below the
+The [[file:dpll.org][hard instances]]. Both resolution provers give up below the
 smallest size, eight atoms; Davis–Putnam and the lazy tableau stop at eight, at 29 ms and
 593 ms. At eight atoms the truth table, with 256 rows, beats everyone:
 15 µs. The memoized BDD then leads up to 24 atoms, and DPLL takes over by

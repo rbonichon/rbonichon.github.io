@@ -330,7 +330,7 @@ blow-up]].
 
 * Normal forms against the truth table
 
-Every normal form is checked against the truth table of [[file:truth-tables.org][part 2]], on random
+Every normal form is checked against the [[file:truth-tables.org][truth table]], on random
 formulas over four atoms. The NNF of a formula is equivalent to it, and the
 NNF of its negation to its negation.
 

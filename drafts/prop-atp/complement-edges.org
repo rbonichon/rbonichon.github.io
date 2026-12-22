@@ -532,7 +532,7 @@ before by the time after, so 2× is twice as fast.
 
 * Hashing
 
-The BDD of [[file:bdd.org][part 7]] keeps two hash maps: the unique table, from a test to
+The [[file:bdd.org][BDD]] keeps two hash maps: the unique table, from a test to
 its node, and the computed table, from an operation on a pair of nodes to
 the result. Their keys are a few integers. Rust's =HashMap= hashes with
 SipHash by default, a keyed hash that resists inputs chosen to collide; an

@@ -107,7 +107,7 @@ and 2.1 s. On the easy 9×9 of
 Project Euler's [[https://projecteuler.net/problem=96][problem 96]], every prover ran out of time, DPLL after fifteen minutes.
 Part 9 named a cause for each failure:
 
-- every clause-based prover went through the clause form of [[file:resolution.org][part 5]], which
+- every clause-based prover went through the [[file:resolution.org][clause form]], which
   turned 3 272 clauses over 729 atoms into 26 338 clauses over 9 508 atoms;
 - the truth table has $2^{729}$ rows to read;
 - the tableau splits without propagating;
@@ -121,7 +121,7 @@ run; =just sudoku-faster= runs them all again.
 
 * DPLL, made fast
 
-The DPLL of [[file:dpll.org][part 6]] is written for clarity. Each assignment builds a new,
+The [[file:dpll.org][DPLL]] is written for clarity. Each assignment builds a new,
 simplified clause set; each split clones what is left; the branching
 heuristic scans every clause for every atom. The method is sound; three
 changes make it fast. None of them is new: they are the standard furniture

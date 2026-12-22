@@ -204,7 +204,7 @@ theorem peirce (p q : Prop) : ((p → q) → p) → p
 
 The atoms are the parameters of the theorem, so it holds for every
 proposition $p$ and $q$: this is what validity means. The statement is
-printed by the printer of [[file:syntax.org][part 1]], with Lean's notations and Lean's
+printed by the [[file:syntax.org][printer]], with Lean's notations and Lean's
 binding powers. These are not quite ours. Lean's =∧=, =∨= and =→= nest to
 the right, where our =/\= and =\/= fold to the left; =↔= does not chain at
 all, so =p <=> q <=> r= needs parentheses; and =¬= binds tighter than any
@@ -284,7 +284,7 @@ negative a proof of its negation. The root is the hypothesis $\neg F$.
 - A branch closes on a literal and its opposite, =hp : p= and =hn : ¬p=:
   =absurd hp hn= proves anything, here =False=.
 
-Peirce's law, printed from the tableau of [[file:tableaux.org][part 4]]:
+Peirce's law, printed from the [[file:tableaux.org][tableau]]:
 
 #+begin_src lean
 theorem peirce (p q : Prop) : ((p → q) → p) → p :=
@@ -438,7 +438,7 @@ nothing else.
 
 ** The certificate type
 
-The =Prover= trait of [[file:truth-tables.org::#prover][part 2]] stays as it is. A prover that can show its
+The [[file:truth-tables.org::#prover][=Prover= trait]] stays as it is. A prover that can show its
 proofs implements a second trait, whose answer mirrors =ProofStatus=, with
 a certificate where =Proved= had nothing:
 
