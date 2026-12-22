@@ -570,7 +570,7 @@ its prover's search. Each prover answers both =sat= and =prove=, on the
 
 A dash marks a run left out: eight pairs already take unrestricted
 resolution well over ten seconds, where ordered resolution answers sixteen
-in 163 µs.
+in 166 µs.
 
 Unrestricted resolution copes with the contradiction and excluded middle,
 and drowns on the contingent families, pairs and equivalences. There, =sat=
@@ -581,34 +581,12 @@ family. The lazy tableau's counts are smaller still.
 ** Benchmarks
 
 The [[file:tableaux.org::#slow-and-lazy][benchmarks]] now run both resolution provers too, with the
-same commands: =cargo bench --bench provers -- resolution= runs both. The
-table gives median times on the same [[file:introduction.org::#machine][laptop]] (AMD Ryzen AI 9 HX 370), at
-commit =50e7449= of =part-5-resolution=, pinned to one fast core. Each
-run asks both questions. Other programs were busy during part of the
-measurements, so each time is the median of three full runs, which
-discards the few that were slowed down. A dash marks a run left out: a
-truth table past 16 atoms, or unrestricted resolution past the size where
-a run takes seconds.
+same commands: =cargo bench --bench provers -- resolution= runs both. The table gives median times on the same [[file:introduction.org::#machine][laptop]] (AMD Ryzen AI 9
+HX 370), at commit =caa0233= of =part-5-resolution=. Each run asks both
+questions. A dash marks a run left out: a truth table past 16 atoms, or
+unrestricted resolution past the size where a run takes seconds.
 
-#+attr_html: :class syntax-table
-| Family          | $n$ | Truth table | Lazy tableau | Unrestricted | Ordered   |
-|-----------------+-----+-------------+--------------+--------------+-----------|
-| pairs           |   4 | 5.76 µs     | 2.24 µs      | 1.86 ms      | 17.0 µs   |
-|                 |   8 | 195 µs      | 5.39 µs      | —            | 53.0 µs   |
-|                 |  12 | —           | 10.5 µs      | —            | 102 µs    |
-|                 |  16 | —           | 16.3 µs      | —            | 163 µs    |
-| contradiction   |   4 | 172 µs      | 1.29 µs      | 21.3 µs      | 17.5 µs   |
-|                 |   8 | —           | 2.41 µs      | 56.8 µs      | 43.9 µs   |
-|                 |  12 | —           | 3.43 µs      | 106 µs       | 80.3 µs   |
-|                 |  16 | —           | 4.69 µs      | 174 µs       | 125 µs    |
-| excluded middle |   4 | 3.99 µs     | 1.72 µs      | 13.8 µs      | 12.8 µs   |
-|                 |   8 | 112 µs      | 4.21 µs      | 59.2 µs      | 34.3 µs   |
-|                 |  12 | 2.79 ms     | 8.84 µs      | 252 µs       | 63.1 µs   |
-|                 |  16 | 63.3 ms     | 14.4 µs      | 854 µs       | 98.0 µs   |
-| equivalences    |   4 | 1.02 µs     | 1.38 µs      | 296 µs       | 9.92 µs   |
-|                 |   8 | 1.90 µs     | 3.16 µs      | —            | 31.2 µs   |
-|                 |  12 | 2.88 µs     | 5.47 µs      | —            | 62.2 µs   |
-|                 |  16 | 3.89 µs     | 8.45 µs      | —            | 103 µs    |
+#+BENCH: :families "pairs,contradiction,excluded-middle,equivalences" :columns ("truth table" "Truth table" "tableaux" "Lazy tableau" "resolution" "Unrestricted" "ordered resolution" "Ordered")
 
 The times follow the counts. Ordered resolution stays within a tenth of a
 millisecond or so on every family, where unrestricted resolution needs
@@ -623,6 +601,9 @@ TODO: counts measured 2026-12-21 with a scratch program on part-5-resolution
 benches/provers.rs agree (pairs 528 421 at 8, equivalences 1 150 704 at 8,
 ordered 60/50/91/114 at 16). Counts checked again 2026-12-22 at 50e7449
 (scratch program, every entry of the counts table, all equal).
+The table now comes from bench/results.csv on part-5-resolution (#+BENCH:),
+recorded 2026-12-22 at 7d4a59d, committed as caa0233 (just bench-record,
+core 2, three runs; load up to 1.88 in run 1). Earlier hand-copied
 Criterion medians: 2026-12-22 at 50e7449 (part-5-resolution tip; since
 e41896a only doc comments of lib/lib.rs and lib/tableaux.rs changed),
 compiled on all cores (cargo bench --bench provers --no-run), then

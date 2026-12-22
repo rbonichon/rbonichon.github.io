@@ -118,7 +118,7 @@ def main():
     os.makedirs(os.path.join(tree_dir, "bench"), exist_ok=True)
     out = os.path.join(tree_dir, "bench", "results.csv")
     with open(out, "w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     print(f"bench-record: {len(rows)} rows in {out}; commit it on the branch")
