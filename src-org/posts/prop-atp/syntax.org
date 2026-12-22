@@ -265,7 +265,7 @@ skips the checks of the constructors.
     its own name: =cargo test case_2_implication_nests_to_the_right= runs only
     that case.
 
-    To share cases between tests, [[https://docs.rs/rstest_reuse][rstest_reuse]]
+    To share cases between tests, [[https://docs.rs/rstest_reuse][=rstest_reuse=]]
     declares them once as a [[https://docs.rs/rstest_reuse/latest/rstest_reuse/attr.template.html][/template/]]. The series declares its test
     propositions as a template:
 
