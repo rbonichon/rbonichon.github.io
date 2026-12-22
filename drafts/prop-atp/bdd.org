@@ -78,7 +78,7 @@ Decided (Richard, 2026-12-21).
     order; nodes grow x12-17 per 4 atoms. The case for ordering (prop-yaq).
   - "nodes" counts every test built, intermediate ones included.
 - The fixes, checked 2026-12-21 on 1efc32e:
-  - computed table (bc413c3, prop-8ow, MemoisedBdd, bench "memoized bdd"):
+  - computed table (bc413c3, prop-8ow, MemoisedBdd, bench "memoised bdd"):
     equivalences sat + prove at 4/8/12/16, memoized 66 / 266 / 594 / 794
     against forgetful 106 / 2 018 / 32 730 / 524 242, same nodes. Pairs at
     16: 792 270 against 6.3 M, 264 702 tests either way (the order, not
@@ -89,14 +89,14 @@ Decided (Richard, 2026-12-21).
     interleaved, 2^(n+1) − 2 separated: 8/30, 16/510, 24/8 190, 32/131 070
     at 4/8/12/16. Bench group "variable ordering": 0.1 ms against 127 ms
     at 16.
-  - New snippets: The computed table (lib/bdd/memoized.rs), Memoized
+  - New snippets: The computed table (lib/bdd/memoised.rs), Memoised
     against forgetful, Chosen order (lib/bdd/order.rs), Variable ordering
     (tests/bdd.rs).
 - Snippets (lib/bdd.rs): Nodes in an arena; Logical operations (Operation,
   negation as Iff with the false leaf); The unique table (make); Apply
   (iterative, Step/Frame stack, plus expand: recursion overflowed at about
   4 000 atoms, worth a sentence); Canonicity (a proptest). lib/bdd/
-  unmemoized.rs: The Prover instance. tests/bdd.rs: BDD on the set, BDD
+  unmemoised.rs: The Prover instance. tests/bdd.rs: BDD on the set, BDD
   against the truth table. The Memo trait (recall/remember) is where the
   computed table plugs in.
 
@@ -371,7 +371,8 @@ among them, have exponential BDDs whatever the order (Bryant 1986).
 Real BDD packages also use /complement edges/: an edge may say "the
 negation of this node", so a function and its negation share one graph,
 and negation costs nothing. Canonicity then needs a convention on which
-edges may be negated. We leave them out here; [[file:complement-edges.org][part 14]] puts them in.
+edges may be negated. We leave them out here; [[file:complement-edges.org][part 14]] puts them in,
+with a faster hash and a computed table that forgets.
 
 * Running the provers
 

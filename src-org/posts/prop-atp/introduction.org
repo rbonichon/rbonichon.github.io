@@ -53,7 +53,7 @@ trade-offs.  After that, we go off on our own.
 11. Hash consing: equal formulas as one node.
 12. Proof certificates for Lean: answers another program can check.
 13. Easy speed-ups: data structures and compiler settings left on the table.
-14. Complement edges: negation for free in a BDD.
+14. Faster BDDs: a better hash, a lossy cache, and negation for free.
 
 Parts without a link are on their way, at about one a week. Each part stands on the previous
 ones, but feel free to jump to whatever catches your eye.
