@@ -555,4 +555,14 @@ pick the same atom twice, so a disjunction can repeat a literal, or hold a
 literal and its opposite.
 #+end_rust
 
+* References
+
+- Martin Davis and Hilary Putnam, [[https://doi.org/10.1145/321033.321034][/A Computing Procedure for Quantification Theory/]], Journal of the ACM 7(3), 1960, pp. 201–215. The Davis–Putnam procedure.
+- Martin Davis, George Logemann and Donald Loveland, [[https://doi.org/10.1145/368273.368557][/A machine program for theorem-proving/]], Communications of the ACM 5(7), 1962, pp. 394–397. Splitting instead of eliminating: DPLL.
+- Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where DPLL went next: clause learning, heuristics, encodings, proofs.
+- João P. Marques-Silva and Karem A. Sakallah, [[https://doi.org/10.1109/12.769433][/GRASP: A Search Algorithm for Propositional Satisfiability/]], IEEE Transactions on Computers 48(5), 1999, pp. 506–521. Conflict-driven clause learning.
+- Matthew W. Moskewicz, Conor F. Madigan, Ying Zhao, Lintao Zhang and Sharad Malik, [[https://doi.org/10.1145/378239.379017][/Chaff: Engineering an Efficient SAT Solver/]], DAC 2001, pp. 530–535. Watched literals.
+- Bart Selman, David G. Mitchell and Hector J. Levesque, [[https://doi.org/10.1016/0004-3702(95)00045-3][/Generating hard satisfiability problems/]], Artificial Intelligence 81(1–2), 1996, pp. 17–29. Random 3-CNF is hardest at about 4.3 clauses per atom.
+- John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.
+
 * Footnotes

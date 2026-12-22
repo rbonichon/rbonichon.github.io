@@ -346,3 +346,10 @@ built.
 On the proposition set, the simplified forms must agree with the status of
 each formula. The unsatisfiable ones have an empty DNF, the valid ones an
 empty CNF.
+
+* References
+
+- John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.
+- G. S. Tseitin, [[https://doi.org/10.1007/978-3-642-81955-1_28][/On the Complexity of Derivation in Propositional Calculus/]], 1968; reprinted in /Automation of Reasoning 2/, Springer, 1983, pp. 466–483. The definitional clause form.
+- David A. Plaisted and Steven Greenbaum, [[https://doi.org/10.1016/S0747-7171(86)80028-1][/A Structure-preserving Clause Form Translation/]], Journal of Symbolic Computation 2(3), 1986, pp. 293–304. Definitions for one polarity only: fewer clauses than Tseitin's.
+- Andreas Nonnengart and Christoph Weidenbach, [[https://doi.org/10.1016/B978-044450813-3/50008-4][/Computing Small Clause Normal Forms/]], in /Handbook of Automated Reasoning/, Elsevier, 2001, pp. 335–367. What a clause form converter does in practice.

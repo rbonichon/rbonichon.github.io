@@ -599,6 +599,15 @@ the same answers, and fewer resolvents for the ordered one.
 #+SNIPPET: :file tests/resolution.rs :title "Ordered against unrestricted"
 
 
+* References
+
+- J. A. Robinson, [[https://doi.org/10.1145/321250.321253][/A Machine-Oriented Logic Based on the Resolution Principle/]], Journal of the ACM 12(1), 1965, pp. 23–41. Resolution, and subsumption.
+- Leo Bachmair and Harald Ganzinger, [[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]], in /Handbook of Automated Reasoning/, Elsevier, 2001, pp. 19–99. Ordered resolution and redundancy.
+- Alexander Leitsch, [[https://doi.org/10.1007/978-3-642-60605-2][/The Resolution Calculus/]], Springer, 1997. A textbook on resolution and its refinements.
+- Melvin Fitting, [[https://doi.org/10.1007/978-1-4612-2360-3][/First-Order Logic and Automated Theorem Proving/]], 2nd edition, Springer, 1996. Tableaux and resolution side by side, with implementations (in Prolog).
+- G. S. Tseitin, [[https://doi.org/10.1007/978-3-642-81955-1_28][/On the Complexity of Derivation in Propositional Calculus/]], 1968; reprinted in /Automation of Reasoning 2/, Springer, 1983, pp. 466–483. The definitional clause form.
+- John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.
+
 * Footnotes
 
 [fn:1] Running out takes $2^{64}$ names. At a billion names per second,

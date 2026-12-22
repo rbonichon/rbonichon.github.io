@@ -283,6 +283,14 @@ these by orders of magnitude, and in which of them wins.
 And none of them solves a newspaper Sudoku yet. That is the story of
 the [[file:sudoku.org][next part]].
 
+* References
+
+- Stephen A. Cook and Robert A. Reckhow, [[https://doi.org/10.2307/2273702][/The relative efficiency of propositional proof systems/]], Journal of Symbolic Logic 44(1), 1979, pp. 36–50. Comparing proof systems by the size of their shortest proofs.
+- Armin Haken, [[https://doi.org/10.1016/0304-3975(85)90144-6][/The intractability of resolution/]], Theoretical Computer Science 39, 1985, pp. 297–308. Pigeonhole formulas need resolution proofs of exponential size.
+- Bart Selman, David G. Mitchell and Hector J. Levesque, [[https://doi.org/10.1016/0004-3702(95)00045-3][/Generating hard satisfiability problems/]], Artificial Intelligence 81(1–2), 1996, pp. 17–29. Random 3-CNF is hardest at about 4.3 clauses per atom.
+- Francis Jeffry Pelletier, [[https://doi.org/10.1007/BF02432151][/Seventy-five problems for testing automatic theorem provers/]], Journal of Automated Reasoning 2(2), 1986, pp. 191–216. A classic test set; its first problems are propositional.
+- Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where DPLL went next: clause learning, heuristics, encodings, proofs.
+
 * Footnotes
 
 [fn:fol] With variables and unification, resolution is the method of

@@ -355,4 +355,9 @@ cause we can name, and [[file:sudoku-faster.org][part 10]] takes them one by one
 clause form, a faster DPLL, or a better encoding would help each prover,
 and whether anything can help some of them at all.
 
+* References
+
+- Inês Lynce and Joël Ouaknine, [[http://sat.inesc-id.pt/~ines/publications/aimath06.pdf][/Sudoku as a SAT Problem/]], AIMATH 2006. The minimal and extended encodings, and how far unit propagation alone goes.
+- Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where DPLL went next: clause learning, heuristics, encodings, proofs.
+
 * Footnotes

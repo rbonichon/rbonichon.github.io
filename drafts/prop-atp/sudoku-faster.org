@@ -478,4 +478,11 @@ DPLL won, through three changes that have nothing to do with Sudoku:
 [[file:hash-consing.org][Part 11]] goes back to the formulas themselves, and to the sharing that the
 clause form throws away.
 
+* References
+
+- Inês Lynce and Joël Ouaknine, [[http://sat.inesc-id.pt/~ines/publications/aimath06.pdf][/Sudoku as a SAT Problem/]], AIMATH 2006. The minimal and extended encodings, and how far unit propagation alone goes.
+- Matthew W. Moskewicz, Conor F. Madigan, Ying Zhao, Lintao Zhang and Sharad Malik, [[https://doi.org/10.1145/378239.379017][/Chaff: Engineering an Efficient SAT Solver/]], DAC 2001, pp. 530–535. Watched literals.
+- Niklas Eén and Niklas Sörensson, [[https://doi.org/10.1007/978-3-540-24605-3_37][/An Extensible SAT-solver/]], SAT 2003, LNCS 2919, Springer, 2004, pp. 502–518. MiniSat: a small solver worth reading.
+- Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where DPLL went next: clause learning, heuristics, encodings, proofs.
+
 * Footnotes

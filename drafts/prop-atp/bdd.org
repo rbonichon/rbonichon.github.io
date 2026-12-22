@@ -489,4 +489,14 @@ test's documentation:
 Inside the module, smaller tests check the unique table, the path to each
 leaf, and a conjunction of 5 000 atoms built without deep recursion.
 
+* References
+
+- Randal E. Bryant, [[https://doi.org/10.1109/TC.1986.1676819][/Graph-Based Algorithms for Boolean Function Manipulation/]], IEEE Transactions on Computers C-35(8), 1986, pp. 677–691. Reduced ordered BDDs and their algorithms.
+- Randal E. Bryant, [[https://doi.org/10.1145/136035.136043][/Symbolic Boolean manipulation with ordered binary-decision diagrams/]], ACM Computing Surveys 24(3), 1992, pp. 293–318. The survey: variable orders, applications.
+- Henrik Reif Andersen, [[https://www.cmi.ac.in/~madhavan/courses/verification-2011/andersen-bdd.pdf][/An Introduction to Binary Decision Diagrams/]], lecture notes, 1999. Short, with the algorithms in pseudo-code.
+- Karl S. Brace, Richard L. Rudell and Randal E. Bryant, [[https://doi.org/10.1145/123186.123222][/Efficient implementation of a BDD package/]], DAC 1990, pp. 40–45. The unique table, the computed table, and complement edges.
+- Donald E. Knuth, /The Art of Computer Programming, Volume 4A: Combinatorial Algorithms, Part 1/, Addison-Wesley, 2011. Section 7.1.4 on BDDs; section 7.1.3 on bitwise tricks.
+- Mary Sheeran and Gunnar Stålmarck, [[https://doi.org/10.1007/3-540-49519-3_7][/A Tutorial on Stålmarck's Proof Procedure for Propositional Logic/]], FMCAD 1998, LNCS 1522, pp. 82–99.
+- John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.
+
 * Footnotes

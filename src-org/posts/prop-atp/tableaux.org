@@ -390,3 +390,11 @@ the ground truth:
 
 A third property ties this part to the [[file:normal-forms.org::#decision-procedures][previous one]]. A formula has an open
 branch exactly when its simplified DNF keeps a conjunction.
+
+* References
+
+- Raymond M. Smullyan, [[https://doi.org/10.1007/978-3-642-86718-7][/First-Order Logic/]], Springer, 1968; Dover reprint, 1995. Signed formulas, α- and β-rules and the unified notation all come from here; the propositional part is its first chapters.
+- Melvin Fitting, [[https://doi.org/10.1007/978-1-4612-2360-3][/First-Order Logic and Automated Theorem Proving/]], 2nd edition, Springer, 1996. Tableaux and resolution side by side, with implementations (in Prolog).
+- Reiner Hähnle, [[https://doi.org/10.1016/B978-044450813-3/50005-9][/Tableaux and Related Methods/]], in /Handbook of Automated Reasoning/, Elsevier, 2001, pp. 101–178. A survey of tableau calculi and of what makes them efficient.
+- Marcello D'Agostino, Dov M. Gabbay, Reiner Hähnle and Joachim Posegga (eds.), [[https://doi.org/10.1007/978-94-017-1754-0][/Handbook of Tableau Methods/]], Kluwer, 1999. History, variants and proof search for tableaux.
+- John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.
