@@ -39,7 +39,7 @@ Decided (Richard, 2026-12-21).
 - Order: atoms sorted by name by default, plus a constructor taking an
   explicit order. The (x1 ∧ y1) ∨ … ∨ (xn ∧ yn) example, interleaved vs
   separated, with node counts pinned in tests and benched.
-- Complement edges: text only here; any code goes to the extras post
+- Complement edges: text only here; any code goes to part 13
   (prop-qlp).
 - Benched next to DPLL on every family and on the seeded random 3-CNF; the
   prover exposes a node count.
