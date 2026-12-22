@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-21 Mon 16:32 -->
+<!-- 2026-12-22 Tue 09:56 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Truth tables and SAT</title>
@@ -65,7 +65,7 @@
 <p class="subtitle" role="doc-subtitle">Propositional theorem proving in Rust, part 2</p>
 </header><p>
 This is the second part of a blog series about automated theorem proving for
-propositional logic. In the <a href="syntax.html">first</a> installment, we covered the syntax: we can now
+propositional logic. In the <a href="syntax.html">first</a> instalment, we covered the syntax: we can now
 write, parse and print formulas. This part gives them meaning, and uses it to
 define satisfiability and validity.
 </p>
@@ -82,9 +82,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-2-truth-tables"><code>part-2-truth-tables</code> branch</a>
 of the <code>prop</code> repository.
 </p>
-<div id="outline-container-org87c8bf6" class="outline-2">
-<h2 id="org87c8bf6">Valuations and evaluation</h2>
-<div class="outline-text-2" id="text-org87c8bf6">
+<div id="outline-container-org0e9c461" class="outline-2">
+<h2 id="org0e9c461">Valuations and evaluation</h2>
+<div class="outline-text-2" id="text-org0e9c461">
 <p>
 A <i>valuation</i> gives a truth value, true or false, to each atom. Under a
 valuation, every formula gets a truth value too, computed from the truth
@@ -243,7 +243,7 @@ pub fn eval(&amp;self, valuation: &amp;Valuation) -&gt; Option&lt;bool&gt; {
 </div>
 </details>
 
-<div class="rust" id="org68836ee">
+<div class="rust" id="org0a25d87">
 <p>
 <code>Valuation</code> is a <code>BTreeMap</code> and <code>atoms</code> returns a <code>BTreeSet</code>, both sorted,
 rather than their hash-based counterparts: the atoms, and so the columns and
@@ -355,18 +355,18 @@ there, \(q\) holds, and \(p\) does not.
 </p>
 </div>
 </div>
-<div id="outline-container-org9250bb7" class="outline-2">
-<h2 id="org9250bb7">Truth tables</h2>
-<div class="outline-text-2" id="text-org9250bb7">
+<div id="outline-container-org2fdc534" class="outline-2">
+<h2 id="org2fdc534">Truth tables</h2>
+<div class="outline-text-2" id="text-org2fdc534">
 <p>
 A formula with \(n\) atoms has \(2^n\) valuations of them, one per row of its
 truth table. The rows come in binary counting order, the first atom being the
 most significant bit: 00, 01, 10, 11 for \(p\) and \(q\).
 </p>
 </div>
-<div id="outline-container-org38dd842" class="outline-3">
-<h3 id="org38dd842">Counting the rows</h3>
-<div class="outline-text-3" id="text-org38dd842">
+<div id="outline-container-org93b140d" class="outline-3">
+<h3 id="org93b140d">Counting the rows</h3>
+<div class="outline-text-3" id="text-org93b140d">
 <p>
 The obvious way to enumerate the rows is to count from \(0\) to \(2^n - 1\) and
 read the bits of each number:
@@ -410,9 +410,9 @@ So we need a row without this limit: a bitvector.
 </p>
 </div>
 </div>
-<div id="outline-container-org4af8edc" class="outline-3">
-<h3 id="org4af8edc">A bitvector-based odometer</h3>
-<div class="outline-text-3" id="text-org4af8edc">
+<div id="outline-container-org2fa002c" class="outline-3">
+<h3 id="org2fa002c">A bitvector-based odometer</h3>
+<div class="outline-text-3" id="text-org2fa002c">
 <p>
 The version the code keeps holds the current row as a bitvector. This bitvector
 is incremented like an odometer: from the right, a 1 becomes 0 and carries, a 0
@@ -468,7 +468,7 @@ impl FusedIterator for Valuations {}
 </div>
 </details>
 
-<div class="rust" id="orgdca52c3">
+<div class="rust" id="org664f6a5">
 <p>
 <code>Valuations</code> implements <code>Iterator</code>, so it produces rows only when asked: a
 <code>find</code> or an <code>any</code> on it reads rows until it has its answer and goes no
@@ -676,7 +676,7 @@ impl Prover for TruthTable {
 </div>
 </details>
 
-<div class="rust" id="org73d8f9f">
+<div class="rust" id="org498e585">
 <p>
 <code>SatStatus</code> and <code>ProofStatus</code> are <code>#[non_exhaustive]</code>: later provers may add
 answers, such as giving up after a time limit, without breaking the code that
@@ -687,9 +687,9 @@ wildcard arm.
 </div>
 </div>
 </div>
-<div id="outline-container-org2113d18" class="outline-2">
-<h2 id="org2113d18">Printing truth tables</h2>
-<div class="outline-text-2" id="text-org2113d18">
+<div id="outline-container-orge9cbbf4" class="outline-2">
+<h2 id="orge9cbbf4">Printing truth tables</h2>
+<div class="outline-text-2" id="text-orge9cbbf4">
 <p>
 The tables of this post come from the code: <code>Printout</code> lays out the truth
 table of a few formulas over the union of their atoms<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup><span class="sidenote-number"></span><span class="sidenote">
@@ -764,7 +764,7 @@ terminal, with headers in the concrete syntax of part 1:
 </code></pre>
 </div>
 
-<pre class="example" id="orgb24dd89">
+<pre class="example" id="org46f06a3">
 | p | q | p =&gt; q | (p =&gt; q) =&gt; q =&gt; p |
 | 0 | 0 |   1    |         1          |
 | 0 | 1 |   1    |         0          |
@@ -773,9 +773,9 @@ terminal, with headers in the concrete syntax of part 1:
 </pre>
 </div>
 </div>
-<div id="outline-container-org1545475" class="outline-2">
-<h2 id="org1545475">Truth tables do not scale</h2>
-<div class="outline-text-2" id="text-org1545475">
+<div id="outline-container-orgdf7f658" class="outline-2">
+<h2 id="orgdf7f658">Truth tables do not scale</h2>
+<div class="outline-text-2" id="text-orgdf7f658">
 <p>
 Truth tables take time exponential in the number of atoms.
 </p>
@@ -794,12 +794,13 @@ forms</a> of the next part are where they start.
 </p>
 </div>
 </div>
-<div id="outline-container-orgf0225f0" class="outline-2">
-<h2 id="orgf0225f0">Testing in Rust</h2>
-<div class="outline-text-2" id="text-orgf0225f0">
+<div id="outline-container-org378eb39" class="outline-2">
+<h2 id="org378eb39">A test set with answers</h2>
+<div class="outline-text-2" id="text-org378eb39">
 <p>
-This section covers the tests of this part. It is neither compulsory nor
-exhaustive.
+From this part on, every prover is checked twice: on a fixed set of
+formulas whose status is known, and against the truth table on random
+formulas. This part sets up both.
 </p>
 </div>
 <div id="outline-container-statuses" class="outline-3">
@@ -926,9 +927,9 @@ fn the_truth_table_confirms_the_status(#[case] prop: Prop) {
 </details>
 </div>
 </div>
-<div id="outline-container-org0c9da2e" class="outline-3">
-<h3 id="org0c9da2e">Validity against satisfiability</h3>
-<div class="outline-text-3" id="text-org0c9da2e">
+<div id="outline-container-orga06f4fe" class="outline-3">
+<h3 id="orga06f4fe">Validity against satisfiability</h3>
+<div class="outline-text-3" id="text-orga06f4fe">
 <p>
 The duality between validity and satisfiability is a property, checked on
 random formulas over four atoms, at most 16 rows each:
@@ -946,6 +947,17 @@ fn tautology_is_unsatisfiable_negation(formula in formula()) {
 </div>
 </details>
 </div>
+</div>
+</div>
+<div id="outline-container-orge39f680" class="outline-2">
+<h2 id="orge39f680">References</h2>
+<div class="outline-text-2" id="text-orge39f680">
+<ul class="org-ul">
+<li>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.</li>
+<li>Emil L. Post, <a href="https://doi.org/10.2307/2370324"><i>Introduction to a General Theory of Elementary Propositions</i></a>, American Journal of Mathematics 43(3), 1921. Truth tables as a decision method, and the completeness of propositional logic.</li>
+<li>Stephen A. Cook, <a href="https://doi.org/10.1145/800157.805047"><i>The complexity of theorem-proving procedures</i></a>, STOC 1971, pp. 151–158. Why no method is expected to beat the truth table's exponential worst case.</li>
+<li>Mordechai Ben-Ari, <a href="https://doi.org/10.1007/978-1-4471-4129-7"><i>Mathematical Logic for Computer Science</i></a>, 3rd edition, Springer, 2012. Propositional logic, tableaux, resolution and BDDs, written for programmers.</li>
+</ul>
 </div>
 </div>
 <nav class="series-nav"><a class="series-prev" href="syntax.html">← Part 1: Syntax, parsing and pretty-printing</a><a class="series-next" href="normal-forms.html">Part 3: Normal forms →</a></nav>
