@@ -190,7 +190,7 @@ Canonicity turns every question into a comparison:
 - two formulas are equivalent when they have the same BDD, and in an
   implementation that shares nodes, the same node.
 
-The truth table of part 2 answers the same questions by enumeration. The
+The truth table answers the same questions by enumeration. The
 BDD answers them by construction, and the construction is all the cost.
 
 Decision diagrams go back to Lee (1959) and Akers (1978). Randal Bryant
@@ -360,7 +360,7 @@ once, before using it:
 Ordering by name is not innocent. The pairs family, $(q_1 \lor r_1) \land
 \dots \land (q_n \lor r_n)$, has the same shape as the example, and its
 names sort every $q$ before every $r$: the separated order. At 16 pairs,
-its BDD has 264 702 tests, memoized or not. The lazy tableau of part 4
+its BDD has 264 702 tests, memoized or not. The [[file:tableaux.org][lazy tableau]]
 needs 33 expansions.
 
 There is no cheap way to find the best order. Harrison notes that "there is

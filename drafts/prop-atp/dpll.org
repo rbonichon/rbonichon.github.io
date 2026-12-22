@@ -87,7 +87,7 @@ This is the sixth part of a blog series about automated theorem proving for
 propositional logic. The previous instalments covered [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and
 satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]] and [[file:resolution.org][resolution]].
 
-The resolution provers of part 5 keep every clause they derive, and resolve
+The [[file:resolution.org][resolution provers]] keep every clause they derive, and resolve
 it with everything they keep. In 1960, Martin Davis and Hilary Putnam took
 a different route on the same clauses. They decide one atom at a time:
 once an atom is dealt with, it is gone from every clause, and the procedure
@@ -153,7 +153,7 @@ value free; DPLL will reuse both between its guesses.
 When no clause is a unit and no literal is pure, every atom left appears with
 both signs. The third rule picks one, $p$, and replaces every clause that
 holds it by all the resolvents on $p$: each clause $C \lor p$ with each
-clause $D \lor \neg p$, tautologies dropped. The resolution rule of part 5
+clause $D \lor \neg p$, tautologies dropped. The [[file:resolution.org][resolution rule]]
 says the resolvents follow from the clauses. Conversely, a model of the
 resolvents extends to the removed clauses by a choice of $p$, which the
 section on models below makes precise. Afterwards no clause mentions $p$.
@@ -235,7 +235,7 @@ its resolvents:
 
 The loop tries the empty clause, then a unit clause, then a pure literal,
 and eliminates the cheapest atom when none applies. Each step goes on the
-trail. Elimination builds its resolvents with the =resolvent= of part 5.
+trail. Elimination builds its resolvents with the [[file:resolution.org][=resolvent=]].
 
 #+SNIPPET: :file lib/dpll/davis_putnam.rs :title "Davis-Putnam loop"
 
@@ -257,7 +257,7 @@ and those that go. The removed ones stay on the trail, as
 
 ** Counting the work
 
-Davis–Putnam counts its resolvents, as the resolution provers of part 5 do,
+Davis–Putnam counts its resolvents, as the resolution provers do,
 tautologies included. Each prover answers both =sat= and =prove=:
 
 #+attr_html: :class syntax-table
@@ -409,7 +409,7 @@ mention can take any value; the code makes them false, as the tableaux do.
 ** DPLL in the code
 
 =Dpll= is a [[file:truth-tables.org::#prover][=Prover=]], from a formula, and it counts its splits. It works on
-the clause form of part 5, and reuses the unit and pure-literal rules of
+the clause form, and reuses the unit and pure-literal rules of
 Davis–Putnam, and their =assign=:
 
 #+SNIPPET: :file lib/dpll/splitting.rs :title "DPLL"
@@ -445,7 +445,7 @@ ever tries it or not. Finding a unit or a pure literal, or the atom to split
 on, goes through every clause left. Each step costs time in proportion to
 the clauses, however little it changes. Real solvers keep one valuation and
 one trail, undo the trail on backtracking, and find units without visiting
-every clause. On the families of part 5, that cost shows in the medians
+every clause. On the families, that cost shows in the medians
 below.
 On the [[file:sudoku.org][Sudoku]], it is all that shows.
 
@@ -514,7 +514,7 @@ random sign. With few clauses per atom, almost every such formula is
 satisfiable; with many, almost none is. In between, around 4.26 clauses
 per atom, about half are, and they are the hardest to decide. The tests
 draw them from a fixed seed, so that the formulas are the same on every
-run. Like every formula, they go through the clause form of part 5.
+run. Like every formula, they go through the clause form.
 
 The table asks =sat= only, of one formula of each size at about 4.26
 clauses per atom. The times are from one run each, in a release build, on

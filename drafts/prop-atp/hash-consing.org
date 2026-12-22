@@ -314,7 +314,7 @@ has 65 nodes:
 
 #+SNIPPET: :file lib/hash_consing/nnf.rs :title "NNF sizes"
 
-The distributive DNF and CNF of part 3 stay where they are. They are sets
+The [[file:normal-forms.org][distributive DNF and CNF]] stay where they are. They are sets
 of sets of literals, exponential in themselves, and sharing the formula
 they come from does not make them smaller.
 
@@ -464,7 +464,7 @@ garbage collector reclaims the ones nobody else holds. The
 [[https://crates.io/crates/hashconsing][=hashconsing=]] crate, based on their paper, does the same in Rust: a
 hash-consed value is an =Arc= with a unique id, and the table holds weak
 references. We chose the arena because it keeps the code close to the
-BDDs of part 7, needs neither =Rc= nor lifetimes in the API, and makes the
+[[file:bdd.org][BDDs]], needs neither =Rc= nor lifetimes in the API, and makes the
 order of the ids an order on subformulas, operands first.
 
 Building costs a hash lookup per node. Filliâtre and Conchon measured

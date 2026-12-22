@@ -146,7 +146,7 @@ default:
 
 #+SNIPPET: :file lib/clause_form.rs :title "Clause forms"
 
-The Sudoku formula of part 9 now gives its solver 3 272 clauses over 729
+The [[file:sudoku.org][Sudoku formula]] now gives its solver 3 272 clauses over 729
 atoms, where the definitional clause form gave 26 338 over 9 508. The
 option exists for DPLL, Davis–Putnam and ordered resolution as well as for
 the new solver; the sections below use it.
@@ -194,7 +194,7 @@ Every access goes through =get=, never an index: the crate's lints deny
 indexing, and the bounds hold by construction anyway.
 #+end_rust
 
-The search itself is the loop of part 6 turned inside out: propagate, then
+The search itself is the [[file:dpll.org][loop]] turned inside out: propagate, then
 split if no conflict, or backtrack if one:
 
 #+SNIPPET: :file lib/dpll/fast.rs :title "The search"
@@ -211,8 +211,8 @@ kept, the total is 0.33 ms, and the search 0.03 ms.
 
 ** The encoding decides the search
 
-On the 9×9 grid, faster propagation is not enough. With the minimal
-encoding of part 9, the easy grid takes 3 938 859 splits, about a second
+On the 9×9 grid, faster propagation is not enough. With the [[file:sudoku.org][minimal
+encoding]], the easy grid takes 3 938 859 splits, about a second
 with the clauses kept and four through the clause form, and the hard grids
 below run out of time.
 
@@ -228,7 +228,7 @@ box with it. That is how a person starts a Sudoku.
 The extended encoding has 11 988 clauses before the givens, nearly four
 times as many, and the solver is thousands of times faster.
 
-Besides the easy grid of part 9, we try two grids with a reputation. Arto
+Besides the [[file:sudoku.org][easy grid]], we try two grids with a reputation. Arto
 Inkala's, sold in the press as the hardest Sudoku in the world, has 21
 givens:
 
@@ -289,8 +289,7 @@ propagation, the /failed literal/ rule, solves them all. The failed literal
 rule tries a literal, propagates, and when that ends in a conflict, sets
 the literal to the opposite value: a one-step lookahead instead of a split.
 
-How much of the old solver's trouble was the clause form? The DPLL of part
-6, given the extended encoding through the clause form, solves the easy
+How much of the old solver's trouble was the clause form? The DPLL, given the extended encoding through the clause form, solves the easy
 grid without a split, in 60 s, all of it rebuilding 78 826 clauses at each
 of 27 003 assignments. Given the same clauses kept as they are, it solves
 it in 0.10 s. The hard grids are another matter: the old DPLL takes 29 s
@@ -300,7 +299,7 @@ the data structures fix the code, and the encoding fixes the search.
 
 ** Choosing the split
 
-The DPLL of part 6 splits on the atom that occurs most often, and so does
+The DPLL splits on the atom that occurs most often, and so does
 the new solver by default, counting once before the search. On Sudoku
 another choice looks better: the shortest clause, the cell, or the row and
 digit, with the fewest candidates left. That is what a person does.
@@ -456,7 +455,7 @@ new solver is run every way it can be: both clause forms, both heuristics.
 
 #+SNIPPET: :file tests/dpll.rs :title "Fast DPLL against DPLL and the truth table"
 
-The same configurations go through the proposition set of part 1, and
+The same configurations go through the [[file:syntax.org][proposition set]], and
 through random 3-CNFs at the ratio where they are hardest, satisfiable or
 not. On Sudoku, every grid the new solver solves is decoded and checked
 against the rules, as in part 9, and its splits are pinned, so that a

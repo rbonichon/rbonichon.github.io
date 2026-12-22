@@ -658,7 +658,7 @@ is no second leaf to be the negation of the first.
 
 Brace, Rudell and Bryant describe complement edges in their paper of
 1990 on the implementation of a BDD package, next to the unique table and
-the computed table of part 7. At the same conference, Minato, Ishiura and
+the [[file:bdd.org][computed table]]. At the same conference, Minato, Ishiura and
 Yajima put attributes on the edges of a shared BDD.
 
 * Edges in the code
@@ -727,7 +727,7 @@ and nothing has to be written for it. The crate's lints forbid
 =unreachable!=; this way there is no unreachable branch to write.
 #+end_rust
 
-A path to a leaf, the model or the counterexample of part 7, follows the
+A path to a leaf, [[file:bdd.org][the model or the counterexample]], follows the
 cofactors, which carry the negations down: at each test, the children
 are the node's own, negated if the edge into the node was. The rest of
 the walk is unchanged: go low unless low is the leaf to avoid.
@@ -782,7 +782,7 @@ falls from $2n - 1$ tests to $n$, and the tests built on the way from 332
 to 188 at 16 atoms.
 
 Everywhere else, the saving is in the noise. The pairs, $(q_0 \lor r_0)
-\land \dots$, and the ordering example of part 7 have no negation at all,
+\land \dots$, and the [[file:bdd.org][ordering example]] have no negation at all,
 and a node is never met with both signs: the counts do not move. The
 pigeonhole and the random 3-CNF have negated atoms in their clauses, but
 the functions met on the way down are rarely each other's negation: 0.3%
@@ -934,7 +934,7 @@ it honest.
 
 * Testing the canonical form
 
-The canonicity test of part 7 holds unchanged, edges in place of nodes:
+The [[file:bdd.org][canonicity test]] holds unchanged, edges in place of nodes:
 two formulas get the same edge exactly when they agree on every row of
 the truth table. It is the test that would catch a wrong rule in =make=.
 
@@ -955,7 +955,7 @@ than twice it:
 
 Further property tests check that no node has a negated high edge, and
 that walking the BDD down a row gives the formula's value on that row.
-The integration tests of part 7 still pass: both provers agree with the
+The [[file:bdd.org][integration tests]] still pass: both provers agree with the
 proposition set and with the truth table, evidence included. The counts
 of work they pinned have changed, and the new ones are pinned against
 part 13's:
@@ -969,7 +969,7 @@ from Brace, Rudell and Bryant: the unique table, the computed table and
 complemented edges. BDD packages build every operation from
 one, if-then-else on three diagrams, with a normal form for the triples of
 the same kind as the one above for pairs; two binary operations were
-enough for the connectives of our formulas, and kept the apply of part 7.
+enough for the connectives of our formulas, and kept the [[file:bdd.org][apply]].
 
 What none of this touches is the order of the atoms. The pairs keep their
 131 070 tests, the random 3-CNF its 304 000 intermediate ones, because

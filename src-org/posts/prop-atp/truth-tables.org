@@ -216,7 +216,7 @@ cargo run --example truth_table -- '~p' 'p /\ q' 'p \/ q' 'p => q' 'p <=> q'
 #+SNIPPET: :file examples/truth_table.rs :title "Truth table generator" :folded t
 
 With =--text=, the example prints the same table as plain text for the
-terminal, with headers in the concrete syntax of part 1:
+terminal, with headers in the [[file:syntax.org][concrete syntax]]:
 
 #+begin_src shell
 cargo run --example truth_table -- --text 'p => q' '(p => q) => q => p'

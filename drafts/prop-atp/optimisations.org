@@ -559,7 +559,7 @@ branch of its own from part 8.
 * How we measured
 
 Every change starts from part 8, and runs the shootout's benchmark,
-=benches/provers.rs=, on the families and sizes of part 8, with the same
+=benches/provers.rs=, on the [[file:shootout.org][families and sizes]], with the same
 Criterion settings: ten samples, half a second of warm-up. The baseline is
 part 8 itself, run once and saved. Each change then runs on the provers it
 touches, and Criterion compares. A prover that a change does not touch,
@@ -574,7 +574,7 @@ applications. Every change below except the tableau's choice of split
 leaves those counts as they were, and the tests that pin them pass
 unchanged: the prover makes the same steps, only faster. Where a change
 adds a prover beside the old one, a property test checks that both give
-the same answers on random formulas, and the proposition set of part 1
+the same answers on random formulas, and the [[file:syntax.org][proposition set]]
 checks the status.
 
 We had no profiler in the development shell, so the candidates came from
@@ -638,7 +638,7 @@ of earlier ones; an atom reads its column of the row.
 #+SNIPPET: :file lib/truth_table/compiled.rs :title "Instructions"
 
 Compiling walks the formula once and visits a shared subformula once, with
-the =Shared= helper of part 1: a formula built by doubling compiles to a
+the [[file:normal-forms.org::#sharing][=Shared= helper]]: a formula built by doubling compiles to a
 list as long as it has nodes, not paths.
 
 #+SNIPPET: :file lib/truth_table/compiled.rs :title "Compiling"
@@ -655,7 +655,7 @@ can panic, so the code says what a missing value would be. The optimizer
 keeps the bounds check; it costs little next to what went.
 #+end_rust
 
-Against the truth table of part 2, on the families where both run:
+Against the truth table, on the families where both run:
 
 #+attr_html: :class syntax-table
 | Family          | Size | Truth table | Compiled | Factor |
@@ -913,7 +913,7 @@ gains more: five times on the doubled formula. The smallest gains, 5% to
 8%, are on the smallest formulas, where few clauses are kept.
 
 The other half of the idea, choosing the given clause by length, was
-done already: the queue of part 5 is ordered by length, shortest first.
+done already: the [[file:resolution.org][queue]] is ordered by length, shortest first.
 
 ** Clauses as vectors
 
@@ -1038,7 +1038,7 @@ stand alone:
 | Davis–Putnam           | 2.1×   | 1.54× to 4.35×  | doubled, 64: 13.7 ms to 3.15 ms     |
 | DPLL                   | 1.58×  | 1.39× to 2.49×  | random 3-CNF, 32: 36.6 ms to 14.7 ms |
 
-The two provers nothing touched, the truth table of part 2 and the tableau
+The two provers nothing touched, the truth table and the tableau
 through the DNF, come out at 0.99× and 1.00× in geometric mean, which is
 the noise of the measurement. The release profile multiplies most of
 these by another 1.1 to 1.3.
