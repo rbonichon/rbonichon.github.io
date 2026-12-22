@@ -24,10 +24,12 @@ NOTE: what goes in.
 - Story, as in part 4: unrestricted saturation is the slow version, ordered
   resolution the fix, same loop, subsumption and model, both provers kept,
   resolvents() pinned and benched for each.
-- Measured on the unrestricted loop (other session, release, sat + prove,
-  n doublings F::and(f.clone(), f)): n=8 3 995 resolvents, n=16 34 875 in
-  71 ms, n=32 291 963 in 2.2 s; each about 8.5 times the one before, so
-  about n^3 (not n^4) for 6n-2 clauses.
+- Measured on the unrestricted loop (release, sat + prove, n doublings
+  F::and(f.clone(), f)): n=8 3 995 resolvents, n=16 34 875, n=32 291 963;
+  each about 8.5 times the one before, so about n^3 (not n^4) for 6n-2
+  clauses. Times, 2026-12-22, 50e7449, taskset -c 2, two single runs:
+  n=8 3.0/4.0 ms, n=16 77/84 ms, n=32 2.29/2.27 s (first measured
+  unpinned, by another session: 71 ms, 2.2 s).
 - Snippets: Clause form, Definitions (lib/clause_form.rs); Definition table
   tests, Clause form property (tests/clause_form.rs); coming with prop-nih:
   Resolution, Given clause, Model construction (lib/resolution.rs),
@@ -502,7 +504,7 @@ families of [[file:tableaux.org::#slow-and-lazy][part 4]] and on $p$ doubled $n$
 
 A dash marks a run left out: eight pairs already take unrestricted
 resolution well over ten seconds, where ordered resolution answers sixteen
-in 167 µs.
+in 163 µs.
 
 Unrestricted resolution copes with the contradiction and excluded middle,
 and drowns on the contingent families, pairs and equivalences. There, =sat=
@@ -515,29 +517,32 @@ family. The lazy tableau's counts are smaller still.
 The benchmarks of [[file:tableaux.org::#slow-and-lazy][part 4]] now run both resolution provers too, with the
 same commands: =cargo bench --bench provers -- resolution= runs both. The
 table gives median times on the same [[file:introduction.org::#machine][laptop]] (AMD Ryzen AI 9 HX 370), at
-commit =e41896a= of =part-5-resolution=. Each run asks both questions. A
-dash marks a run left out: a truth table past 16 atoms, or unrestricted
-resolution past the size where a run takes seconds.
+commit =50e7449= of =part-5-resolution=, pinned to one fast core. Each
+run asks both questions. Other programs were busy during part of the
+measurements, so each time is the median of three full runs, which
+discards the few that were slowed down. A dash marks a run left out: a
+truth table past 16 atoms, or unrestricted resolution past the size where
+a run takes seconds.
 
 #+attr_html: :class syntax-table
 | Family          | $n$ | Truth table | Lazy tableau | Unrestricted | Ordered   |
 |-----------------+-----+-------------+--------------+--------------+-----------|
-| pairs           |   4 | 5.82 µs     | 2.63 µs      | 2.98 ms      | 20.9 µs   |
-|                 |   8 | 202 µs      | 5.39 µs      | —            | 52.8 µs   |
-|                 |  12 | —           | 10.7 µs      | —            | 103 µs    |
-|                 |  16 | —           | 16.8 µs      | —            | 167 µs    |
-| contradiction   |   4 | 179 µs      | 1.37 µs      | 23.0 µs      | 17.5 µs   |
-|                 |   8 | —           | 2.40 µs      | 56.3 µs      | 43.5 µs   |
-|                 |  12 | —           | 3.39 µs      | 106 µs       | 79.4 µs   |
-|                 |  16 | —           | 4.58 µs      | 170 µs       | 125 µs    |
-| excluded middle |   4 | 4.05 µs     | 1.75 µs      | 13.7 µs      | 12.6 µs   |
-|                 |   8 | 119 µs      | 4.20 µs      | 59.2 µs      | 38.2 µs   |
-|                 |  12 | 3.26 ms     | 10.2 µs      | 309 µs       | 77.1 µs   |
-|                 |  16 | 76.0 ms     | 18.7 µs      | 1.10 ms      | 123 µs    |
-| equivalences    |   4 | 1.29 µs     | 1.85 µs      | 419 µs       | 11.9 µs   |
-|                 |   8 | 1.87 µs     | 3.39 µs      | —            | 30.5 µs   |
-|                 |  12 | 2.85 µs     | 5.37 µs      | —            | 61.1 µs   |
-|                 |  16 | 3.87 µs     | 8.09 µs      | —            | 106 µs    |
+| pairs           |   4 | 5.76 µs     | 2.24 µs      | 1.86 ms      | 17.0 µs   |
+|                 |   8 | 195 µs      | 5.39 µs      | —            | 53.0 µs   |
+|                 |  12 | —           | 10.5 µs      | —            | 102 µs    |
+|                 |  16 | —           | 16.3 µs      | —            | 163 µs    |
+| contradiction   |   4 | 172 µs      | 1.29 µs      | 21.3 µs      | 17.5 µs   |
+|                 |   8 | —           | 2.41 µs      | 56.8 µs      | 43.9 µs   |
+|                 |  12 | —           | 3.43 µs      | 106 µs       | 80.3 µs   |
+|                 |  16 | —           | 4.69 µs      | 174 µs       | 125 µs    |
+| excluded middle |   4 | 3.99 µs     | 1.72 µs      | 13.8 µs      | 12.8 µs   |
+|                 |   8 | 112 µs      | 4.21 µs      | 59.2 µs      | 34.3 µs   |
+|                 |  12 | 2.79 ms     | 8.84 µs      | 252 µs       | 63.1 µs   |
+|                 |  16 | 63.3 ms     | 14.4 µs      | 854 µs       | 98.0 µs   |
+| equivalences    |   4 | 1.02 µs     | 1.38 µs      | 296 µs       | 9.92 µs   |
+|                 |   8 | 1.90 µs     | 3.16 µs      | —            | 31.2 µs   |
+|                 |  12 | 2.88 µs     | 5.47 µs      | —            | 62.2 µs   |
+|                 |  16 | 3.89 µs     | 8.45 µs      | —            | 103 µs    |
 
 The times follow the counts. Ordered resolution stays within a tenth of a
 millisecond or so on every family, where unrestricted resolution needs
@@ -550,9 +555,53 @@ comes as clauses to begin with, as the Sudoku of part 9 will.
 TODO: counts measured 2026-12-21 with a scratch program on part-5-resolution
 (e41896a), release build, sat then prove; the bench comments of
 benches/provers.rs agree (pairs 528 421 at 8, equivalences 1 150 704 at 8,
-ordered 60/50/91/114 at 16). Criterion medians: run 2026-12-21 on a
-copy of e41896a, cargo bench --bench provers -- --noplot, full log in the
-session scratchpad (prop5bench/bench.log).
+ordered 60/50/91/114 at 16). Counts checked again 2026-12-22 at 50e7449
+(scratch program, every entry of the counts table, all equal).
+Criterion medians: 2026-12-22 at 50e7449 (part-5-resolution tip; since
+e41896a only doc comments of lib/lib.rs and lib/tableaux.rs changed),
+compiled on all cores (cargo bench --bench provers --no-run), then
+taskset -c 2 cargo bench --bench provers -- --noplot, three full runs;
+the table gives the median of the three. Load < 1.5 at the start of each
+run; another session's build raised it to 2-4 during the end of run 2
+(equivalences) and about 2.2 during the second half of run 3. Raw
+medians, runs 1/2/3:
+  pairs TT 4: 5.7719/5.7638/5.7326 µs; 8: 193.47/195.90/194.82 µs
+  pairs lazy 4: 2.2385/2.2511/2.2110 µs; 8: 5.4018/5.3897/5.3191 µs;
+    12: 10.517/10.553/10.469 µs; 16: 16.310/16.198/16.297 µs
+  pairs unrestricted 4: 1.8590/1.8879/1.8649 ms
+  pairs ordered 4: 16.963/17.083/17.002 µs; 8: 51.601/53.095/52.971 µs;
+    12: 102.14/100.64/104.08 µs; 16: 161.96/163.08/162.52 µs
+  contradiction TT 4: 172.42/187.70/170.00 µs
+  contradiction lazy 4: 1.2883/1.2905/1.2879 µs; 8: 2.4082/2.4097/2.3520 µs;
+    12: 3.4329/3.4624/3.4181 µs; 16: 4.6694/4.6868/4.7041 µs
+  contradiction unrestricted 4: 21.213/21.811/21.313 µs;
+    8: 56.795/57.251/56.527 µs; 12: 109.20/106.27/105.50 µs;
+    16: 178.81/173.84/170.56 µs
+  contradiction ordered 4: 17.466/17.903/17.512 µs;
+    8: 43.961/43.813/43.867 µs; 12: 81.938/80.328/78.661 µs;
+    16: 124.97/125.97/125.27 µs
+  excluded TT 4: 3.9883/3.9939/3.9698 µs; 8: 112.81/112.41/111.12 µs;
+    12: 2.7863/2.7793/2.8127 ms; 16: 64.117/63.280/62.416 ms
+  excluded lazy 4: 1.7180/1.7107/1.7399 µs; 8: 4.2130/4.2380/4.1167 µs;
+    12: 8.8176/8.8396/8.9045 µs; 16: 14.460/14.397/14.134 µs
+  excluded unrestricted 4: 14.069/13.798/13.720 µs;
+    8: 59.101/60.760/59.158 µs; 12: 250.97/252.36/257.69 µs;
+    16: 851.26/854.49/855.02 µs
+  excluded ordered 4: 12.814/12.859/12.750 µs; 8: 34.670/33.984/34.318 µs;
+    12: 63.114/63.258/63.128 µs; 16: 98.733/97.971/97.918 µs
+  equivalences TT 4: 1.0402/1.0243/1.0207 µs; 8: 1.8985/1.9005/1.8740 µs;
+    12: 2.8472/2.8778/2.9041 µs; 16: 3.7946/4.0862/3.8853 µs
+  equivalences lazy 4: 1.4473/1.3806/1.3726 µs; 8: 3.4082/3.1535/3.1611 µs;
+    12: 5.8163/5.4670/5.4473 µs; 16: 8.4484/11.097/8.3017 µs
+  equivalences unrestricted 4: 296.18/290.17/297.02 µs
+  equivalences ordered 4: 9.8995/9.9189/10.020 µs;
+    8: 30.847/31.151/31.539 µs; 12: 59.752/64.283/62.170 µs;
+    16: 102.10/121.90/102.94 µs
+Logs: session scratchpad p5/run{1,2,3}.log. The 2026-12-21 run was
+unpinned, on a copy of e41896a.
+Unrestricted resolution outside Criterion, taskset -c 2, two single runs:
+pairs at 8 13.5 s and 13.8 s ("well over ten seconds"; the bench comment
+says 12 s, unpinned), equivalences at 8 871 ms and 849 ms.
 Wrong order (largest = last, model ascending), resolvents: pairs 59/687 at
 4/8, contradiction 69/813, excluded 81/1 297, equivalences 86/11 478; all
 four > 25 s at 16.
