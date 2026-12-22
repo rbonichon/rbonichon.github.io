@@ -164,9 +164,9 @@ does unrestricted saturation. Davis–Putnam throws them away: each
 elimination removes an atom for good, where saturation only ever adds
 clauses.
 
-Harrison calls the three rules the /1-literal/ rule, the
-/affirmative–negative/ rule, and the rule for /eliminating atomic formulas/
-(§2.9 of his [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook]]).
+[cite/t:@harrison2009 §2.9] calls the three rules the /1-literal/ rule,
+the /affirmative–negative/ rule, and the rule for /eliminating atomic
+formulas/.
 
 ** Which atom
 

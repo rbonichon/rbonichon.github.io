@@ -141,8 +141,7 @@ subformula [[file:normal-forms.org::#sharing][shared]] in memory is defined once
 point to it.
 
 This is the [[https://en.wikipedia.org/wiki/Tseytin_transformation][/Tseitin/ transformation]], due to Grigori Tseitin [cite/na:@tseitin1968].
-John Harrison calls it /definitional CNF/ (§2.8 of his
-[[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook of Practical Logic and Automated Reasoning]]).
+[cite/t:@harrison2009 §2.8] calls it /definitional CNF/.
 
 ** Equisatisfiable, not equivalent
 
@@ -330,8 +329,8 @@ can say for it.
 
 Resolving every pair again after each new clause would redo most of the
 work. The prover keeps its clauses in two places instead. This is the
-given-clause loop of the [[https://en.wikipedia.org/wiki/Otter_(theorem_prover)][Otter]] prover. Harrison's resolution prover uses
-it too, with /used/ and /unused/ lists (§3.11):
+given-clause loop of the [[https://en.wikipedia.org/wiki/Otter_(theorem_prover)][Otter]] prover. Harrison's resolution prover
+[cite/na:@harrison2009 §3.11] uses it too, with /used/ and /unused/ lists:
 
 - the /kept/ clauses, which have been resolved with one another;
 - a /queue/ of clauses waiting for their turn, shortest first.
@@ -359,8 +358,7 @@ from a CNF.
 
 A clause $C$ /subsumes/ $D$ when every literal of $C$ is in $D$. Whatever
 $D$ helps derive, $C$ derives too, or something that subsumes it, so $D$ is
-redundant. This is the other half of part 3's simplification. Harrison gives
-it a section of its own (§3.12). The loop uses it both ways when it takes a
+redundant. This is the other half of part 3's simplification. [cite/t:@harrison2009 §3.12] gives it a section of its own. The loop uses it both ways when it takes a
 given clause:
 
 - /forward/: a given clause subsumed by a kept clause is dropped;
@@ -536,7 +534,7 @@ resolved away.
 
 Ordering is not the only way to restrict resolution. Positive and semantic
 resolution, the set of support and hyperresolution cut the search in other
-ways. Harrison covers them in §3.13 of the Handbook. Ordered resolution,
+ways. [cite/t:@harrison2009 §3.13] covers them. Ordered resolution,
 and the model construction that comes with it, are in [cite/t:@bachmair2001].
 
 * Running the provers

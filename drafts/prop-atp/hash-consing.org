@@ -357,7 +357,7 @@ pigeonhole at seven holes. With repeats, the conversion by id wins:
 84.3 µs against 41.2 µs on the doubled formula at 64, 46 ms against
 1.89 ms on the doubled text at sixteen.
 
-Harrison's definitional CNF in §2.8 of his [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook]] already names a
+Harrison's definitional CNF [cite/na:@harrison2009 §2.8] already names a
 subformula once. Before it makes a new atom, it looks the subformula up
 with its operands replaced by the atoms that stand for them, a key one
 connective deep. That is hash consing in all but name.
@@ -512,6 +512,7 @@ id from another table is refused.
 
 * References
 
+- [cite/r:@harrison2009] The book this series follows, with OCaml code for every prover.
 - [cite/r:@filliatre2006] Hash consing as a library, with weak tables.
 - [cite/r:@ershov1958] Sharing equal subexpressions through a hash table, long before the name.
 - [cite/r:@brace1990] The unique table, the computed table, and complement edges.

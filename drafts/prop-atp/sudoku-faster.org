@@ -132,7 +132,7 @@ of a SAT solver since the late 1990s.
 The Sudoku formula is a conjunction of clauses already. Passing it through
 the clause form names every subformula and multiplies the atoms by
 thirteen, for nothing. The first change is a clause form that keeps the
-clauses a formula has. It follows the optimizations of Harrison's §2.8:
+clauses a formula has. It follows the optimizations of [cite/t:@harrison2009 §2.8]:
 read the formula as a conjunction, each conjunct as a disjunction, and name
 only the disjuncts that are not literals. A formula in conjunctive normal
 form comes out unchanged, with no fresh atom:

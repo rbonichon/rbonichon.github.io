@@ -195,8 +195,7 @@ BDD answers them by construction, and the construction is all the cost.
 
 Decision diagrams go back to Lee (1959) and Akers (1978). Randal Bryant [cite/na:@bryant1986] fixed the order, proved canonicity and
 gave the algorithms of this part, and surveyed the field six years later
-[cite/na:@bryant1992]. Harrison covers BDDs in §2.11 of his
-[[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook]]. For a gentler walk through the same algorithms, Henrik Reif Andersen's lecture notes [cite/na:@andersen1999] are hard to beat.
+[cite/na:@bryant1992]. [cite/t:@harrison2009 §2.11] covers BDDs. For a gentler walk through the same algorithms, Henrik Reif Andersen's lecture notes [cite/na:@andersen1999] are hard to beat.
 
 * Building BDDs
 
@@ -440,7 +439,8 @@ rechecked.
 
 ** Stålmarck's method
 
-Harrison places one more method between DPLL and BDDs (§2.10): Gunnar
+[cite/t:@harrison2009 §2.10] places one more method between DPLL and
+BDDs: Gunnar
 Stålmarck's. It works on the [[file:resolution.org][definitional form]], each subformula a
 triple $x \Leftrightarrow p \mathbin{op} q$. Its simple rules derive
 /equivalences/ between literals, $x \equiv p$ or $x \equiv \neg q$, and
