@@ -170,8 +170,8 @@ when there is one. Two formulas built from the same pieces are then the same
 node, wherever and whenever they were built. Filliâtre and Conchon explain
 the name: "The name hash-consing comes from Lisp: the only allocating
 function is =cons= and sharing is traditionally realized using a hash
-table". They trace the idea to Ershov [[ershov-1958][(1958)]] and to Goto's work on
-Lisp (1974), and their paper [[filliatre-2006][(2006)]] is the reference for doing it well in a typed language.
+table". They trace the idea to Ershov [cite/na:@ershov1958] and to Goto's work on
+Lisp (1974), and their paper [cite/na:@filliatre2006] is the reference for doing it well in a typed language.
 
 The series has met it twice already. The [[file:resolution.org][=AtomId=]] numbers atom
 names, so that two literals compare as integers: hash consing at the
@@ -512,6 +512,6 @@ id from another table is refused.
 
 * References
 
-- <<filliatre-2006>>Jean-Christophe Filliâtre and Sylvain Conchon, [[https://doi.org/10.1145/1159876.1159880][/Type-safe modular hash-consing/]], ML Workshop 2006, pp. 12–19. Hash consing as a library, with weak tables.
-- <<ershov-1958>>A. P. Ershov, [[https://doi.org/10.1145/368892.368907][/On programming of arithmetic operations/]], Communications of the ACM 1(8), 1958, pp. 3–6. Sharing equal subexpressions through a hash table, long before the name.
-- Karl S. Brace, Richard L. Rudell and Randal E. Bryant, [[https://doi.org/10.1145/123186.123222][/Efficient implementation of a BDD package/]], DAC 1990, pp. 40–45. The unique table, the computed table, and complement edges.
+- [cite/r:@filliatre2006] Hash consing as a library, with weak tables.
+- [cite/r:@ershov1958] Sharing equal subexpressions through a hash table, long before the name.
+- [cite/r:@brace1990] The unique table, the computed table, and complement edges.

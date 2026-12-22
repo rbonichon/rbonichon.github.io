@@ -979,8 +979,8 @@ grows.
 
 * References
 
-- Karl S. Brace, Richard L. Rudell and Randal E. Bryant, [[https://doi.org/10.1145/123186.123222][/Efficient implementation of a BDD package/]], DAC 1990, pp. 40–45. Complement edges, with the unique table and the computed table.
-- Shin-ichi Minato, Nagisa Ishiura and Shuzo Yajima, [[https://doi.org/10.1145/123186.123225][/Shared binary decision diagram with attributed edges for efficient Boolean function manipulation/]], DAC 1990, pp. 52–57. Edges that carry attributes, at the same conference: one arena shared by many functions.
-- Randal E. Bryant, [[https://doi.org/10.1109/TC.1986.1676819][/Graph-Based Algorithms for Boolean Function Manipulation/]], IEEE Transactions on Computers C-35(8), 1986, pp. 677–691. Reduced ordered BDDs and their algorithms.
-- Randal E. Bryant, [[https://doi.org/10.1145/136035.136043][/Symbolic Boolean manipulation with ordered binary-decision diagrams/]], ACM Computing Surveys 24(3), 1992, pp. 293–318. The survey: variable orders, applications, and the refinements of the packages.
-- Donald E. Knuth, /The Art of Computer Programming, Volume 4A: Combinatorial Algorithms, Part 1/, Addison-Wesley, 2011. Section 7.1.4 on BDDs.
+- [cite/r:@brace1990] Complement edges, with the unique table and the computed table.
+- [cite/r:@minato1990] Edges that carry attributes, at the same conference: one arena shared by many functions.
+- [cite/r:@bryant1986] Reduced ordered BDDs and their algorithms.
+- [cite/r:@bryant1992] The survey: variable orders, applications, and the refinements of the packages.
+- [cite/r:@knuth2011] Section 7.1.4 on BDDs.

@@ -1061,7 +1061,7 @@ computed table and complement edges.
 
 * References
 
-- Stephan Schulz, [[https://doi.org/10.1007/978-3-642-36675-8_3][/Simple and Efficient Clause Subsumption with Feature Vector Indexing/]], in /Automated Reasoning and Mathematics/, LNCS 7788, Springer, 2013, pp. 45–67. Cheap filters before the subset test, at the scale of a real prover.
-- Donald E. Knuth, /The Art of Computer Programming, Volume 4A: Combinatorial Algorithms, Part 1/, Addison-Wesley, 2011. Section 7.1.3 on bitwise tricks.
-- Matthew W. Moskewicz, Conor F. Madigan, Ying Zhao, Lintao Zhang and Sharad Malik, [[https://doi.org/10.1145/378239.379017][/Chaff: Engineering an Efficient SAT Solver/]], DAC 2001, pp. 530–535. Watched literals.
-- Reiner Hähnle, [[https://doi.org/10.1016/B978-044450813-3/50005-9][/Tableaux and Related Methods/]], in /Handbook of Automated Reasoning/, Elsevier, 2001, pp. 101–178. A survey of tableau calculi and of what makes them efficient.
+- [cite/r:@schulz2013] Cheap filters before the subset test, at the scale of a real prover.
+- [cite/r:@knuth2011] Section 7.1.3 on bitwise tricks.
+- [cite/r:@moskewicz2001] Watched literals.
+- [cite/r:@hahnle2001] A survey of tableau calculi and of what makes them efficient.

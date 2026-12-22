@@ -397,7 +397,7 @@ would be the first large certificates worth checking.
 
 Industrial solvers took another route. They learn clauses, and their
 certificates list the learnt clauses in order, each one implied by the
-earlier ones through unit propagation alone. In the LRAT format [[cruz-filipe-2017][(Cruz-Filipe et al., 2017)]], each
+earlier ones through unit propagation alone. In the LRAT format [cite:@cruzfilipe2017], each
 added clause also lists the clauses its propagation uses, so the checker
 does not search for them. Checking such a certificate is a loop over
 clauses, and it has been verified: [[https://github.com/tanyongkiam/cake_lpr][=cake_lpr=]] in CakeML, for instance.
@@ -593,7 +593,7 @@ code that the check still trusts.
 
 * References
 
-- <<cruz-filipe-2017>>Luís Cruz-Filipe, Marijn J. H. Heule, Warren A. Hunt, Jr., Matt Kaufmann and Peter Schneider-Kamp, [[https://doi.org/10.1007/978-3-319-63046-5_14][/Efficient Certified RAT Verification/]], CADE 2017, LNCS 10395, pp. 220–236. LRAT: proofs with hints, cheap to check.
-- Nathan Wetzler, Marijn J. H. Heule and Warren A. Hunt, Jr., [[https://doi.org/10.1007/978-3-319-09284-3_31][/DRAT-trim: Efficient Checking and Trimming Using Expressive Clausal Proofs/]], SAT 2014, LNCS 8561, pp. 422–429. The proof format SAT solvers emit.
-- Leonardo de Moura and Sebastian Ullrich, [[https://doi.org/10.1007/978-3-030-79876-5_37][/The Lean 4 Theorem Prover and Programming Language/]], CADE 2021, LNCS 12699, pp. 625–635.
-- Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where DPLL went next: clause learning, heuristics, encodings, proofs.
+- [cite/r:@cruzfilipe2017] LRAT: proofs with hints, cheap to check.
+- [cite/r:@wetzler2014] The proof format SAT solvers emit.
+- [cite/r:@moura2021]
+- [cite/r:@biere2021] Where DPLL went next: clause learning, heuristics, encodings, proofs.

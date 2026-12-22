@@ -193,10 +193,10 @@ Canonicity turns every question into a comparison:
 The truth table answers the same questions by enumeration. The
 BDD answers them by construction, and the construction is all the cost.
 
-Decision diagrams go back to Lee (1959) and Akers (1978). Randal Bryant [[bryant-1986][(1986)]] fixed the order, proved canonicity and
+Decision diagrams go back to Lee (1959) and Akers (1978). Randal Bryant [cite/na:@bryant1986] fixed the order, proved canonicity and
 gave the algorithms of this part, and surveyed the field six years later
-[[bryant-1992][(1992)]]. Harrison covers BDDs in §2.11 of his
-[[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook]]. For a gentler walk through the same algorithms, Henrik Reif Andersen's lecture notes [[andersen-1999][(1999)]] are hard to beat.
+[cite/na:@bryant1992]. Harrison covers BDDs in §2.11 of his
+[[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbook]]. For a gentler walk through the same algorithms, Henrik Reif Andersen's lecture notes [cite/na:@andersen1999] are hard to beat.
 
 * Building BDDs
 
@@ -485,13 +485,13 @@ leaf, and a conjunction of 5 000 atoms built without deep recursion.
 
 * References
 
-- Claude E. Shannon, [[https://doi.org/10.1002/j.1538-7305.1949.tb03624.x][/The Synthesis of Two-Terminal Switching Circuits/]], Bell System Technical Journal 28(1), 1949, pp. 59–98. The expansion of a function on one of its variables, which every BDD node performs.
-- <<bryant-1986>>Randal E. Bryant, [[https://doi.org/10.1109/TC.1986.1676819][/Graph-Based Algorithms for Boolean Function Manipulation/]], IEEE Transactions on Computers C-35(8), 1986, pp. 677–691. Reduced ordered BDDs and their algorithms.
-- <<bryant-1992>>Randal E. Bryant, [[https://doi.org/10.1145/136035.136043][/Symbolic Boolean manipulation with ordered binary-decision diagrams/]], ACM Computing Surveys 24(3), 1992, pp. 293–318. The survey: variable orders, applications.
-- <<andersen-1999>>Henrik Reif Andersen, [[https://www.cmi.ac.in/~madhavan/courses/verification-2011/andersen-bdd.pdf][/An Introduction to Binary Decision Diagrams/]], lecture notes, 1999. Short, with the algorithms in pseudo-code.
-- Karl S. Brace, Richard L. Rudell and Randal E. Bryant, [[https://doi.org/10.1145/123186.123222][/Efficient implementation of a BDD package/]], DAC 1990, pp. 40–45. The unique table, the computed table, and complement edges.
-- Donald E. Knuth, /The Art of Computer Programming, Volume 4A: Combinatorial Algorithms, Part 1/, Addison-Wesley, 2011. Section 7.1.4 on BDDs; section 7.1.3 on bitwise tricks.
-- Mary Sheeran and Gunnar Stålmarck, [[https://doi.org/10.1007/3-540-49519-3_7][/A Tutorial on Stålmarck's Proof Procedure for Propositional Logic/]], FMCAD 1998, LNCS 1522, pp. 82–99.
-- John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.
+- [cite/r:@shannon1949] The expansion of a function on one of its variables, which every BDD node performs.
+- [cite/r:@bryant1986] Reduced ordered BDDs and their algorithms.
+- [cite/r:@bryant1992] The survey: variable orders, applications.
+- [cite/r:@andersen1999] Short, with the algorithms in pseudo-code.
+- [cite/r:@brace1990] The unique table, the computed table, and complement edges.
+- [cite/r:@knuth2011] Section 7.1.4 on BDDs; section 7.1.3 on bitwise tricks.
+- [cite/r:@sheeran1998]
+- [cite/r:@harrison2009] The book this series follows, with OCaml code for every prover.
 
 * Footnotes
