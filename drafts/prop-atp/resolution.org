@@ -374,8 +374,7 @@ When the loop ends without the empty clause, the kept clauses have a model,
 and the prover builds one, as the tableaux read one off an open branch. It
 is a model of the input too: every clause the loop dropped is a tautology,
 or holds a kept clause. The
-construction is due to Leo Bachmair and Harald Ganzinger, in their chapter
-[[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]] of the /Handbook of Automated Reasoning/.
+construction is due to [[bachmair-ganzinger][Bachmair and Ganzinger (2001)]].
 
 It needs an order on the atoms, any order fixed once and for all. The code
 puts the formula's atoms above the fresh ones, for a reason the
@@ -540,8 +539,8 @@ resolved away.
 Ordering is not the only way to restrict resolution. Positive and semantic
 resolution, the set of support and hyperresolution cut the search in other
 ways. Harrison covers them in §3.13 of the Handbook. Ordered resolution,
-and the model construction that comes with it, are in Bachmair and
-Ganzinger's chapter [[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]].
+and the model construction that comes with it, are in
+[[bachmair-ganzinger][Bachmair and Ganzinger (2001)]].
 
 * Running the provers
 
@@ -722,7 +721,7 @@ the same answers, and fewer resolvents for the ordered one.
 * References
 
 - J. A. Robinson, [[https://doi.org/10.1145/321250.321253][/A Machine-Oriented Logic Based on the Resolution Principle/]], Journal of the ACM 12(1), 1965, pp. 23–41. Resolution, and subsumption.
-- Leo Bachmair and Harald Ganzinger, [[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]], in /Handbook of Automated Reasoning/, Elsevier, 2001, pp. 19–99. Ordered resolution and redundancy.
+- <<bachmair-ganzinger>>Leo Bachmair and Harald Ganzinger, [[https://doi.org/10.1016/B978-044450813-3/50004-7][/Resolution Theorem Proving/]], in /Handbook of Automated Reasoning/, Elsevier, 2001, pp. 19–99. Ordered resolution and redundancy.
 - Alexander Leitsch, [[https://doi.org/10.1007/978-3-642-60605-2][/The Resolution Calculus/]], Springer, 1997. A textbook on resolution and its refinements.
 - Melvin Fitting, [[https://doi.org/10.1007/978-1-4612-2360-3][/First-Order Logic and Automated Theorem Proving/]], 2nd edition, Springer, 1996. Tableaux and resolution side by side, with implementations (in Prolog).
 - G. S. Tseitin, [[https://doi.org/10.1007/978-3-642-81955-1_28][/On the Complexity of Derivation in Propositional Calculus/]], 1968; reprinted in /Automation of Reasoning 2/, Springer, 1983, pp. 466–483. The definitional clause form.
