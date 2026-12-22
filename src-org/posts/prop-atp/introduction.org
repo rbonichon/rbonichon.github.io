@@ -1,0 +1,95 @@
+#+title: Introduction
+#+subtitle: Propositional theorem proving in Rust, part 0
+#+date: [2026-12-23]
+#+series: Propositional theorem proving in Rust
+#+series_part: 0
+#+filetags: :rust:logic:
+
+This series builds, in Rust, the classic ways a program can decide
+whether a formula of propositional logic is valid or satisfiable, and then
+puts them side by side. This post says what the series is after, what it
+covers, and how its posts are put together.
+
+* Goals
+
+The series aims to be a foundational and practical guide to automated
+theorem proving for propositional logic.
+
+- /Foundational/: each technique comes with the idea that makes it work,
+  where it comes from, and what it cannot do. It needs no background in
+  logic.
+- /Practical/: everything is implemented, tested and measured. The code
+  assumes basic Rust; Rust-specific points get boxes of their own.
+- /Comparative/: the provers answer the same two questions, through the
+  same interface, on the same formulas, so that they can be compared on
+  the same footing, in time and in work done.
+
+John Harrison's [[https://www.cl.cam.ac.uk/~jrh13/atp/][/Handbook of Practical Logic and Automated Reasoning/]] is
+the guide throughout. Its code is in OCaml; this series follows its
+propositional chapters in another language and with other trade-offs,
+and goes off on its own after them.
+
+* The plan
+
+1. [[file:syntax.org][Syntax, parsing and pretty-printing]]: formulas as data, read and written back.
+2. [[file:truth-tables.org][Truth tables and SAT]]: the semantics, and the first decision procedure.
+3. [[file:normal-forms.org][Normal forms]]: NNF, DNF and CNF, and what they cost.
+4. [[file:tableaux.org][Tableaux]]: proof search by splitting cases, eagerly and lazily.
+5. Resolution: one rule on clauses, and the clause form it needs.
+6. DPLL: Davis–Putnam, then the splitting procedure that modern solvers
+   grew from.
+7. Binary decision diagrams: compiling a formula into a canonical graph.
+8. A prover shootout: every prover on every family of formulas.
+9. Sudoku, as is: a real problem, given to the provers unchanged.
+10. Sudoku, made to fit: what each technique needs to solve it.
+11. Hash consing: equal formulas as one node.
+12. Proof certificates for Lean: answers another program can check.
+13. Easy speed-ups: data structures and compiler settings left on the table.
+14. Complement edges: negation for free in a BDD.
+
+Parts without a link are not out yet.
+
+* How the posts work
+
+- The code lives in the [[https://github.com/rbonichon/prop][=prop=]] repository. Each part has a branch of
+  its own, named and linked at its start, and the code shown in a post is
+  read from that branch.
+- Most parts end with a section on how their code is tested, and every
+  part ends with references to the work it draws on.
+- Counts, of expansions, clauses, nodes or splits, come from the code and
+  the tests pin most of them. Times come from the machine below.
+
+* The machine
+:PROPERTIES:
+:CUSTOM_ID: machine
+:END:
+
+Every timing in the series comes from one laptop, a [[https://www.tuxedocomputers.com/][TUXEDO]] InfinityBook
+Pro AMD Gen10.
+
+| Processor | AMD Ryzen AI 9 HX 370: 12 cores, 24 threads, up to 5.1 GHz   |
+| Caches    | 48 KiB L1 data per core, 1 MiB L2 per core, 2 × 12 MiB L3    |
+| Memory    | 64 GB                                                        |
+| System    | NixOS 26.11, Linux 7.3                                       |
+| Rust      | rustc 1.100.1, pinned by the project's Nix development shell |
+
+The processor mixes two kinds of cores: four Zen 5 and eight of the
+compact Zen 5c, which share the instruction set and run at lower clocks.
+A single-threaded benchmark can land on either, one source of noise.
+
+- Benchmarks run with [[https://github.com/bheisler/criterion.rs][Criterion]] in an optimised build, on one thread,
+  and the posts quote medians. Programs timed outside Criterion say how
+  many runs they took.
+- The laptop runs on mains power, with the balanced power profile and the
+  performance frequency governor.
+- The machine is meant to be otherwise idle. When it was not, a post says
+  so, and treats differences of a few per cent as noise.
+
+Absolute times will differ on another computer. Ratios between provers on
+the same formula travel better, and the shapes of the curves best of all.
+
+* References
+
+- John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The guide of the series; its [[https://assets.cambridge.org/97805218/99574/excerpt/9780521899574_excerpt.pdf][introduction]] is free to read.
+- Mordechai Ben-Ari, [[https://doi.org/10.1007/978-1-4471-4129-7][/Mathematical Logic for Computer Science/]], 3rd edition, Springer, 2012. A gentler companion on the logic side.
+- Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where the techniques of this series lead.

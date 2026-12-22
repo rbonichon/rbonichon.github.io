@@ -141,7 +141,7 @@ measured past it. The cutoffs are measured too, and commented in the
 benchmark, so a line that stops early in the charts below means "takes a
 second or more", not "forgotten".
 
-The medians are from one run on the [[file:../hardware.org][laptop]] of the earlier parts (AMD Ryzen
+The medians are from one run on the [[file:introduction.org::#machine][laptop]] of the earlier parts (AMD Ryzen
 AI 9 HX 370), at commit =f708907=.
 
 * Family by family

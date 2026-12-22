@@ -341,7 +341,7 @@ cargo bench --bench provers -- 'tableaux/'      # one prover
 
 =just bench= takes the same arguments, and Criterion writes its reports,
 HTML included, under =target/criterion/=. The table gives median times on my
-[[file:../hardware.org][laptop]] (AMD Ryzen AI 9 HX 370), at commit =68b7754= of =part-4-tableaux=. In
+[[file:introduction.org::#machine][laptop]] (AMD Ryzen AI 9 HX 370), at commit =68b7754= of =part-4-tableaux=. In
 pairs and contradiction, $n$ counts pairs of atoms; in the other two
 families, it counts atoms. A dash marks a run left out, either a truth table
 past 16 atoms or a DNF that =ThroughDnf::try_new= refuses.

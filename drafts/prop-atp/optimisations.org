@@ -603,7 +603,7 @@ checks the status.
 
 We had no profiler in the development shell, so the candidates came from
 reading the code for work repeated in the inner loops, and the benchmark
-decided. The machine is the [[file:../hardware.org][laptop]] of part 8, otherwise idle.
+decided. The machine is the [[file:introduction.org::#machine][laptop]] of part 8, otherwise idle.
 
 * The build profile
 
@@ -633,7 +633,7 @@ from seeing the whole crate at once.
 
 =-C target-cpu=native= goes further: it lets the compiler use every
 instruction of the machine it runs on, here an AMD Ryzen AI 9 HX 370
-([[file:../hardware.org][the laptop]]), at
+([[file:introduction.org::#machine][the laptop]]), at
 the price of a binary that may not run on another. On top of the release
 profile it did not pay: 1.5% slower in geometric mean, from 0.78× to
 1.14×. The truth table gains 6% in median, the memoized BDD loses 3%, and

@@ -116,7 +116,7 @@ Part 9 named a cause for each failure:
 - DPLL has the right method, but rebuilds its clause set at every step.
 
 We take them in the order of their chances, best first. All times below are
-on the same [[file:../hardware.org][laptop]], for a release build, asking for satisfiability only, with two minutes per
+on the same [[file:introduction.org::#machine][laptop]], for a release build, asking for satisfiability only, with two minutes per
 run; =just sudoku-faster= runs them all again.
 
 * DPLL, made fast

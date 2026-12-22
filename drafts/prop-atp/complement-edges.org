@@ -620,7 +620,7 @@ goes from 527 applications to 255.
 
 ** Time
 
-Times for both questions, on the same [[file:../hardware.org][laptop]], from the construction of
+Times for both questions, on the same [[file:introduction.org::#machine][laptop]], from the construction of
 the prover, as in part 13: the largest size each prover runs at, for each family. The
 factors divide the time before by the time after, so 2× is twice as
 fast; the last column compares part 13 with complement edges.

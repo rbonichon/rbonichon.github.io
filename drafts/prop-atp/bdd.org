@@ -411,7 +411,7 @@ are hardest. The benchmark builds one of each size from a fixed seed:
 
 #+SNIPPET: :file benches/provers.rs :title "BDDs against DPLL"
 
-Median times for both questions, on the same [[file:../hardware.org][laptop]] as before:
+Median times for both questions, on the same [[file:introduction.org::#machine][laptop]] as before:
 
 #+attr_html: :class syntax-table
 | Atoms | Memoized BDD |    DPLL |

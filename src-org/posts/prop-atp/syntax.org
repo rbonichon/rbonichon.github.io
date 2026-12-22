@@ -7,8 +7,8 @@
 #+SNIPPET_URL: ~/code/prop
 #+SNIPPET_BRANCH: part-1-syntax
 
-This is the first part of a series covering automated theorem proving techniques
-for propositional logic. The series aims to be a foundational and practical
+This is the first part, after the [[file:introduction.org][introduction]], of a series covering automated
+theorem proving techniques for propositional logic. The series aims to be a foundational and practical
 guide to this subject. The practical aspect means we will implement
 everything, and I chose Rust to do that[fn:1]. This series assumes basic Rust; it
 needs no background in logic.
