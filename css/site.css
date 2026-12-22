@@ -162,7 +162,8 @@ abbr {
 }
 
 /* Drop cap on the paragraph that opens an article. */
-#content > header + p::first-letter {
+#content > header + p:not(.post-dates)::first-letter,
+#content > header + p.post-dates + p::first-letter {
   float: left;
   font-size: 3.6em;
   line-height: 0.85;
@@ -593,7 +594,9 @@ span.sidenote {
 
 /* Dates under the title of a post: published, and last updated (from git). */
 #content p.post-dates {
-  margin-top: -1.5rem;
+  margin-top: -1rem;
+  text-align: center;
+  width: auto;
   margin-bottom: 2rem;
   color: var(--muted-text);
   font-variant-numeric: tabular-nums;
