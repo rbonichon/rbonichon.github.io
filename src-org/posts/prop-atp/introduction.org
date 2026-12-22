@@ -109,7 +109,7 @@ it.
 * References
 
 - John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. The guide of the series; its [[https://assets.cambridge.org/97805218/99574/excerpt/9780521899574_excerpt.pdf][introduction]] is free to read.
-- Raymond M. Smullyan, [[https://doi.org/10.1007/978-3-642-86718-7][/First-Order Logic/]], Springer, 1968; Dover reprint, 1995. Its first part treats propositional logic, through tableaux.
+- Raymond M. Smullyan, [[https://doi.org/10.1007/978-3-642-86718-7][/First-Order Logic/]], Springer, 1968; Dover reprint, 1995. Its first part treats propositional logic, through tableaux. Reviewed by Jeremy Avigad, /Journal of Symbolic Logic/ 61(1), 1996, p. 351: [[https://www.andrew.cmu.edu/user/avigad/Reviews/smullyan.pdf][PDF]], [[http://web.archive.org/web/20250815162845/https://www.andrew.cmu.edu/user/avigad/Reviews/smullyan.pdf][archived copy]].
 - Melvin Fitting, [[https://doi.org/10.1007/978-1-4612-2360-3][/First-Order Logic and Automated Theorem Proving/]], 2nd edition, Springer, 1996. Opens with propositional logic: its semantics, then tableaux and resolution, with implementations.
 - Armin Biere, Marijn Heule, Hans van Maaren and Toby Walsh (eds.), [[https://doi.org/10.3233/FAIA336][/Handbook of Satisfiability/]], 2nd edition, IOS Press, 2021. Where the techniques of this series lead.
 
@@ -120,7 +120,8 @@ has this more than covered in his [[https://www.cl.cam.ac.uk/~jrh13/atp/][Handbo
 Reasoning]].
 
 [fn:2] I could not reach this review on 22 December 2026, as I wrote this
-post. The link is the one Harrison's own page for the book gives.
+post. The link is the one Harrison's own page for the book gives; the
+Internet Archive keeps [[http://web.archive.org/web/20250815160749/https://www.andrew.cmu.edu/user/avigad/Reviews/harrison.pdf][a copy]].
 
 [fn:3] [[https://www.tuxedocomputers.com/][TUXEDO]] is one of the hardware companies that actively support Linux:
 their machines ship with it, and they work on making it run well on them.
