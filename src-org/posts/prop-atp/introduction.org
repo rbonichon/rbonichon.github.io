@@ -73,7 +73,7 @@ ones, but feel free to jump to whatever catches your eye.
 :CUSTOM_ID: machine
 :END:
 
-Every timing in the series comes from my everyday laptop, a [[https://www.tuxedocomputers.com/][TUXEDO]][fn:3]
+Every timing in the series comes from my everyday laptop, a TUXEDO[fn:3]
 InfinityBook Pro AMD Gen10. Numbers mean little without the machine they
 were measured on, so here it is, once, for every part to point to.
 
@@ -119,6 +119,6 @@ Reasoning]].
 [fn:2] I could not reach this review on 22 December 2026, as I wrote this
 post. The link is the one Harrison's own page for the book gives.
 
-[fn:3] TUXEDO is one of the hardware companies that actively support Linux:
+[fn:3] [[https://www.tuxedocomputers.com/][TUXEDO]] is one of the hardware companies that actively support Linux:
 their machines ship with it, and they work on making it run well on them.
 [[https://slimbook.com/en][Slimbook]] and [[https://system76.com/][System76]] do the same.
