@@ -706,10 +706,7 @@ the BDD on every row is a property test of its own. The rule of the
 canonical form lives in =make= alone, and the tests above are what keep
 it honest.
 
-* Testing in Rust
-
-This section covers the tests of this part. It is neither compulsory nor
-exhaustive.
+* Testing the canonical form
 
 The canonicity test of part 7 holds unchanged, edges in place of nodes:
 two formulas get the same edge exactly when they agree on every row of

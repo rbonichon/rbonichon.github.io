@@ -325,10 +325,7 @@ itself. Do not expect it to be cheaper in the worst case, though. The CNF of $(p
 branch. A later part turns a formula into clauses [[https://en.wikipedia.org/wiki/Tseytin_transformation][without the
 blow-up]].
 
-* Testing in Rust
-
-This section covers the tests of this part. It is neither compulsory nor
-exhaustive.
+* Normal forms against the truth table
 
 Every normal form is checked against the truth table of [[file:truth-tables.org][part 2]], on random
 formulas over four atoms. The NNF of a formula is equivalent to it, and the

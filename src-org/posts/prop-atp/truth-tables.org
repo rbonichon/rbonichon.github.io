@@ -243,10 +243,11 @@ The procedures of the next parts avoid most of this work. They do not look at
 valuations one by one; they transform the formula itself, and the [[file:normal-forms.org][normal
 forms]] of the next part are where they start.
 
-* Testing in Rust
+* A test set with answers
 
-This section covers the tests of this part. It is neither compulsory nor
-exhaustive.
+From this part on, every prover is checked twice: on a fixed set of
+formulas whose status is known, and against the truth table on random
+formulas. This part sets up both.
 
 ** Statuses in the test set
 :PROPERTIES:

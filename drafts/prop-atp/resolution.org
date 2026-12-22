@@ -558,10 +558,9 @@ Wrong order (largest = last, model ascending), resolvents: pairs 59/687 at
 four > 25 s at 16.
 #+end_comment
 
-* Testing in Rust
+* Testing the clause form, then resolution
 
-This section covers the tests of this part. It is neither compulsory nor
-exhaustive.
+The clause form comes first: it is new code, with invariants of its own.
 
 =FreshAtoms= is tested on its own: its names avoid the atoms of a formula,
 even one made of underscores, and they print and parse back.

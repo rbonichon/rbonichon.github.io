@@ -448,7 +448,7 @@ encoding, except ordered resolution, faster with the minimal one; the BDD
 uses the minimal encoding, conjoined in turn. "Hardest" is the slower of
 Inkala's grid and AI Escargot.
 
-* Testing in Rust
+* Two DPLLs, one oracle
 
 The new solver is a second implementation of DPLL, and the old one is the
 oracle. Both must agree with the truth table on random formulas, and the

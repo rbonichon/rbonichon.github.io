@@ -337,7 +337,7 @@ The $4 \times 4$ grid comes back as:
 4 3 | 2 1
 #+end_example
 
-* Testing in Rust
+* Testing the encoding
 
 DPLL solves the small grid, and the decoded model is its solution:
 

@@ -234,10 +234,12 @@ skips the checks of the constructors.
 
    #+SNIPPET: :file tests/roundtrip.rs :title "Weak round trip"
 
-* Testing in Rust
+* Testing the round trip
 
-  This section covers the Rust testing tools of this part. It is neither
-  compulsory nor exhaustive.
+  Most parts end with a section like this one, on how their code is
+  tested; skip it if the provers are all you are after. Here the claim is
+  that printing a formula and parsing it back gives the same formula. Two
+  Rust tools check it, and both come back in later parts.
 
 ** Property-based tests with =proptest=
 

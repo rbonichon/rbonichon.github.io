@@ -456,10 +456,7 @@ its number of connectives $|p|$. The method is a refutation procedure, and
 by Harrison's account "for non-tautologies, DPLL seems more effective". It
 was "patented for commercial use". We do not build it.
 
-* Testing in Rust
-
-This section covers the tests of this part. It is neither compulsory nor
-exhaustive.
+* Testing canonicity
 
 Canonicity is the property everything rests on, so a property test checks
 it head on. On random formulas over four atoms, two formulas share a node

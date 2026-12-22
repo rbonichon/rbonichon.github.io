@@ -487,10 +487,7 @@ A =Formulas= is not shared between threads. Building a formula needs
 =&mut=, so two threads would need a lock around the table, and every
 constructor would take it.
 
-* Testing in Rust
-
-This section covers the tests of this part. It is neither compulsory nor
-exhaustive.
+* Testing the sharing
 
 The lazy tableau by id agrees with the status of every formula of the
 [[file:truth-tables.org::#statuses][set]], with evidence that checks out:

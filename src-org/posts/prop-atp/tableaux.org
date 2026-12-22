@@ -373,10 +373,7 @@ table is fastest on the equivalences. Their first rows already answer both
 questions, so it reads almost none of its $2^{16}$ rows. On excluded middle,
 which is valid, it has to read them all.
 
-* Testing in Rust
-
-This section covers the tests of this part. It is neither compulsory nor
-exhaustive.
+* Tableaux against the set and the table
 
 The tableaux agree with the [[file:truth-tables.org::#statuses][status]] of every formula of the set, and their
 evidence checks out. A model makes the formula true, a counterexample false.

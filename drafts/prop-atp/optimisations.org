@@ -1068,7 +1068,7 @@ bit on an edge, so that $f$ and $\lnot f$ share their nodes. They change
 the canonical form and every operation on it, which is more than a local
 change; we leave them to [[file:complement-edges.org][part 14]].
 
-* Testing in Rust
+* Same answers, same counts
 
 The changes that keep a prover in place are checked by the tests that
 were there: the proposition set, the property tests against the truth

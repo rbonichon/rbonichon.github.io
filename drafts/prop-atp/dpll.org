@@ -512,10 +512,10 @@ the atoms too, in a fixed order, but keeps the whole tree of splits, with
 its repetitions shared. It describes every model at once, and, for a given
 order of atoms, two equivalent formulas get the same diagram.
 
-* Testing in Rust
+* Davis–Putnam and DPLL, checked
 
-This section covers the tests of this part. It is neither compulsory nor
-exhaustive.
+Each procedure gets the two checks of every part, the set and the truth
+table, and DPLL is checked against Davis–Putnam as well.
 
 Davis–Putnam agrees with the status of every formula of the [[file:truth-tables.org::#statuses][set]], and its
 evidence checks out:
