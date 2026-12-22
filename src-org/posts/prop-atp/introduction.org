@@ -5,27 +5,34 @@
 #+series_part: 0
 #+filetags: :rust:logic:
 
-This series builds, in Rust, the classic ways a program can decide
-whether a formula of propositional logic is valid or satisfiable, and then
-puts them side by side. This post says what the series is after, what it
-covers, and how its posts are put together.
+Welcome! In this series we build, in Rust, the classic ways a program
+can decide whether a formula of propositional logic is valid or
+satisfiable, and then we put them side by side to see how they fare.
+Propositional logic is small enough to fit in a weekend, yet it already
+holds most of the ideas of automated reasoning, which makes it a lovely
+place to play. This post tells you what I am after, where we are going,
+and how the posts are put together, so that you can pick your own way
+through them.
 
 * Goals
 
-The series aims to be a foundational and practical guide to automated
-theorem proving for propositional logic.
+I would like the series to be a foundational and practical guide to
+automated theorem proving for propositional logic, one you can follow at
+your own pace.
 
 - /Foundational/: each technique comes with the idea that makes it work,
-  where it comes from, and what it cannot do. It needs no background in
-  logic.
+  where it comes from, and what it cannot do. You need no background in
+  logic; we build what we need as we go.
 - /Practical/: everything is implemented, tested and measured, in Rust[fn:1].
-  The code assumes basic Rust; Rust-specific points get boxes of their own.
+  The code assumes basic Rust, and the Rust-specific points get boxes of
+  their own, which you can skip or savour.
 - /Comparative/: the provers answer the same two questions, through the
-  same interface, on the same formulas, so that they can be compared on
-  the same footing, in time and in work done.
+  same interface, on the same formulas, so that we can compare them
+  fairly, in time and in work done. Seeing a clever technique lose to a
+  plain one is half the fun.
 
-John Harrison's [[https://www.cl.cam.ac.uk/~jrh13/atp/][/Handbook of Practical Logic and Automated Reasoning/]] is the
-guide throughout. Its code is in OCaml; this series very much follows its
+John Harrison's [[https://www.cl.cam.ac.uk/~jrh13/atp/][/Handbook of Practical Logic and Automated Reasoning/]] is my
+guide throughout, and I warmly recommend it. Its code is in OCaml; this series very much follows its
 propositional chapters in another language and with other trade-offs, and goes
 off on its own after them.
 
@@ -47,15 +54,17 @@ off on its own after them.
 13. Easy speed-ups: data structures and compiler settings left on the table.
 14. Complement edges: negation for free in a BDD.
 
-Parts without a link are not out yet.
+Parts without a link are on their way. Each part stands on the previous
+ones, but feel free to jump to whatever catches your eye.
 
 * How the posts work
 
-- The code lives in the [[https://github.com/rbonichon/prop][=prop=]] repository. Each part has a branch of
-  its own, named and linked at its start, and the code shown in a post is
-  read from that branch.
-- Most parts end with a section on how their code is tested, and every
-  part ends with references to the work it draws on.
+- All the code lives in the [[https://github.com/rbonichon/prop][=prop=]] repository. Each part has a branch
+  of its own, named and linked at its start, and the code you see in a
+  post is read from that branch: clone it and play along.
+- Most parts end with a section on how their code is tested; skip it if
+  the provers are all you came for. Every part ends with references, if
+  you want to go to the sources.
 - Counts, of expansions, clauses, nodes or splits, come from the code and
   the tests pin most of them. Times come from the machine below.
 
@@ -64,8 +73,9 @@ Parts without a link are not out yet.
 :CUSTOM_ID: machine
 :END:
 
-Every timing in the series comes from one laptop, a [[https://www.tuxedocomputers.com/][TUXEDO]] InfinityBook
-Pro AMD Gen10.
+Every timing in the series comes from my everyday laptop, a [[https://www.tuxedocomputers.com/][TUXEDO]]
+InfinityBook Pro AMD Gen10. Numbers mean little without the machine they
+were measured on, so here it is, once, for every part to point to.
 
 | Processor | AMD Ryzen AI 9 HX 370: 12 cores, 24 threads, up to 5.1 GHz   |
 | Caches    | 48 KiB L1 data per core, 1 MiB L2 per core, 2 × 12 MiB L3    |
@@ -85,8 +95,10 @@ A single-threaded benchmark can land on either, one source of noise.
 - The machine is meant to be otherwise idle. When it was not, a post says
   so, and treats differences of a few per cent as noise.
 
-Absolute times will differ on another computer. Ratios between provers on
-the same formula travel better, and the shapes of the curves best of all.
+Your times will differ on your computer, and that is fine. Ratios
+between provers on the same formula travel better, and the shapes of the
+curves best of all. If you run the benchmarks and see something
+surprising, I would love to hear about it.
 
 * References
 
