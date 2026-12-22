@@ -239,6 +239,26 @@ $p \land (p \lor \neg q) \land \neg p$. Its first and last clauses resolve
 on $p$ into the empty clause, so the negation has no model, and the law is
 valid.
 
+One step is rarely enough: usually resolvents must themselves be resolved.
+The four clauses over $p$ and $q$ rule out the four rows of the truth table,
+one each, so they have no model. No two of them resolve into the empty
+clause, but three steps get there:
+
+#+begin_example
+1. p \/ q
+2. ~p \/ q
+3. p \/ ~q
+4. ~p \/ ~q
+5. q            1 and 2, on p
+6. ~q           3 and 4, on p
+7. (empty)      5 and 6, on q
+#+end_example
+
+Clause 5 says that $q$ must hold whatever $p$ is, and clause 6 that it must
+not: together, the four clauses ask too much. A refutation is a tree like
+this one, with the input clauses at its leaves and the empty clause at its
+root. The provers below search for one.
+
 Conversely, when a set of clauses has no model, resolution derives the
 empty clause from it. The rule is /refutation complete/, a result of the
 paper that introduced it, John Alan Robinson's
