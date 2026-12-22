@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-22 Tue 10:37 -->
+<!-- 2026-12-22 Tue 10:38 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Syntax, parsing and pretty-printing</title>
@@ -86,9 +86,9 @@ The code of this part is on the
 <a href="https://github.com/rbonichon/prop/tree/part-1-syntax"><code>part-1-syntax</code> branch</a> of the
 <code>prop</code> repository.
 </p>
-<div id="outline-container-org58e30a0" class="outline-2">
-<h2 id="org58e30a0">Mathematical syntax</h2>
-<div class="outline-text-2" id="text-org58e30a0">
+<div id="outline-container-org95ddca8" class="outline-2">
+<h2 id="org95ddca8">Mathematical syntax</h2>
+<div class="outline-text-2" id="text-org95ddca8">
 <p>
 Let's start by giving a mathematical definition of the syntax of propositional
 logic. It is an <i>inductive</i> definition where the base case is the <i>atom</i>, and
@@ -108,9 +108,9 @@ smaller ones:
 \end{equation*}
 </div>
 </div>
-<div id="outline-container-org61a018c" class="outline-2">
-<h2 id="org61a018c">Abstract syntax</h2>
-<div class="outline-text-2" id="text-org61a018c">
+<div id="outline-container-org2ac0daf" class="outline-2">
+<h2 id="org2ac0daf">Abstract syntax</h2>
+<div class="outline-text-2" id="text-org2ac0daf">
 <p>
 The <i>abstract</i> syntax is the way we internally represent logical
 formulas. It follows the inductive definition above one-to-one: one variant
@@ -190,9 +190,9 @@ skips the checks of the constructors.
 </div>
 </div>
 </div>
-<div id="outline-container-org182bb36" class="outline-2">
-<h2 id="org182bb36">Concrete syntax</h2>
-<div class="outline-text-2" id="text-org182bb36">
+<div id="outline-container-org46985a3" class="outline-2">
+<h2 id="org46985a3">Concrete syntax</h2>
+<div class="outline-text-2" id="text-org46985a3">
 <p>
 The <i>concrete</i> syntax corresponds to the characters we write when
 defining a logical formula.
@@ -316,10 +316,10 @@ where
 </details>
 
 <p>
-What an identifier is, <a href="#org1a763af">the lexer</a> decides.
+What an identifier is, <a href="#org19b23bb">the lexer</a> decides.
 </p>
 
-<div class="rust" id="orgf3e7b3c">
+<div class="rust" id="orgb0e5312">
 <p>
 <code>atom</code> panics on any other name; <code>try_atom</code> returns an error, for names
 that come from input.
@@ -327,9 +327,9 @@ that come from input.
 
 </div>
 </div>
-<div id="outline-container-orgc971df6" class="outline-3">
-<h3 id="orgc971df6">Parsing</h3>
-<div class="outline-text-3" id="text-orgc971df6">
+<div id="outline-container-org9169449" class="outline-3">
+<h3 id="org9169449">Parsing</h3>
+<div class="outline-text-3" id="text-org9169449">
 <p>
 Parsing transforms concrete syntax into abstract syntax, or produces an error
 in case of failure to do so.
@@ -411,7 +411,7 @@ The parser follows this grammar, one method per production:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-text" id="org0f61f38"><code>prop     → iff
+<pre class="src src-text" id="org470669e"><code>prop     → iff
 iff      → implies (IFF implies)*
 implies  → or (IMPLIES or)*
 or       → and (OR and)*
@@ -432,9 +432,9 @@ language. Operators are keywords in our case (we will not allow redefining
 them). How do we obtain tokens to parse? Through <i>lexing</i>!
 </p>
 </div>
-<div id="outline-container-org1a763af" class="outline-4">
-<h4 id="org1a763af">Lexer</h4>
-<div class="outline-text-4" id="text-org1a763af">
+<div id="outline-container-org19b23bb" class="outline-4">
+<h4 id="org19b23bb">Lexer</h4>
+<div class="outline-text-4" id="text-org19b23bb">
 <p>
 The lexer cuts the input into words and categorizes
 each one as a <i>token</i>. It skips whitespace, then reads the longest token<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup><span class="sidenote-number"></span><span class="sidenote">
@@ -585,11 +585,11 @@ fn is_ident_continue(ch: char) -&gt; bool {
 </details>
 </div>
 </div>
-<div id="outline-container-org98af33c" class="outline-4">
-<h4 id="org98af33c">Parser</h4>
-<div class="outline-text-4" id="text-org98af33c">
+<div id="outline-container-org9d260d2" class="outline-4">
+<h4 id="org9d260d2">Parser</h4>
+<div class="outline-text-4" id="text-org9d260d2">
 <p>
-The parser implements the <a href="#org0f61f38">grammar</a> above.
+The parser implements the <a href="#org470669e">grammar</a> above.
 </p>
 
 <details class="snippet"><summary>lib/syntax/parser.rs</summary>
@@ -800,7 +800,7 @@ pub fn iff(lhs: Self, rhs: Self) -&gt; Self {
 </div>
 </details>
 
-<div class="rust" id="org8f9fcfa">
+<div class="rust" id="org993abd4">
 <p>
 The parser calls the <code>try_</code> versions of the constructors, which return an
 error instead of panicking. It also refuses to nest deeper than
@@ -812,9 +812,9 @@ error instead of panicking. It also refuses to nest deeper than
 </div>
 </div>
 </div>
-<div id="outline-container-org5d867c8" class="outline-3">
-<h3 id="org5d867c8">Printing</h3>
-<div class="outline-text-3" id="text-org5d867c8">
+<div id="outline-container-org058accd" class="outline-3">
+<h3 id="org058accd">Printing</h3>
+<div class="outline-text-3" id="text-org058accd">
 <p>
 Printing is the opposite transformation, from abstract to concrete
 syntax. The printer writes a pair of parentheses only where the parser
@@ -903,7 +903,7 @@ fn operand(f: &amp;mut fmt::Formatter&lt;'_&gt;, formula: &amp;PropFormula, min:
 </div>
 </details>
 
-<div class="rust" id="org1b2cb50">
+<div class="rust" id="org92db8c2">
 <p>
 Printing implements the standard <code>Display</code> trait. Its <code>fmt::Result</code> only
 carries the errors of the formatter: printing has no error case of its own.
@@ -912,9 +912,9 @@ carries the errors of the formatter: printing has no error case of its own.
 </div>
 </div>
 </div>
-<div id="outline-container-org5026309" class="outline-3">
-<h3 id="org5026309">Round trip</h3>
-<div class="outline-text-3" id="text-org5026309">
+<div id="outline-container-org320dcd6" class="outline-3">
+<h3 id="org320dcd6">Round trip</h3>
+<div class="outline-text-3" id="text-org320dcd6">
 <p>
 Printer and parser should be inverses. The strong form,
 <code>print(parse(s)) = s</code> for every string <code>s</code>, fails here. The weak form,
@@ -960,9 +960,9 @@ fn printing_then_parsing_keeps_the_tree(#[case] prop: &amp;str) {
 </div>
 </div>
 </div>
-<div id="outline-container-org3c85c1c" class="outline-2">
-<h2 id="org3c85c1c">Testing the round trip</h2>
-<div class="outline-text-2" id="text-org3c85c1c">
+<div id="outline-container-orgcb1167d" class="outline-2">
+<h2 id="orgcb1167d">Testing the round trip</h2>
+<div class="outline-text-2" id="text-orgcb1167d">
 <p>
 Most parts end with a section like this one, on how their code is
 tested; skip it if the provers are all you are after. Here the claim is
@@ -970,13 +970,16 @@ that printing a formula and parsing it back gives the same formula. Two
 Rust tools check it, and both come back in later parts.
 </p>
 </div>
-<div id="outline-container-orga297562" class="outline-3">
-<h3 id="orga297562">Property-based tests with <code>proptest</code></h3>
-<div class="outline-text-3" id="text-orga297562">
+<div id="outline-container-orgb0554a2" class="outline-3">
+<h3 id="orgb0554a2">Property-based tests with <code>proptest</code></h3>
+<div class="outline-text-3" id="text-orgb0554a2">
 <p>
 The round trip is a <i>property</i>: it must hold for every formula.
-<a href="https://docs.rs/proptest">proptest</a> checks it on randomly generated
-formulas.
+<a href="https://docs.rs/proptest"><code>proptest</code></a> checks it on randomly generated
+formulas. The idea comes from Haskell's QuickCheck, described by Claessen
+and Hughes in
+<a href="https://doi.org/10.1145/351240.351266"><i>QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs</i></a>
+(ICFP 2000); <a href="https://proptest-rs.github.io/proptest/">the proptest book</a> shows how it looks in Rust.
 </p>
 
 <details class="snippet"><summary>Round-trip property</summary>
@@ -1036,7 +1039,7 @@ committed since later runs replay its cases first.
 <p>
 <a href="https://docs.rs/rstest">rstest</a> turns one function into one test per
 <code>#[case]</code>, as <code>printing_rewrites_the_string</code> in the "Weak round trip"
-snippet <a href="#org5026309">above</a>. Unlike a loop, each case passes or fails on its own, under
+snippet <a href="#org320dcd6">above</a>. Unlike a loop, each case passes or fails on its own, under
 its own name: <code>cargo test case_2_implication_nests_to_the_right</code> runs only
 that case.
 </p>
@@ -1093,13 +1096,14 @@ pastes its <code>#[case]</code> lines into the applying file, hence the full
 </div>
 </div>
 </div>
-<div id="outline-container-org97d228f" class="outline-2">
-<h2 id="org97d228f">References</h2>
-<div class="outline-text-2" id="text-org97d228f">
+<div id="outline-container-orgc20798d" class="outline-2">
+<h2 id="orgc20798d">References</h2>
+<div class="outline-text-2" id="text-orgc20798d">
 <ul class="org-ul">
 <li>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The book this series follows, with OCaml code for every prover.</li>
 <li>Raymond M. Smullyan, <a href="https://doi.org/10.1007/978-3-642-86718-7"><i>First-Order Logic</i></a>, Springer, 1968; Dover reprint, 1995. Its first part treats propositional logic, through tableaux.</li>
 <li>Melvin Fitting, <a href="https://doi.org/10.1007/978-1-4612-2360-3"><i>First-Order Logic and Automated Theorem Proving</i></a>, 2nd edition, Springer, 1996. Opens with propositional logic: its semantics, then tableaux and resolution, with implementations.</li>
+<li>Koen Claessen and John Hughes, <a href="https://doi.org/10.1145/351240.351266"><i>QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs</i></a>, ICFP 2000, pp. 268–279. Property-based testing, which <code>proptest</code> brings to Rust.</li>
 </ul>
 </div>
 </div>
