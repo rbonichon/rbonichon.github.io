@@ -121,3 +121,4 @@ post. The link is the one Harrison's own page for the book gives.
 
 [fn:3] TUXEDO is one of the hardware companies that actively support Linux:
 their machines ship with it, and they work on making it run well on them.
+[[https://slimbook.com/en][Slimbook]] and [[https://system76.com/][System76]] do the same.
