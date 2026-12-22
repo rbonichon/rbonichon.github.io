@@ -222,6 +222,9 @@ where a name is a string to compare character by character.
 #+end_rust
 
 * The resolution rule
+:PROPERTIES:
+:CUSTOM_ID: rule
+:END:
 
 Resolution has a single rule[fn:3]. From two clauses that hold an atom with
 opposite signs, it derives the clause of everything else they hold:

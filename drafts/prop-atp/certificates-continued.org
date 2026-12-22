@@ -1,0 +1,142 @@
+#+title: Shorter certificates, and DPLL's
+#+subtitle: Propositional theorem proving in Rust, part 15
+#+series: Propositional theorem proving in Rust
+#+series_part: 15
+#+filetags: :rust:logic:lean:
+#+SNIPPET_URL: ~/code/prop
+#+SNIPPET_BRANCH: part-15-smaller-certificates
+
+#+begin_comment
+NOTE: outline, 2026-12-22. Branch part-15-smaller-certificates (worktree
+~/code/prop-part-15), started from part-14-complement-edges.
+- Tableau certificates: 1cdb9ec (prop-177, prop-zcx). Measured by hand on
+  the equivalences p1..pn grouped left <=> grouped right, release build,
+  lean 4.35, one run each, machine shared with builds: lines 386 -> 234
+  (n=4), 2 306 -> 906 (n=6), 12 290 -> 3 594 (n=8); lemmas 12, 60, 252;
+  lean 0.68 -> 0.44 s (n=6), 3.44 -> 2.01 s (n=8). Before the layout
+  printer of part 12 (f552bf8): rerun with `just lean-sizes` once part 12
+  is merged in.
+- DPLL certificates: prop-dzk, in progress (FastDpll, tree resolution into
+  the existing Refutation and Cert.lean).
+- LRAT: Std.Tactic.BVDecide.LRAT ships with lean 4.35 and imports without
+  Lake; decide +kernel gets stuck at the first RUP step (check.go), only
+  native_decide works, with its extra axiom.
+TODO: snippets once the code settles; the size table from lean-sizes; the
+DPLL run of the example printed by the code (`just`/example), checked
+against the hand version below.
+#+end_comment
+
+This part goes back to the certificates of part 12. They work, but the
+tableau's are long, and DPLL, the best prover of the series, has none.
+This part makes the first shorter and gives the second one, without a
+line of new Lean.
+
+The code of this part is on the
+[[https://github.com/rbonichon/prop/tree/part-15-smaller-certificates][=part-15-smaller-certificates= branch]]
+of the =prop= repository.
+
+* Shorter tableau certificates
+
+TODO: draft. Outline:
+- Where the length comes from: a =have= per part, used or not; sides that
+  close by the same argument under other names. Equivalences at 6: 766
+  =have=s, 320 never used; 494 closed sides, 270 distinct statements.
+- The lemmas come from the tableau itself. A closed subtree proves "these
+  hypotheses give =False="; which hypotheses, a pass from the leaves up
+  says: a closure uses its two literals, a rule what its subtrees use,
+  minus the parts it adds, plus the formula it expands.
+- Keeping what is used: a part nothing below uses is not derived.
+- Folding repeats: a part whose proposition the branch already holds is
+  the earlier hypothesis. Bug found on the way, by Lean: the folded part
+  must still expand by its own rule.
+- Sharing: sides with the same statement are one lemma, proved once and
+  applied; a side that is a closure alone stays as it is.
+- The numbers, and the limit: lemmas reuse what the tableau proved; they
+  do not shorten the search. That takes a cut rule, which a tableau
+  without cut cannot simulate [cite:@dagostino1992].
+
+* DPLL certificates
+
+A DPLL run that finds no model is a resolution refutation in disguise.
+Each closed branch ends on a /conflict/, a clause whose literals are all
+false. Each literal on the branch is false because of a decision, or
+because propagation forced it, and then a clause, its /reason/, became a
+unit and forced it. Resolution can undo both, from the leaves up.
+
+- A closed branch starts from its conflict clause and resolves it with the
+  reason of each forced literal, the latest first, until only decisions
+  are left. The clause it reaches is one that the decisions above the
+  branch make false.
+- A split on $x$ gets such a clause from each side: from the side that
+  made $x$ true, a clause with $\neg x$, and from the other a clause with
+  $x$. Resolving them on $x$ leaves a clause that the decisions above the
+  split make false. When a side's clause does not mention $x$ at all, the
+  decision did not matter: that clause goes up alone, and the other side
+  drops out of the proof.
+- At the root, no decision is left, and the clause is the empty one.
+
+The steps are those of part 5's refutations, which part 12 already prints
+and Lean already checks.
+
+** The four clauses again
+
+The four clauses over $p$ and $q$ that [[file:resolution.org::#rule][resolution]] refuted in three steps
+are a good first run:
+
+$$p \lor q, \quad \neg p \lor q, \quad p \lor \neg q, \quad \neg p \lor \neg q$$
+
+No clause is a unit, so DPLL decides. With $p$ true, $\neg p \lor q$ is the
+unit $q$, which propagation sets, and then $\neg p \lor \neg q$ has both its
+literals false: a conflict. With $p$ false, $p \lor q$ forces $q$ in the
+same way, and $p \lor \neg q$ is the conflict.
+
+Read back from the conflicts:
+
+- On the left branch, the conflict $\neg p \lor \neg q$ has the forced
+  literal $\neg q$. Resolving it with the reason of $q$, $\neg p \lor q$,
+  on $q$ leaves $\neg p$, false because of the decision alone.
+- On the right branch, the conflict $p \lor \neg q$ resolves with the
+  reason of $q$, $p \lor q$, into $p$.
+- The split on $p$ resolves $\neg p$ and $p$ into the empty clause.
+
+Three steps, as many as in the refutation tree of part 5, but not the
+same three. That tree removes $p$ first, deriving $q$ and $\neg q$, then
+$q$. DPLL's removes $q$ first, deriving $\neg p$ and $p$, then $p$: it
+undoes its propagations before its decisions. Both are refutations of the
+same size, and DPLL found its own without looking for one.
+
+TODO: the code, once prop-dzk lands: reasons on the trail, the conflict
+clause from propagation, the refutation of a branch, the split.
+
+** Pure literals
+
+A pure literal needs no step. Once it is set, no clause left on the branch
+holds its opposite, so no resolution on the branch is ever on its atom.
+The fast DPLL of part 10, the one certified here, has no pure-literal rule
+anyway.
+
+** Why not LRAT
+
+SAT solvers certify their answers in LRAT, a list of clauses each of which
+unit propagation checks, with hints. Lean ships an LRAT checker, used by
+its =bv_decide= tactic, and plain =lean= can load it. Its kernel cannot run
+it, though: the check gets stuck at the first step that needs propagation,
+and only =native_decide=, which trusts the compiled checker and adds an
+axiom for it, gets through. The certificates of this series ask the kernel
+alone. A checker of our own that the kernel can run, and its proof, would
+be a part in itself. LRAT also shines with clause learning, which turns
+conflicts into new clauses; without learning, DPLL's LRAT proof would
+carry about what its tree of resolutions does.
+
+TODO: cite the LRAT paper (Cruz-Filipe, Heule et al., 2017) through the bib; confirm the
+=bv_decide= behaviour on the final toolchain.
+
+* Running the checker
+
+TODO: `just lean-sizes` with the new tableau certificates and DPLL, against
+part 12's table.
+
+* References
+
+- [cite/r:@dagostino1992] Why a tableau without cut can take longer than a
+  truth table, and the analytic cut that fixes it.
