@@ -1,0 +1,125 @@
+# -*- mode: org -*-
+# DRAFT — an aside to the prop-atp series, after part 12 (Lean certificates).
+# Lives in drafts/ (OUTSIDE src-org/); publish once part 12 is out, and turn
+# its mentions of part 12 into links then.
+#+title: An aside: laying out generated Lean
+#+date: [2026-12-22]
+#+filetags: :rust:lean:
+#+SNIPPET_URL: ~/code/prop
+#+SNIPPET_BRANCH: part-12-lean
+
+#+begin_comment
+NOTE: written 2026-12-22. Code: lib/lean/layout.rs on part-12-lean, commit
+f552bf8 (prop-7hq). Numbers: longest lines before, from target/lean-sizes at
+ff54100: 8 843 columns (contradiction, 32 pairs, both resolution provers),
+5 823 (pigeonhole, 3 holes, ordered resolution). After: a formula of twelve
+atoms named atom_number_1 … atom_number_12, tableau, ordered resolution and
+truth table certificates, longest line 99 columns, all accepted by lean 4.35.
+Formatters checked 2026-12-22: none in Lean 4.35 (`lean --help`); lean-fmt
+(Reservoir, versions up to 4.34.0-rc1), LeanFmt (duckki, lake exe fmt),
+leaner (Reservoir); Zulip, Feb 2026: the Lean FRO is writing one.
+TODO: rerun `just lean-sizes` at the final part 12 commit and quote the
+longest line per family; link part 12 once it is out.
+#+end_comment
+
+The provers of the series [[file:prop-atp/introduction.org][/Propositional theorem proving in Rust/]] print
+their proofs as Lean files, in part 12, so that Lean can check them. The
+first version printed each formula, each clause list, each =have= on one
+line, however long. Lean did not mind. Readers would: the certificate of
+the contradiction family at 32 pairs had a line of 8 843 columns, the
+formula itself.
+
+Lean 4 has no formatter to run afterwards yet. A few community tools
+exist, built with Lake and pinned to a Lean version, and the Lean team is
+writing an official one. So the printer lays out its own output, within
+the 100 columns of Lean's style guide. It takes about 150 lines of Rust.
+
+* Documents
+
+The printer builds a /document/ rather than a string, after Philip
+Wadler's "prettier printer" [cite:@wadler2003], itself a functional take
+on [cite/t:@oppen1980]. A document is text with the places where a line
+may break:
+
+#+SNIPPET: :file lib/lean/layout.rs :title "Documents"
+
+A =Line= is a space when its group fits on what is left of the line, and a
+line break otherwise. A group is all or nothing: every =Line= directly in
+it breaks, or none does. Groups nest, so an outer group can break while an
+inner one, which fits, stays on one line. =Nest= says how far in the lines
+broken inside it start.
+
+A formula is a group per connective. =p ∧ q ∧ r= is the text of =p=, the
+text =" ∧"=, a =Line=, then the group of =q ∧ r=. When it does not fit,
+the outer group breaks after =∧=, and =q ∧ r= gets a line of its own, flat
+if it fits there. The operator ends the line rather than starting the
+next: an expression cut after =∧= is obviously unfinished, to Lean as to a
+reader.
+
+* Rendering
+
+Rendering walks the document with a stack, and decides each group when it
+reaches it: flat if the group, and what follows it up to the next possible
+break, fits in the columns left.
+
+#+SNIPPET: :file lib/lean/layout.rs :title "Rendering"
+
+The check looks ahead no further than the width, so the layout is linear in
+the size of the document, give or take that constant. It is greedy: a
+group that fits stays flat even if breaking it would let a later one fit.
+Wadler's paper makes the case for this greedy choice, and it is the one a
+person laying out code by hand makes too.
+
+* Lean layouts
+
+Four shapes cover the certificates: a =have=, a binder, the =(fun … =>= of
+a case, and a list.
+
+#+SNIPPET: :file lib/lean/layout.rs :title "Lean layouts"
+
+Each continuation goes in by four columns from the line it continues. Lean
+reads layout in some places: a line that starts at column 0 starts a new
+command, and in some positions a later line must start to the right of the
+term it continues. Going in by four columns, and breaking only after an
+operator, a comma or a colon, keeps clear of both.
+
+A resolution certificate's input clause now reads:
+
+#+begin_src lean
+  have c₀ :
+      Cert.holds v' [(1, false), (0, true), (0, false)] :=
+      Cert.or₁ 1 (0, true) (0, false) Iff.rfl (Cert.not_iff (l := (0, true)) Iff.rfl) Iff.rfl
+#+end_src
+
+and a statement too long for one line puts its binders on a line of their
+own, then breaks after each connective that does not fit:
+
+#+begin_src lean
+theorem certified
+    (atom_number_1 atom_number_2 atom_number_3 atom_number_4 atom_number_5 atom_number_6 : Prop) :
+    (((((atom_number_1 ∨ ¬atom_number_1) ∧ (atom_number_2 ∨ ¬atom_number_2)) ∧
+       (atom_number_3 ∨ ¬atom_number_3)) ∧
+      (atom_number_4 ∨ ¬atom_number_4)) ∧
+     (atom_number_5 ∨ ¬atom_number_5)) ∧
+    (atom_number_6 ∨ ¬atom_number_6) :=
+#+end_src
+
+The staircase is the formula's own: a conjunction grouped to the left,
+which Lean, grouping =∧= to the right, has to parenthesize, and each
+parenthesis sets the column of what it holds.
+
+* What it changed
+
+On a formula of twelve atoms with long names, the certificates of the
+tableau, of ordered resolution and of the truth table all keep within 99
+columns, and Lean accepts them. The proofs are the same terms: only spaces
+became line breaks, which Lean ignores in these positions.
+
+When Lean's own formatter ships, the printer could hand it the flat text
+instead. Until then, 150 lines and a forty-year-old idea do the job.
+
+* References
+
+- [cite/r:@wadler2003] The algorithm used here.
+- [cite/r:@oppen1980] The first linear-time prettyprinter, with the same
+  groups and breaks, as a stream algorithm.
