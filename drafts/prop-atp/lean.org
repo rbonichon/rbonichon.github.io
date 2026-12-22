@@ -279,41 +279,46 @@ negative a proof of its negation. The root is the hypothesis $\neg F$.
   from the hypothesis it expands. From =h : A ∧ B=, the parts are =h.1= and
   =h.2=.
 - A β-rule splits the branch: a case analysis, whose two cases are the two
-  sides. From =h : A ∨ B=, it is =Or.elim h=; from =h : ¬(A ∧ B)=, a case
-  on =A=: if =A= holds, =¬B= does.
+  sides, each a function of its parts. From =h : A ∨ B=, it is =Or.elim h=,
+  with one case for =A= and one for =B=.
 - A branch closes on a literal and its opposite, =hp : p= and =hn : ¬p=:
   =absurd hp hn= proves anything, here =False=.
 
-Peirce's law, printed from the [[file:tableaux.org][tableau]]:
+The other rules need a line or two of classical reasoning each. Rather
+than print it at every use, the certificate opens with one lemma per rule,
+proved once, and applies them:
+
+#+SNIPPET: :file lib/lean/Tab.lean :title "Tableau rules"
+
+=Tab.imp= is the β-rule of an implication: from =A → B=, a side for =¬A=
+and a side for =B=, and =False= when both sides give it. Peirce's law,
+printed from the [[file:tableaux.org][tableau]]:
 
 #+begin_src lean
 theorem peirce (p q : Prop) : ((p → q) → p) → p :=
   Classical.byContradiction fun h₀ =>
-  have h₁ : (p → q) → p := Classical.byContradiction fun n' => h₀ fun a' => absurd a' n'
-  have h₂ : ¬p := fun b' => h₀ fun _ => b'
-  Classical.byCases
-    (fun a' : p → q =>
-      have h₆ : p := h₁ a'
-      absurd h₆ h₂)
-    (fun h₃ : ¬(p → q) =>
-      have h₄ : p := Classical.byContradiction fun n' => h₃ fun a' => absurd a' n'
-      have h₅ : ¬q := fun b' => h₃ fun _ => b'
+  have h₁ : (p → q) → p := Tab.nimp₁ h₀
+  have h₂ : ¬p := Tab.nimp₂ h₀
+  Tab.imp h₁
+    (fun (h₃ : ¬(p → q)) =>
+      have h₄ : p := Tab.nimp₁ h₃
+      have h₅ : ¬q := Tab.nimp₂ h₃
       absurd h₄ h₂)
+    (fun (h₆ : p) => absurd h₆ h₂)
 #+end_src
 
 The root =h₀= is the negated implication, an α-rule: it gives =h₁=, the
 premise, and =h₂=, the negated conclusion. =h₁= is an implication, a
-β-rule: either its premise holds, and then so does its conclusion =h₆=, or
-it fails, =h₃=, an α-rule again, whose first part is =h₄=. Both sides close
-on =p= against =h₂=. The hypotheses are numbered in the order the search
-met them, which is why =h₆= comes last; =h₅= is a part the search added
-and did not need.
+β-rule: either its premise fails, =h₃=, an α-rule again, whose first part
+is =h₄=, or its conclusion =h₆= holds. Both sides close on =p= against
+=h₂=. The hypotheses are numbered in the order the search met them; =h₅=
+is a part the search added and did not need.
 
 The proof is classical, as it must be: Peirce's law has no intuitionistic
 proof. =Classical.byContradiction= turns the closed tableau of $\neg F$
-into a proof of $F$, and recovers =A= from =¬¬A= and from =¬(A → B)=.
-=Classical.byCases= splits on a proposition, where the tableau splits a
-negated conjunction, an implication or an equivalence.
+into a proof of $F$, and recovers =A= from =¬¬A= and from =¬(A → B)=, in
+=Tab.nn= and =Tab.nimp₁=. =Classical.byCases= splits on a proposition,
+where the tableau splits an equivalence, in =Tab.iff= and =Tab.niff=.
 
 We print terms rather than tactic scripts. A term is the proof tree
 itself, a =have= per node and a =fun= per case, and the kernel checks it
@@ -482,10 +487,13 @@ valuation and the definitions:
 
 #+SNIPPET: :file lib/lean.rs :title "Theorem"
 
-The α-rules of the tableau translate one by one, each part a term built
-from the hypothesis it expands:
+The α-rules of the tableau translate one by one, each part a rule lemma
+applied to the hypothesis it expands, and each β-rule is a rule lemma
+applied to its hypothesis, then to its two sides:
 
 #+SNIPPET: :file lib/lean/tableau.rs :title "Alpha rules as terms"
+
+#+SNIPPET: :file lib/lean/tableau.rs :title "Splits as terms"
 
 The printer trusts the certificate: it does not check that a part is the
 part of its rule, or that a closed branch holds an atom and its negation.
