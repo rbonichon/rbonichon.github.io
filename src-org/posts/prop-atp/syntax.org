@@ -242,11 +242,11 @@ skips the checks of the constructors.
 ** Property-based tests with =proptest=
 
     The round trip is a /property/: it must hold for every formula.
-    [[https://docs.rs/proptest][=proptest=]] checks it on randomly generated
+    [[https://proptest-rs.github.io/proptest/][=proptest=]] checks it on randomly generated
     formulas. The idea comes from Haskell's QuickCheck, described by Claessen
     and Hughes in
     [[https://doi.org/10.1145/351240.351266][/QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs/]]
-    (ICFP 2000); [[https://proptest-rs.github.io/proptest/][the proptest book]] shows how it looks in Rust.
+    (ICFP 2000).
 
     #+SNIPPET: :file tests/roundtrip.rs :title "Round-trip property" :folded t
 
@@ -262,7 +262,7 @@ skips the checks of the constructors.
    :CUSTOM_ID: test-set
    :END:
 
-    [[https://docs.rs/rstest][rstest]] turns one function into one test per
+    [[https://crates.io/crates/rstest][=rstest=]] turns one function into one test per
     =#[case]=, as =printing_rewrites_the_string= in the "Weak round trip"
     snippet [[*Round trip][above]]. Unlike a loop, each case passes or fails on its own, under
     its own name: =cargo test case_2_implication_nests_to_the_right= runs only
