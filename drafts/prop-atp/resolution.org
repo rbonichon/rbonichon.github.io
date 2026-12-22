@@ -27,7 +27,7 @@ NOTE: what goes in.
 - Measured on the unrestricted loop (other session, release, sat + prove,
   n doublings F::and(f.clone(), f)): n=8 3 995 resolvents, n=16 34 875 in
   71 ms, n=32 291 963 in 2.2 s; each about 8.5 times the one before, so
-  about n^3 (not n^4) for 6n+1 clauses.
+  about n^3 (not n^4) for 6n-2 clauses.
 - Snippets: Clause form, Definitions (lib/clause_form.rs); Definition table
   tests, Clause form property (tests/clause_form.rs); coming with prop-nih:
   Resolution, Given clause, Model construction (lib/resolution.rs),
@@ -502,7 +502,7 @@ families of [[file:tableaux.org::#slow-and-lazy][part 4]] and on $p$ doubled $n$
 
 A dash marks a run left out: eight pairs already take unrestricted
 resolution well over ten seconds, where ordered resolution answers sixteen
-in half a millisecond.
+in 167 µs.
 
 Unrestricted resolution copes with the contradiction and excluded middle,
 and drowns on the contingent families, pairs and equivalences. There, =sat=

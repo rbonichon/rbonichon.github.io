@@ -42,7 +42,7 @@ can help at all.
   `just sudoku` with timeouts. Counts pinned by tests: 4x4 164 constraints,
   64 atoms, clause form 1 354 / 515; 9x9 3 272 / 729, clause form 26 338 /
   9 508. Sat only, release: 4x4 truth table, tableau, ordered resolution,
-  DP > 60 s; DPLL 0.020 s; memoised BDD 2.1 s. 9x9: all > 120 s (DPLL
+  DP > 60 s; DPLL 0.020 s; memoized BDD 2.1 s. 9x9: all > 120 s (DPLL
   > 900 s earlier). DP took 27 s on the old four-solution grid, > 60 s on
   this one.
 - Counts by hand: 4x4 minimal encoding 16 + 96 + 48 = 160 clauses, plus 4
@@ -198,11 +198,11 @@ answers =sat= only, in a release build:
 | ordered resolution | > 1 min |
 | Davis–Putnam       | > 1 min |
 | DPLL               | 20 ms   |
-| memoised BDD       | 2.1 s   |
+| memoized BDD       | 2.1 s   |
 
 Sixty-four atoms already put the truth table out of the race: $2^{64}$ rows
 are the 585 years of [[file:truth-tables.org][part 2]]. DPLL solves the grid in 20 ms, and the
-memoised BDD of [[file:bdd.org][part 7]] in two seconds. Nothing else finishes within a
+memoized BDD of [[file:bdd.org][part 7]] in two seconds. Nothing else finishes within a
 minute, on sixteen cells.
 
 ** A real grid: 9×9
@@ -235,7 +235,7 @@ Now 3 272 clauses over 729 atoms, and two minutes per prover:
 | ordered resolution | > 2 min                       |
 | Davis–Putnam       | > 2 min                       |
 | DPLL               | > 2 min, and > 15 min alone   |
-| memoised BDD       | > 2 min                       |
+| memoized BDD       | > 2 min                       |
 
 No prover solves it. DPLL, the best of the $4 \times 4$,
 was left running for fifteen minutes and had not finished either. A
@@ -294,7 +294,7 @@ a minute.
 
 ** Binary decision diagrams
 
-The memoised BDD solves the $4 \times 4$ grid, in two seconds. It is the
+The memoized BDD solves the $4 \times 4$ grid, in two seconds. It is the
 only prover here that skips the clause form: it builds the diagram of the
 formula as written, one constraint at a time, and the final
 diagram is small: the grid has a single solution, so the diagram is a

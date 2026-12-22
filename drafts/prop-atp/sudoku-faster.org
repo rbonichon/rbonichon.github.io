@@ -11,7 +11,7 @@ NOTE: what goes in. Tickets labelled post-10, one per technique:
 prop-7t7 DPLL, prop-nw1 clause form, prop-xhs Davis-Putnam, prop-jvj
 tableaux, prop-url resolution, prop-d5t BDDs.
 
-- Part 9 ran every prover unchanged on Sudoku; only DPLL and the memoised
+- Part 9 ran every prover unchanged on Sudoku; only DPLL and the memoized
   BDD solved anything, a 4x4. This part asks, technique by technique, what
   would have to change, and whether anything can help at all.
 - Spike (spike/fast-dpll, bfef4f3, 2026-12-21), see prop-7t7 notes: 4x4
@@ -56,7 +56,7 @@ tableaux, prop-url resolution, prop-d5t BDDs.
   - Ordered resolution, clauses kept: 4x4 extended sat 93 ms (24 399
     resolvents); 4x4 uniqueness, extended 95 ms (24 751), minimal 8.2 ms
     (3 270); easy uniqueness, extended > 120 s.
-  - Memoised BDD, atoms by name (cell by cell): 4x4 as written 3.6 s
+  - Memoized BDD, atoms by name (cell by cell): 4x4 as written 3.6 s
     (part 9: 2.1 s, quiet machine), extended 5.0 s; in turn 4.6 ms (8 934
     nodes built, largest 362), extended 9.5 ms. Easy 9x9 in turn 8.6 s
     (10 459 251 nodes built, largest 50 696; 7.3 s without measuring the
@@ -102,7 +102,7 @@ TODO: the branch is local until part 10 is pushed.
 
 * What part 9 left
 
-Only DPLL and the memoised BDD solved anything: the 4×4 grid, in 20 ms
+Only DPLL and the memoized BDD solved anything: the 4×4 grid, in 20 ms
 and 2.1 s. On the easy 9×9 of
 Project Euler's [[https://projecteuler.net/problem=96][problem 96]], every prover ran out of time, DPLL after fifteen minutes.
 Part 9 named a cause for each failure:
@@ -132,7 +132,7 @@ of a SAT solver since the late 1990s.
 The Sudoku formula is a conjunction of clauses already. Passing it through
 the clause form names every subformula and multiplies the atoms by
 thirteen, for nothing. The first change is a clause form that keeps the
-clauses a formula has. It follows the optimisations of Harrison's §2.8:
+clauses a formula has. It follows the optimizations of Harrison's §2.8:
 read the formula as a conjunction, each conjunct as a disjunction, and name
 only the disjuncts that are not literals. A formula in conjunctive normal
 form comes out unchanged, with no fresh atom:
@@ -392,7 +392,7 @@ Two orders matter, as [[file:bdd.org][part 7]] showed: the order of the atoms, a
 which the constraints are conjoined. The atoms are ordered by name, which
 already keeps each cell's nine atoms together, cell by cell and row by row.
 The constraints are another matter. Part 9's formula joins them as a
-balanced tree, so the memoised BDD conjoined halves of the grid that had
+balanced tree, so the memoized BDD conjoined halves of the grid that had
 nothing in common, each with many solutions of its own. A new option
 conjoins them one at a time instead, each with the BDD of those before it:
 
@@ -404,7 +404,7 @@ constraints follow in the order of the atoms, each as soon as the order
 has reached the last atom it mentions, so that a row is finished while its
 cells are the latest atoms.
 
-On the 4×4 grid the memoised BDD goes from 3.6 s to 4.6 ms. The largest
+On the 4×4 grid the memoized BDD goes from part 9's 2.1 s to 4.6 ms. The largest
 BDD on the way has 362 nodes, and the build makes 8 934 in all. The easy
 9×9 grid, which part 9's BDD could not finish, now comes out in 8.6 s;
 its largest intermediate BDD has 50 696 nodes, and the build makes 10
@@ -440,7 +440,7 @@ gives every run two minutes.
 | Davis–Putnam       | > 1 min     | > 2 min          | 0.77 ms      | 0.11 s            | > 2 min          |
 | DPLL, part 6       | 20 ms       | > 15 min         | 1.1 ms       | 0.10 s            | 29 s             |
 | fast DPLL          | —           | —                | 0.67 ms      | 19 ms             | 19 ms            |
-| memoised BDD       | 2.1 s       | > 2 min          | 4.6 ms       | 8.6 s             | > 2 min          |
+| memoized BDD       | 2.1 s       | > 2 min          | 4.6 ms       | 8.6 s             | > 2 min          |
 
 The truth table was not run again: $2^{64}$ rows on the smallest grid. The
 clause-based provers use the clauses as they are, with the extended
@@ -480,6 +480,8 @@ clause form throws away.
 
 * References
 
+- John Harrison, [[https://doi.org/10.1017/CBO9780511576430][/Handbook of Practical Logic and Automated Reasoning/]], Cambridge University Press, 2009. Section 2.8 for the clause form that keeps a formula's clauses.
+- Niklas Eén and Armin Biere, [[https://doi.org/10.1007/11499107_5][/Effective Preprocessing in SAT Through Variable and Clause Elimination/]], SAT 2005, LNCS 3569, Springer, pp. 61–75. SatELite: Davis–Putnam's elimination, bounded, as preprocessing.
 - Inês Lynce and Joël Ouaknine, [[http://sat.inesc-id.pt/~ines/publications/aimath06.pdf][/Sudoku as a SAT Problem/]], AIMATH 2006. The minimal and extended encodings, and how far unit propagation alone goes.
 - Matthew W. Moskewicz, Conor F. Madigan, Ying Zhao, Lintao Zhang and Sharad Malik, [[https://doi.org/10.1145/378239.379017][/Chaff: Engineering an Efficient SAT Solver/]], DAC 2001, pp. 530–535. Watched literals.
 - Niklas Eén and Niklas Sörensson, [[https://doi.org/10.1007/978-3-540-24605-3_37][/An Extensible SAT-solver/]], SAT 2003, LNCS 2919, Springer, 2004, pp. 502–518. MiniSat: a small solver worth reading.

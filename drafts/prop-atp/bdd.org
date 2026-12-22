@@ -18,7 +18,7 @@ NOTE: what goes in.
   tautology = the True node, satisfiable = not the False node, equivalence =
   pointer equality. A satisfying valuation is any path to True.
 - Building them: the unique table (hash-consing) and the apply / ite
-  operation with memoisation, for not, and, or.
+  operation with memoization, for not, and, or.
 - Variable order matters: same formula, linear vs exponential BDD
   (classic example: (x1 ∧ y1) ∨ (x2 ∧ y2) ∨ … with interleaved vs separated
   orders).
@@ -33,17 +33,17 @@ NOTE: what goes in.
 Decided (Richard, 2026-12-21).
 
 - Story as in parts 4-6: apply with the unique table only first, then the
-  computed table (memoised apply) as the fix.
+  computed table (memoized apply) as the fix.
 - Nodes: an arena, Vec indexed by a NodeId(u32) newtype, False/True at 0/1.
   Unique table: map (atom, low, high) -> NodeId. No Rc.
 - Order: atoms sorted by name by default, plus a constructor taking an
   explicit order. The (x1 ∧ y1) ∨ … ∨ (xn ∧ yn) example, interleaved vs
   separated, with node counts pinned in tests and benched.
-- Complement edges: text only here; any code goes to part 13
+- Complement edges: text only here; the code is part 14
   (prop-qlp).
 - Benched next to DPLL on every family and on the seeded random 3-CNF; the
   prover exposes a node count.
-- The unique table is hash consing on decision nodes: part 11 generalises it
+- The unique table is hash consing on decision nodes: part 11 generalizes it
   to formulas. Say it at the end, pointing ahead to part 11; part 8 is
   the shootout, parts 9 and 10 the Sudoku.
 - Stålmarck's method: a remark in the post, no ticket, no code. Material,
@@ -61,7 +61,7 @@ Decided (Richard, 2026-12-21).
     say no more than that about the patent;
   - Harrison: "for non-tautologies, DPLL seems more effective". No model
     comes out naturally, unlike every Prover of the series.
-- Measured 2026-12-21 on bbcaca7 (prop-h43, unmemoised Bdd, sorted
+- Measured 2026-12-21 on bbcaca7 (prop-h43, unmemoized Bdd, sorted
   order), release, applications per question (sat = prove on every
   family), nodes built in all:
   | family          | n=4 | 8     | 12      | 16        | nodes at 16 |
@@ -73,30 +73,30 @@ Decided (Richard, 2026-12-21).
   pairs 117 ms, the rest under 0.1 ms.
   - Excluded middle 7n - 1, contradiction 12n + 6: linear.
   - Equivalences: applications x16 per 4 atoms (2^n), the final BDD only
-    2n - 1 tests: apply redoes work. The case for memoising (prop-8ow).
+    2n - 1 tests: apply redoes work. The case for memoizing (prop-8ow).
   - Pairs: sorted by name puts every q before every r, the separated
     order; nodes grow x12-17 per 4 atoms. The case for ordering (prop-yaq).
   - "nodes" counts every test built, intermediate ones included.
 - The fixes, checked 2026-12-21 on 1efc32e:
-  - computed table (bc413c3, prop-8ow, MemoisedBdd, bench "memoised bdd"):
-    equivalences sat + prove at 4/8/12/16, memoised 66 / 266 / 594 / 794
+  - computed table (bc413c3, prop-8ow, MemoisedBdd, bench "memoized bdd"):
+    equivalences sat + prove at 4/8/12/16, memoized 66 / 266 / 594 / 794
     against forgetful 106 / 2 018 / 32 730 / 524 242, same nodes. Pairs at
     16: 792 270 against 6.3 M, 264 702 tests either way (the order, not
-    the memo). 64 doublings: 258 against 762. The memoised curve bends at
+    the memo). 64 doublings: 258 against 762. The memoized curve bends at
     16 because names sort p10 before p2: a footnote, or name atoms p01?
   - variable order (1efc32e, prop-yaq, MemoisedBdd::try_with_order, typed
     OrderError, size()): (x1 ∧ y1) ∨ … ∨ (xn ∧ yn) has 2n tests
     interleaved, 2^(n+1) − 2 separated: 8/30, 16/510, 24/8 190, 32/131 070
     at 4/8/12/16. Bench group "variable ordering": 0.1 ms against 127 ms
     at 16.
-  - New snippets: The computed table (lib/bdd/memoised.rs), Memoised
+  - New snippets: The computed table (lib/bdd/memoized.rs), Memoized
     against forgetful, Chosen order (lib/bdd/order.rs), Variable ordering
     (tests/bdd.rs).
 - Snippets (lib/bdd.rs): Nodes in an arena; Logical operations (Operation,
   negation as Iff with the false leaf); The unique table (make); Apply
   (iterative, Step/Frame stack, plus expand: recursion overflowed at about
   4 000 atoms, worth a sentence); Canonicity (a proptest). lib/bdd/
-  unmemoised.rs: The Prover instance. tests/bdd.rs: BDD on the set, BDD
+  unmemoized.rs: The Prover instance. tests/bdd.rs: BDD on the set, BDD
   against the truth table. The Memo trait (recall/remember) is where the
   computed table plugs in.
 
@@ -106,7 +106,7 @@ Open questions.
 
 Harrison (Handbook, from memory, check numbers).
 
-- §2.11: BDDs, with the unique table and the computed table (memoised
+- §2.11: BDDs, with the unique table and the computed table (memoized
   apply), and the effect of variable ordering. §2.10 Stålmarck just before.
 #+end_comment
 
@@ -322,14 +322,14 @@ considerable performance cost." The cost, on the equivalences:
 | Equivalences, $n$       |   4 |     8 |     12 |      16 |
 |-------------------------+-----+-------+--------+---------|
 | applications, forgetful | 106 | 2 018 | 32 730 | 524 242 |
-| applications, memoised  |  66 |   266 |    594 |     794 |
+| applications, memoized  |  66 |   266 |    594 |     794 |
 
-The memoised counts grow roughly with $n^2$: $n - 1$ calls of apply, each
+The memoized counts grow roughly with $n^2$: $n - 1$ calls of apply, each
 on BDDs of linear size. The 64 doublings drop from 762 to 258.
 The graphs built are the same, node for node; a property test checks it.
 
 #+begin_comment
-The memoised curve bends at 16 because names sort p10 before p2, so the
+The memoized curve bends at 16 because names sort p10 before p2, so the
 order is not the formula's. Footnote, or rename the atoms p01, p02?
 #+end_comment
 
@@ -360,7 +360,7 @@ once, before using it:
 Ordering by name is not innocent. The pairs family, $(q_1 \lor r_1) \land
 \dots \land (q_n \lor r_n)$, has the same shape as the example, and its
 names sort every $q$ before every $r$: the separated order. At 16 pairs,
-its BDD has 264 702 tests, memoised or not. The lazy tableau of part 4
+its BDD has 264 702 tests, memoized or not. The lazy tableau of part 4
 needs 33 expansions.
 
 There is no cheap way to find the best order. Harrison notes that "there is
@@ -371,7 +371,7 @@ among them, have exponential BDDs whatever the order (Bryant 1986).
 Real BDD packages also use /complement edges/: an edge may say "the
 negation of this node", so a function and its negation share one graph,
 and negation costs nothing. Canonicity then needs a convention on which
-edges may be negated. We leave them out.
+edges may be negated. We leave them out here; [[file:complement-edges.org][part 14]] puts them in.
 
 * Running the provers
 
@@ -379,7 +379,7 @@ Both BDD provers count their applications and the tests they build, on
 both questions:
 
 #+attr_html: :class syntax-table
-| Family          | $n$ | Forgetful | Memoised |   Tests |
+| Family          | $n$ | Forgetful | Memoized |   Tests |
 |-----------------+-----+-----------+----------+---------|
 | pairs           |   4 |       422 |      258 |      90 |
 |                 |   8 |    12 374 |    3 682 |   1 530 |
@@ -398,7 +398,7 @@ equivalences need the computed table. The pairs need a better order, which
 no table provides.
 
 #+begin_comment
-TODO: Criterion medians (memoised bdd, bdd, variable ordering group) and a
+TODO: Criterion medians (memoized bdd, bdd, variable ordering group) and a
 chart, once prop-lr3 lands; the shootout of part 8 compares everything.
 #+end_comment
 
@@ -414,7 +414,7 @@ are hardest. The benchmark builds one of each size from a fixed seed:
 Median times for both questions, on the same laptop as before:
 
 #+attr_html: :class syntax-table
-| Atoms | Memoised BDD |    DPLL |
+| Atoms | Memoized BDD |    DPLL |
 |-------+--------------+---------|
 |     8 |      0.15 ms |  1.8 ms |
 |    16 |       1.2 ms |  7.7 ms |

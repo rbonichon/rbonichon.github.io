@@ -36,7 +36,7 @@ of the =prop= repository.
 
 A normal form is a restricted shape such that every formula has an
 equivalent formula of that shape. Each shape here is also what some
-rewriting rules reach when applied until none applies, the sense of
+rewriting rules reach when applied until none applies, in the sense of
 [[https://en.wikipedia.org/wiki/Normal_form_(abstract_rewriting)][abstract rewriting]]. These forms are not unique. One formula has many
 equivalent DNFs and CNFs.
 

@@ -120,7 +120,7 @@
 		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >BDD</tspan></text>
 	</g>
 	<g transform="translate(752.71,111.27)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="start">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >memoised BDD</tspan></text>
+		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >memoized BDD</tspan></text>
 	</g>
 	<g transform="translate(752.71,388.56)" stroke="none" fill="rgb(17,17,17)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="start">
 		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >lazy tableau</tspan></text>

@@ -14,7 +14,7 @@ NOTE: what goes in. Ticket prop-kbv (label post-11).
   up first. Equal formulas are then the same object: equality and hashing
   in constant time, and a formula is a DAG, not a tree.
 - The BDD unique table of part 7 is hash consing on decision nodes; this
-  part generalises it to formulas. The AtomId of part 5 is hash consing at
+  part generalizes it to formulas. The AtomId of part 5 is hash consing at
   the leaves already (interning names). Say so: the reader has met it twice.
 - The name: Lisp's cons, Ershov (1958) for the idea. Reference:
   Filliâtre and Conchon, Type-safe modular hash-consing (ML Workshop 2006).
@@ -32,7 +32,7 @@ Where it helps, prover by prover. Each claim to measure before writing it.
   on every formula with repeated subformulas, and no deep structural
   comparison to find them. Measure the doubled family's clause count.
 - Normal forms (part 3): NNF, simplification, the distributive CNF/DNF as
-  memoised functions keyed by id: a shared subformula is transformed once.
+  memoized functions keyed by id: a shared subformula is transformed once.
   Cache the negation of each node.
 - Tableaux (part 4): a signed formula is (sign, id). Closure is a lookup of
   (opposite sign, id) in a hash set; a formula already on the branch is not
@@ -172,7 +172,7 @@ the name: "The name hash-consing comes from Lisp: the only allocating
 function is =cons= and sharing is traditionally realized using a hash
 table". They trace the idea to Ershov's
 [[https://doi.org/10.1145/368892.368907][/On programming of arithmetic operations/]] (1958) and to Goto's work on
-Lisp (1974), and their paper, [[https://doi.org/10.1145/1159876.1159880][/Type-Safe Modular Hash-Consing/]] (ML
+Lisp (1974), and their paper, [[https://doi.org/10.1145/1159876.1159880][/Type-safe modular hash-consing/]] (ML
 Workshop 2006), is the reference for doing it well in a typed language.
 
 The series has met it twice already. The =AtomId= of [[file:resolution.org][part 5]] numbers atom
@@ -294,7 +294,7 @@ AI 9 HX 370), with both questions asked, conversion included: "by id"
 includes building the table. The tests pin most counts quoted here; the
 others come from a program run on the same code.
 
-** Normal forms, memoised
+** Normal forms, memoized
 
 The NNF of [[file:normal-forms.org][part 3]] already shares the copies it makes: the rules for
 $\Leftrightarrow$ use each operand twice, and both uses point to one
@@ -451,7 +451,7 @@ at most at the largest sizes, up to 17 percent at the smallest.
 
 So DPLL itself has little to gain: the gain is in its input. Clause
 learning (CDCL) is where a solver would meet the same clause many times
-and want to recognise it, and it is beyond this series.
+and want to recognize it, and it is beyond this series.
 
 * What it costs
 
@@ -470,8 +470,8 @@ order of the ids an order on subformulas, operands first.
 Building costs a hash lookup per node. Filliâtre and Conchon measured
 that too: on their λ-calculus benchmark, hash consing alone made the
 program over twice as slow while using less than a third of the memory,
-and only with memoisation keyed by the unique tags did it win, by more
-than ten times over the memoised version without hash consing. The numbers
+and only with memoization keyed by the unique tags did it win, by more
+than ten times over the memoized version without hash consing. The numbers
 above say the same. On formulas without repeats, every procedure here is
 slower by id, from a few percent for DPLL at the largest sizes to four
 times for the tableau (4.2 µs against 17.8 µs on the contradiction family

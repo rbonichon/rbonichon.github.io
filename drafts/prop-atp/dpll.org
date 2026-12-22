@@ -76,7 +76,7 @@ Harrison (Handbook, checked against ~/books/logic-fm on 2026-12-21).
   rule for eliminating atomic formulas), then DPLL (Davis, Logemann and
   Loveland 1962: rule III replaced by a case split), then iterative DPLL
   with backjumping and clause learning.
-- resolution_blowup: m * n - m - n, the literal minimising it; "simplistic;
+- resolution_blowup: m * n - m - n, the literal minimizing it; "simplistic;
   much more sophisticated heuristics are possible". The code's
   (p-1)(n-1) is the same up to a constant.
 - Following him: end at "DPLL + learning", enough to point at CDCL without
@@ -138,7 +138,7 @@ says the resolvents follow from the clauses. Conversely, a model of the
 resolvents extends to the removed clauses by a choice of $p$, which the
 section on models below makes precise. Afterwards no clause mentions $p$.
 
-This is the "removes atoms largest first" of [[file:resolution.org][ordered resolution]], taken to
+This is how [[file:resolution.org][ordered resolution]] removes atoms, largest first, taken to
 its end. Ordered resolution keeps the parents of each resolvent, and so
 does unrestricted saturation. Davis–Putnam throws them away: each
 elimination removes an atom for good, where saturation only ever adds
@@ -169,7 +169,7 @@ and reads it back from the last step to the first:
   from, one that holds it positive, would then be false under the atoms set
   after it. Then it is true.
 
-True then satisfies every removed clause. The positive ones hold, and each
+The model then satisfies every removed clause. The positive ones hold, and each
 negative one, $D \lor \neg p$, was resolved with the clause $C \lor p$ that
 forced $p$, whose $C$ is false. Their resolvent $C \lor D$ was kept, and is
 true, so $D$ is true. When that resolvent was a tautology, dropped rather
@@ -339,7 +339,7 @@ and $p$ is in four of them, the most. DPLL splits on it:
 
 With $p$ true, $q$ and $\neg q$ are both units, and making either true
 empties the other. The eight rows of the truth table where $p$ is true go
-after one unit. With $p$ false, three units in a row leave no clause. One
+after one unit. With $p$ false, two units in a row leave no clause. One
 split decides the clauses, and the model is $p$ false, $r$ and $s$ true.
 $q$ is in no clause left, and can take either value.
 

@@ -149,7 +149,7 @@ NOTE: what went in, and where the numbers come from.
   Checking in CakeML" (and its STTT version, 10.1007/s10009-022-00690-y).
 #+end_comment
 
-This is the twelfth and last part of a blog series about automated theorem
+This is the twelfth part of a blog series about automated theorem
 proving for propositional logic. The previous instalments covered
 [[file:syntax.org][syntax]], [[file:truth-tables.org][truth tables and satisfiability]], [[file:normal-forms.org][normal forms]], [[file:tableaux.org][tableaux]], [[file:resolution.org][resolution]],
 [[file:dpll.org][DPLL]], [[file:bdd.org][binary decision diagrams]], a [[file:shootout.org][shootout]], [[file:sudoku.org][Sudoku]], [[file:sudoku-faster.org][twice]], and [[file:hash-consing.org][hash
@@ -421,7 +421,7 @@ the certificate and calls =check=, and its correctness theorem rests on
 instead of calling the solver, and =bv_decide?= suggests that call, to
 cache the certificate.
 
-The difference with our certificates is where the evaluation happens.
+The difference from our certificates is where the evaluation happens.
 The documentation of =bv_decide= notes that it trusts the code generator
 and adds an axiom asserting the result: =check= runs as compiled code, not
 in the kernel. On four pigeons in three holes, stated over twelve

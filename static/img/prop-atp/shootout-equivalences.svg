@@ -105,7 +105,7 @@
 		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >DPLL</tspan></text>
 	</g>
 	<g transform="translate(752.71,302.62)" stroke="none" fill="rgb(138,138,138)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="start">
-		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >memoised BDD</tspan></text>
+		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >memoized BDD</tspan></text>
 	</g>
 	<g transform="translate(752.71,278.06)" stroke="none" fill="rgb(138,138,138)" font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="17.00"  text-anchor="start">
 		<text><tspan font-family="et-book, Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif" >ordered resolution</tspan></text>

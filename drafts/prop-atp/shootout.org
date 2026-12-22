@@ -29,7 +29,7 @@ prop backlog, label post-8.
   - "pigeonhole", n + 1 pigeons in n holes, n = 2 to 7, unsatisfiable. Caps:
     tableaux 3; unrestricted resolution never (3.2 s at 2); ordered
     resolution 2; davis-putnam 4; bdd 5; truth table 3 (atom limit); DNF
-    tableau refuses past 2. DPLL and memoised BDD at every size: 0.24 s and
+    tableau refuses past 2. DPLL and memoized BDD at every size: 0.24 s and
     72 ms at 7. Snippet "Pigeonhole" (benches/provers.rs). Fits Haken,
     The intractability of resolution (1985),
     https://doi.org/10.1016/0304-3975(85)90144-6 (checked): both
@@ -37,7 +37,7 @@ prop backlog, label post-8.
   - "random 3-cnf", 8 / 16 / 24 / 32 atoms, every prover now. Caps:
     tableaux 8; both resolutions never (over 10 s at 8); davis-putnam 8;
     bdd 24; truth table 16 atoms; DNF tableau refuses every size. Part 7's
-    numbers: memoised BDD wins up to about 28 atoms, DPLL beyond.
+    numbers: memoized BDD wins up to about 28 atoms, DPLL beyond.
 - The "BDDs against DPLL" snippet is gone on this branch (random 3-CNF is a
   family now); bdd.org pins part-7-bdd and keeps it.
 - Teaser line for parts 9 and 10: the short Sudoku story drafted
@@ -111,7 +111,7 @@ TODO: the branch is local until part 8 is pushed.
 | Davis–Putnam         | [[file:dpll.org][6]]    | resolvents                 |
 | DPLL                 | [[file:dpll.org][6]]    | splits                     |
 | BDD                  | [[file:bdd.org][7]]    | applications               |
-| memoised BDD         | [[file:bdd.org][7]]    | applications               |
+| memoized BDD         | [[file:bdd.org][7]]    | applications               |
 
 Each measures its work in its own unit, and the units do not compare: an
 expansion, a resolvent and a split are different steps. Time is the one
@@ -155,7 +155,7 @@ black, the others grey. A line stops where its prover was not run further.
 The contingent family of [[file:tableaux.org::#slow-and-lazy][part 4]], $(q_1 \lor r_1) \land \dots$. The lazy
 tableau finds an open branch at once: 16 µs at sixteen pairs. Unrestricted
 resolution stops at four. The BDDs pay for sorting every $q$ before every
-$r$, the bad order of [[file:bdd.org][part 7]]: 84 ms memoised, 120 ms without the table.
+$r$, the bad order of [[file:bdd.org][part 7]]: 84 ms memoized, 120 ms without the table.
 
 #+begin_export html
 <figure><img src="/img/prop-atp/shootout-pairs.svg" alt="Median time against the number of pairs, for every prover" /></figure>
@@ -211,12 +211,12 @@ milliseconds: their clause form names each node once.
 
 Resolution's nemesis. Armin Haken proved in 1985 that any
 resolution refutation of the pigeonhole formulas is exponentially long, in
-[[https://doi.org/10.1016/0304-3975(85)90144-6][/The Intractability of Resolution/]]. The benchmark agrees: unrestricted
+[[https://doi.org/10.1016/0304-3975(85)90144-6][/The intractability of resolution/]]. The benchmark agrees: unrestricted
 resolution does not finish two holes within a second, ordered resolution
 stops at two, Davis–Putnam at four. DPLL goes further, to seven holes in
 240 ms, but it is not exempt: without learning, a DPLL search is a
 resolution refutation in disguise, and Haken's bound applies to it too. It
-just takes longer to bite. The memoised BDD does best, 38.5 ms at seven.
+just takes longer to bite. The memoized BDD does best, 38.5 ms at seven.
 
 #+begin_export html
 <figure><img src="/img/prop-atp/shootout-pigeonhole.svg" alt="Median time against the number of holes, for every prover" /></figure>
@@ -235,7 +235,7 @@ not resolution".
 The hard instances of [[file:dpll.org][part 6]]. Both resolution provers give up below the
 smallest size, eight atoms; Davis–Putnam and the lazy tableau stop at eight, at 29 ms and
 593 ms. At eight atoms the truth table, with 256 rows, beats everyone:
-15 µs. The memoised BDD then leads up to 24 atoms, and DPLL takes over by
+15 µs. The memoized BDD then leads up to 24 atoms, and DPLL takes over by
 32, at 37 ms against 193 ms, as [[file:bdd.org][part 7]] showed.
 
 #+begin_export html
@@ -260,7 +260,7 @@ discusses; the grey ones are the rest of the field.
 - The *truth table* wins when an answer sits in its first rows: on
   equivalences, and on the smallest random 3-CNF. It loses everywhere it
   must read every row.
-- The *memoised BDD* wins pigeonhole outright, and random 3-CNF up to 24
+- The *memoized BDD* wins pigeonhole outright, and random 3-CNF up to 24
   atoms. It stays close behind on equivalences and doubled formulas, where
   the BDD is small, and loses badly when the order is wrong (pairs) or the
   intermediate BDDs blow up (large random 3-CNF).

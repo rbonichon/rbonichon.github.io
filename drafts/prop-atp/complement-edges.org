@@ -10,9 +10,9 @@
 NOTE: what went in, and where the numbers come from.
 
 Code: ~/code/prop, branch part-14-complement-edges (aebff8d), from
-extras-optimisations. Written on 94faeb7 (part 13 before parts 9-12 were
-merged in), then extras-optimisations at d069731 (part-12-lean merged)
-merged into it: aebff8d. Conflicts in lib/bdd.rs and lib/bdd/memoised.rs
+extras-optimizations. Written on 94faeb7 (part 13 before parts 9-12 were
+merged in), then extras-optimizations at d069731 (part-12-lean merged)
+merged into it: aebff8d. Conflicts in lib/bdd.rs and lib/bdd/memoized.rs
 only (build_in_turn of part 10 moved to edges). just check passes on
 aebff8d (166 lib tests, 607 tests in all). Ticket prop-r0t (post-14).
 Two commits, measured apart on 94faeb7:
@@ -38,9 +38,9 @@ every commit ran twice, one after the other, never in parallel:
 Times are Criterion's estimates (slope, else mean) from
 target/criterion/<id>/<baseline>/estimates.json; factor = old / new.
 Round 2 against round 1, geomean (min, max) over the 65 ids: part 13
-1.02 (0.94, 1.43: round 1's pairs/memoised bdd/16 was 100 ms, std dev
+1.02 (0.94, 1.43: round 1's pairs/memoized bdd/16 was 100 ms, std dev
 32 ms, 56.8 ms in round 2); shortcuts 0.96 (0.46, 1.04: round 2 slow on
-pigeonhole/memoised bdd/5-7 and random 3-cnf/memoised bdd/24, a burst of
+pigeonhole/memoized bdd/5-7 and random 3-cnf/memoized bdd/24, a burst of
 load); complement 0.995 (0.93, 1.05). Round 2 of part 13 also overlapped
 a 30 s compile of mine (a scratch crate), around its 17th-30th ids.
 Hence the min of the two rounds per id.
@@ -170,8 +170,8 @@ Counts, complement edges (f4a6f68):
 Chain p00 <=> ... <=> p<n-1>, names zero-padded so that the order by
 name is the formula's, sat only (scratch crate chain-*, same method):
   n:            2  3  4   5   6   8    10    12     16
-  94faeb7 Bdd:  7 22 53 116 243 1009 4079 16365 262121; memoised 527 at 16
-  f4a6f68 Bdd:  3 10 25  56 119  501 2035  8177 131053; memoised 255 at 16
+  94faeb7 Bdd:  7 22 53 116 243 1009 4079 16365 262121; memoized 527 at 16
+  f4a6f68 Bdd:  3 10 25  56 119  501 2035  8177 131053; memoized 255 at 16
 
 Times: min over the two rounds of each id (noise only adds time);
 columns part 13, shortcuts, complement edges, then 13/shortcuts,
@@ -180,59 +180,59 @@ shortcuts/complement, 13/complement:
   pairs/bdd/8                                 139 µs   75.2 µs   42.9 µs  sc  1.85x  ce/sc  1.75x  total   3.25x
   pairs/bdd/12                               3.32 ms    955 µs    545 µs  sc  3.48x  ce/sc  1.75x  total   6.10x
   pairs/bdd/16                               91.7 ms   33.3 ms   24.9 ms  sc  2.76x  ce/sc  1.34x  total   3.68x
-  pairs/memoised bdd/4                       5.99 µs      5 µs    4.4 µs  sc  1.20x  ce/sc  1.14x  total   1.36x
-  pairs/memoised bdd/8                       64.7 µs   53.7 µs   41.6 µs  sc  1.21x  ce/sc  1.29x  total   1.56x
-  pairs/memoised bdd/12                      1.76 ms    1.3 ms   1.28 ms  sc  1.35x  ce/sc  1.02x  total   1.37x
-  pairs/memoised bdd/16                      56.8 ms   41.8 ms   38.6 ms  sc  1.36x  ce/sc  1.08x  total   1.47x
+  pairs/memoized bdd/4                       5.99 µs      5 µs    4.4 µs  sc  1.20x  ce/sc  1.14x  total   1.36x
+  pairs/memoized bdd/8                       64.7 µs   53.7 µs   41.6 µs  sc  1.21x  ce/sc  1.29x  total   1.56x
+  pairs/memoized bdd/12                      1.76 ms    1.3 ms   1.28 ms  sc  1.35x  ce/sc  1.02x  total   1.37x
+  pairs/memoized bdd/16                      56.8 ms   41.8 ms   38.6 ms  sc  1.36x  ce/sc  1.08x  total   1.47x
   contradiction/bdd/4                        2.92 µs    2.3 µs   2.12 µs  sc  1.27x  ce/sc  1.09x  total   1.38x
   contradiction/bdd/8                        5.71 µs   4.62 µs   4.34 µs  sc  1.24x  ce/sc  1.06x  total   1.32x
   contradiction/bdd/12                       8.53 µs   6.85 µs   6.57 µs  sc  1.25x  ce/sc  1.04x  total   1.30x
   contradiction/bdd/16                       11.8 µs   9.29 µs   8.93 µs  sc  1.27x  ce/sc  1.04x  total   1.32x
-  contradiction/memoised bdd/4               3.18 µs   2.45 µs   2.34 µs  sc  1.30x  ce/sc  1.05x  total   1.36x
-  contradiction/memoised bdd/8               5.95 µs   4.62 µs    4.4 µs  sc  1.29x  ce/sc  1.05x  total   1.35x
-  contradiction/memoised bdd/12              8.83 µs   6.89 µs   6.59 µs  sc  1.28x  ce/sc  1.05x  total   1.34x
-  contradiction/memoised bdd/16              12.1 µs   9.45 µs   9.27 µs  sc  1.28x  ce/sc  1.02x  total   1.31x
+  contradiction/memoized bdd/4               3.18 µs   2.45 µs   2.34 µs  sc  1.30x  ce/sc  1.05x  total   1.36x
+  contradiction/memoized bdd/8               5.95 µs   4.62 µs    4.4 µs  sc  1.29x  ce/sc  1.05x  total   1.35x
+  contradiction/memoized bdd/12              8.83 µs   6.89 µs   6.59 µs  sc  1.28x  ce/sc  1.05x  total   1.34x
+  contradiction/memoized bdd/16              12.1 µs   9.45 µs   9.27 µs  sc  1.28x  ce/sc  1.02x  total   1.31x
   excluded-middle/bdd/4                      1.72 µs   1.68 µs    981 ns  sc  1.03x  ce/sc  1.71x  total   1.75x
   excluded-middle/bdd/8                      3.64 µs   3.56 µs   2.27 µs  sc  1.02x  ce/sc  1.57x  total   1.61x
   excluded-middle/bdd/12                     5.46 µs   5.29 µs   3.39 µs  sc  1.03x  ce/sc  1.56x  total   1.61x
   excluded-middle/bdd/16                     7.67 µs   7.39 µs   5.01 µs  sc  1.04x  ce/sc  1.47x  total   1.53x
-  excluded-middle/memoised bdd/4             1.83 µs   1.77 µs   1.16 µs  sc  1.03x  ce/sc  1.52x  total   1.57x
-  excluded-middle/memoised bdd/8              3.7 µs   3.42 µs   2.32 µs  sc  1.08x  ce/sc  1.47x  total   1.59x
-  excluded-middle/memoised bdd/12            5.37 µs   4.97 µs   3.28 µs  sc  1.08x  ce/sc  1.51x  total   1.63x
-  excluded-middle/memoised bdd/16            7.53 µs   7.06 µs   4.62 µs  sc  1.07x  ce/sc  1.53x  total   1.63x
+  excluded-middle/memoized bdd/4             1.83 µs   1.77 µs   1.16 µs  sc  1.03x  ce/sc  1.52x  total   1.57x
+  excluded-middle/memoized bdd/8              3.7 µs   3.42 µs   2.32 µs  sc  1.08x  ce/sc  1.47x  total   1.59x
+  excluded-middle/memoized bdd/12            5.37 µs   4.97 µs   3.28 µs  sc  1.08x  ce/sc  1.51x  total   1.63x
+  excluded-middle/memoized bdd/16            7.53 µs   7.06 µs   4.62 µs  sc  1.07x  ce/sc  1.53x  total   1.63x
   equivalences/bdd/4                         2.68 µs   2.38 µs   1.52 µs  sc  1.12x  ce/sc  1.56x  total   1.76x
   equivalences/bdd/8                           23 µs   17.9 µs    8.3 µs  sc  1.28x  ce/sc  2.16x  total   2.77x
   equivalences/bdd/12                         330 µs    149 µs   24.2 µs  sc  2.21x  ce/sc  6.16x  total  13.63x
   equivalences/bdd/16                        5.19 ms   1.88 ms   34.8 µs  sc  2.75x  ce/sc 54.23x  total 149.29x
-  equivalences/memoised bdd/4                2.52 µs   2.28 µs   1.67 µs  sc  1.11x  ce/sc  1.36x  total   1.51x
-  equivalences/memoised bdd/8                6.94 µs   7.01 µs   4.54 µs  sc  0.99x  ce/sc  1.54x  total   1.53x
-  equivalences/memoised bdd/12               13.5 µs   12.2 µs   6.97 µs  sc  1.10x  ce/sc  1.76x  total   1.93x
-  equivalences/memoised bdd/16               18.4 µs     17 µs   9.34 µs  sc  1.08x  ce/sc  1.81x  total   1.97x
+  equivalences/memoized bdd/4                2.52 µs   2.28 µs   1.67 µs  sc  1.11x  ce/sc  1.36x  total   1.51x
+  equivalences/memoized bdd/8                6.94 µs   7.01 µs   4.54 µs  sc  0.99x  ce/sc  1.54x  total   1.53x
+  equivalences/memoized bdd/12               13.5 µs   12.2 µs   6.97 µs  sc  1.10x  ce/sc  1.76x  total   1.93x
+  equivalences/memoized bdd/16               18.4 µs     17 µs   9.34 µs  sc  1.08x  ce/sc  1.81x  total   1.97x
   doubled/bdd/16                              3.7 µs   2.01 µs   2.03 µs  sc  1.84x  ce/sc  0.99x  total   1.82x
   doubled/bdd/32                              7.8 µs    4.3 µs   4.25 µs  sc  1.81x  ce/sc  1.01x  total   1.84x
   doubled/bdd/48                             12.8 µs   7.34 µs   6.99 µs  sc  1.75x  ce/sc  1.05x  total   1.83x
   doubled/bdd/64                               18 µs   10.4 µs   10.4 µs  sc  1.72x  ce/sc  1.01x  total   1.73x
-  doubled/memoised bdd/16                    1.92 µs   1.83 µs   1.83 µs  sc  1.05x  ce/sc  1.00x  total   1.05x
-  doubled/memoised bdd/32                     3.7 µs   3.54 µs   3.44 µs  sc  1.05x  ce/sc  1.03x  total   1.08x
-  doubled/memoised bdd/48                    6.06 µs    5.9 µs   5.58 µs  sc  1.03x  ce/sc  1.06x  total   1.09x
-  doubled/memoised bdd/64                    8.27 µs   8.29 µs   8.21 µs  sc  1.00x  ce/sc  1.01x  total   1.01x
+  doubled/memoized bdd/16                    1.92 µs   1.83 µs   1.83 µs  sc  1.05x  ce/sc  1.00x  total   1.05x
+  doubled/memoized bdd/32                     3.7 µs   3.54 µs   3.44 µs  sc  1.05x  ce/sc  1.03x  total   1.08x
+  doubled/memoized bdd/48                    6.06 µs    5.9 µs   5.58 µs  sc  1.03x  ce/sc  1.06x  total   1.09x
+  doubled/memoized bdd/64                    8.27 µs   8.29 µs   8.21 µs  sc  1.00x  ce/sc  1.01x  total   1.01x
   pigeonhole/bdd/2                             10 µs   6.18 µs   4.17 µs  sc  1.62x  ce/sc  1.48x  total   2.40x
   pigeonhole/bdd/3                            106 µs   35.4 µs     19 µs  sc  3.00x  ce/sc  1.86x  total   5.57x
   pigeonhole/bdd/4                           1.89 ms    270 µs    143 µs  sc  7.00x  ce/sc  1.89x  total  13.24x
   pigeonhole/bdd/5                           43.4 ms   3.44 ms    1.8 ms  sc 12.63x  ce/sc  1.91x  total  24.13x
-  pigeonhole/memoised bdd/2                   7.2 µs   5.62 µs   4.16 µs  sc  1.28x  ce/sc  1.35x  total   1.73x
-  pigeonhole/memoised bdd/3                  33.8 µs   26.7 µs   17.5 µs  sc  1.26x  ce/sc  1.53x  total   1.93x
-  pigeonhole/memoised bdd/4                   148 µs    122 µs   91.4 µs  sc  1.22x  ce/sc  1.33x  total   1.62x
-  pigeonhole/memoised bdd/5                   744 µs    592 µs    476 µs  sc  1.26x  ce/sc  1.24x  total   1.56x
-  pigeonhole/memoised bdd/6                  3.32 ms   2.95 ms   2.69 ms  sc  1.12x  ce/sc  1.10x  total   1.24x
-  pigeonhole/memoised bdd/7                    16 ms   15.5 ms   12.9 ms  sc  1.03x  ce/sc  1.20x  total   1.24x
+  pigeonhole/memoized bdd/2                   7.2 µs   5.62 µs   4.16 µs  sc  1.28x  ce/sc  1.35x  total   1.73x
+  pigeonhole/memoized bdd/3                  33.8 µs   26.7 µs   17.5 µs  sc  1.26x  ce/sc  1.53x  total   1.93x
+  pigeonhole/memoized bdd/4                   148 µs    122 µs   91.4 µs  sc  1.22x  ce/sc  1.33x  total   1.62x
+  pigeonhole/memoized bdd/5                   744 µs    592 µs    476 µs  sc  1.26x  ce/sc  1.24x  total   1.56x
+  pigeonhole/memoized bdd/6                  3.32 ms   2.95 ms   2.69 ms  sc  1.12x  ce/sc  1.10x  total   1.24x
+  pigeonhole/memoized bdd/7                    16 ms   15.5 ms   12.9 ms  sc  1.03x  ce/sc  1.20x  total   1.24x
   random 3-cnf/bdd/8                         77.9 µs   32.7 µs   21.4 µs  sc  2.38x  ce/sc  1.53x  total   3.64x
   random 3-cnf/bdd/16                        1.68 ms    360 µs    178 µs  sc  4.68x  ce/sc  2.03x  total   9.47x
   random 3-cnf/bdd/24                        47.4 ms   10.9 ms   6.26 ms  sc  4.36x  ce/sc  1.74x  total   7.57x
-  random 3-cnf/memoised bdd/8                38.1 µs   27.4 µs   21.1 µs  sc  1.39x  ce/sc  1.30x  total   1.80x
-  random 3-cnf/memoised bdd/16                306 µs    215 µs    150 µs  sc  1.42x  ce/sc  1.44x  total   2.04x
-  random 3-cnf/memoised bdd/24               5.14 ms   4.06 ms   3.76 ms  sc  1.27x  ce/sc  1.08x  total   1.37x
-  random 3-cnf/memoised bdd/32               80.2 ms   62.7 ms   52.3 ms  sc  1.28x  ce/sc  1.20x  total   1.53x
+  random 3-cnf/memoized bdd/8                38.1 µs   27.4 µs   21.1 µs  sc  1.39x  ce/sc  1.30x  total   1.80x
+  random 3-cnf/memoized bdd/16                306 µs    215 µs    150 µs  sc  1.42x  ce/sc  1.44x  total   2.04x
+  random 3-cnf/memoized bdd/24               5.14 ms   4.06 ms   3.76 ms  sc  1.27x  ce/sc  1.08x  total   1.37x
+  random 3-cnf/memoized bdd/32               80.2 ms   62.7 ms   52.3 ms  sc  1.28x  ce/sc  1.20x  total   1.53x
   variable ordering/interleaved/4            4.99 µs   4.08 µs   3.75 µs  sc  1.22x  ce/sc  1.09x  total   1.33x
   variable ordering/interleaved/8            12.6 µs   10.7 µs   9.41 µs  sc  1.17x  ce/sc  1.14x  total   1.33x
   variable ordering/interleaved/12           23.8 µs   20.4 µs   17.6 µs  sc  1.16x  ce/sc  1.16x  total   1.35x
@@ -244,9 +244,9 @@ shortcuts/complement, 13/complement:
   bdd shortcuts geomean 2.00 min 1.02 max 12.63 median 1.75
   bdd complement geomean 1.72 min 0.99 max 54.23 median 1.56
   bdd total geomean 3.45 min 1.30 max 149.29 median 1.84
-  memoised bdd shortcuts geomean 1.18 min 0.99 max 1.42 median 1.21
-  memoised bdd complement geomean 1.25 min 1.00 max 1.81 median 1.24
-  memoised bdd total geomean 1.47 min 1.01 max 2.04 median 1.53
+  memoized bdd shortcuts geomean 1.18 min 0.99 max 1.42 median 1.21
+  memoized bdd complement geomean 1.25 min 1.00 max 1.81 median 1.24
+  memoized bdd total geomean 1.47 min 1.01 max 2.04 median 1.53
   interleaved shortcuts geomean 1.17 min 1.12 max 1.22 median 1.17
   interleaved complement geomean 1.14 min 1.09 max 1.19 median 1.16
   interleaved total geomean 1.34 min 1.33 max 1.35 median 1.33
@@ -256,7 +256,7 @@ shortcuts/complement, 13/complement:
 
 On the merged base, one round, one after the other: d069731
 --save-baseline m-part-13, then aebff8d m-complement. Geomean by prover:
-memoised bdd 1.48 (0.99, 2.11), bdd 3.58 (1.31, 144), interleaved 1.32,
+memoized bdd 1.48 (0.99, 2.11), bdd 3.58 (1.31, 144), interleaved 1.32,
 separated 1.45: the factors of the two rounds on 94faeb7 hold. Against
 round 2 on 94faeb7: part 13 1.00 (0.92, 1.07), complement 1.02 (0.94,
 1.55: pairs/bdd/16, 24.9 ms there, 16.1 ms here). Raw, m-part-13 ->
@@ -265,59 +265,59 @@ m-complement:
   pairs/bdd/8                                       140 µs    42.1 µs   3.32x
   pairs/bdd/12                                     3.31 ms     542 µs   6.11x
   pairs/bdd/16                                      100 ms    16.1 ms   6.24x
-  pairs/memoised bdd/4                             6.15 µs    4.43 µs   1.39x
-  pairs/memoised bdd/8                             64.4 µs    41.2 µs   1.57x
-  pairs/memoised bdd/12                            1.85 ms    1.27 ms   1.46x
-  pairs/memoised bdd/16                              56 ms    42.7 ms   1.31x
+  pairs/memoized bdd/4                             6.15 µs    4.43 µs   1.39x
+  pairs/memoized bdd/8                             64.4 µs    41.2 µs   1.57x
+  pairs/memoized bdd/12                            1.85 ms    1.27 ms   1.46x
+  pairs/memoized bdd/16                              56 ms    42.7 ms   1.31x
   contradiction/bdd/4                              2.96 µs    2.09 µs   1.42x
   contradiction/bdd/8                              5.86 µs    4.35 µs   1.35x
   contradiction/bdd/12                             8.63 µs     6.4 µs   1.35x
   contradiction/bdd/16                             11.9 µs    9.08 µs   1.31x
-  contradiction/memoised bdd/4                      3.2 µs    2.32 µs   1.38x
-  contradiction/memoised bdd/8                     6.03 µs     4.4 µs   1.37x
-  contradiction/memoised bdd/12                    9.13 µs     6.4 µs   1.43x
-  contradiction/memoised bdd/16                    12.5 µs    9.19 µs   1.36x
+  contradiction/memoized bdd/4                      3.2 µs    2.32 µs   1.38x
+  contradiction/memoized bdd/8                     6.03 µs     4.4 µs   1.37x
+  contradiction/memoized bdd/12                    9.13 µs     6.4 µs   1.43x
+  contradiction/memoized bdd/16                    12.5 µs    9.19 µs   1.36x
   excluded-middle/bdd/4                             1.8 µs     950 ns   1.89x
   excluded-middle/bdd/8                            3.79 µs    2.19 µs   1.73x
   excluded-middle/bdd/12                           5.72 µs    3.39 µs   1.69x
   excluded-middle/bdd/16                              8 µs       5 µs   1.60x
-  excluded-middle/memoised bdd/4                   1.88 µs    1.13 µs   1.67x
-  excluded-middle/memoised bdd/8                    3.8 µs    2.27 µs   1.68x
-  excluded-middle/memoised bdd/12                  5.56 µs    3.23 µs   1.72x
-  excluded-middle/memoised bdd/16                  7.85 µs    4.59 µs   1.71x
+  excluded-middle/memoized bdd/4                   1.88 µs    1.13 µs   1.67x
+  excluded-middle/memoized bdd/8                    3.8 µs    2.27 µs   1.68x
+  excluded-middle/memoized bdd/12                  5.56 µs    3.23 µs   1.72x
+  excluded-middle/memoized bdd/16                  7.85 µs    4.59 µs   1.71x
   equivalences/bdd/4                               2.78 µs    1.52 µs   1.83x
   equivalences/bdd/8                               23.2 µs     8.2 µs   2.83x
   equivalences/bdd/12                               329 µs    24.4 µs  13.49x
   equivalences/bdd/16                               5.2 ms    36.2 µs 143.58x
-  equivalences/memoised bdd/4                      2.49 µs    1.68 µs   1.49x
-  equivalences/memoised bdd/8                      7.09 µs    4.42 µs   1.60x
-  equivalences/memoised bdd/12                     13.4 µs    6.82 µs   1.97x
-  equivalences/memoised bdd/16                     18.4 µs    9.46 µs   1.95x
+  equivalences/memoized bdd/4                      2.49 µs    1.68 µs   1.49x
+  equivalences/memoized bdd/8                      7.09 µs    4.42 µs   1.60x
+  equivalences/memoized bdd/12                     13.4 µs    6.82 µs   1.97x
+  equivalences/memoized bdd/16                     18.4 µs    9.46 µs   1.95x
   doubled/bdd/16                                   3.92 µs    2.02 µs   1.94x
   doubled/bdd/32                                    7.9 µs    4.16 µs   1.90x
   doubled/bdd/48                                   12.6 µs     7.1 µs   1.77x
   doubled/bdd/64                                   17.7 µs    10.6 µs   1.67x
-  doubled/memoised bdd/16                          2.08 µs    1.86 µs   1.12x
-  doubled/memoised bdd/32                          3.75 µs    3.45 µs   1.09x
-  doubled/memoised bdd/48                           5.9 µs    5.73 µs   1.03x
-  doubled/memoised bdd/64                          8.43 µs     8.5 µs   0.99x
+  doubled/memoized bdd/16                          2.08 µs    1.86 µs   1.12x
+  doubled/memoized bdd/32                          3.75 µs    3.45 µs   1.09x
+  doubled/memoized bdd/48                           5.9 µs    5.73 µs   1.03x
+  doubled/memoized bdd/64                          8.43 µs     8.5 µs   0.99x
   pigeonhole/bdd/2                                 10.2 µs    4.19 µs   2.44x
   pigeonhole/bdd/3                                  106 µs    18.9 µs   5.60x
   pigeonhole/bdd/4                                 1.85 ms     141 µs  13.15x
   pigeonhole/bdd/5                                 43.1 ms    1.79 ms  24.08x
-  pigeonhole/memoised bdd/2                        7.05 µs    4.09 µs   1.73x
-  pigeonhole/memoised bdd/3                          33 µs      17 µs   1.95x
-  pigeonhole/memoised bdd/4                         146 µs    88.7 µs   1.65x
-  pigeonhole/memoised bdd/5                         724 µs     462 µs   1.57x
-  pigeonhole/memoised bdd/6                        3.27 ms    2.71 ms   1.21x
-  pigeonhole/memoised bdd/7                        15.6 ms    13.6 ms   1.14x
+  pigeonhole/memoized bdd/2                        7.05 µs    4.09 µs   1.73x
+  pigeonhole/memoized bdd/3                          33 µs      17 µs   1.95x
+  pigeonhole/memoized bdd/4                         146 µs    88.7 µs   1.65x
+  pigeonhole/memoized bdd/5                         724 µs     462 µs   1.57x
+  pigeonhole/memoized bdd/6                        3.27 ms    2.71 ms   1.21x
+  pigeonhole/memoized bdd/7                        15.6 ms    13.6 ms   1.14x
   random 3-cnf/bdd/8                                 79 µs    21.2 µs   3.72x
   random 3-cnf/bdd/16                              1.67 ms     176 µs   9.48x
   random 3-cnf/bdd/24                              47.1 ms    6.43 ms   7.32x
-  random 3-cnf/memoised bdd/8                      38.5 µs    20.7 µs   1.86x
-  random 3-cnf/memoised bdd/16                      310 µs     147 µs   2.11x
-  random 3-cnf/memoised bdd/24                     5.13 ms    3.85 ms   1.33x
-  random 3-cnf/memoised bdd/32                     77.2 ms    57.5 ms   1.34x
+  random 3-cnf/memoized bdd/8                      38.5 µs    20.7 µs   1.86x
+  random 3-cnf/memoized bdd/16                      310 µs     147 µs   2.11x
+  random 3-cnf/memoized bdd/24                     5.13 ms    3.85 ms   1.33x
+  random 3-cnf/memoized bdd/32                     77.2 ms    57.5 ms   1.34x
   variable ordering/interleaved/4                  4.91 µs    3.83 µs   1.28x
   variable ordering/interleaved/8                  12.4 µs    9.34 µs   1.33x
   variable ordering/interleaved/12                 23.1 µs    17.4 µs   1.33x
@@ -329,27 +329,27 @@ m-complement:
   geomean 2.115 n 65 min 0.99 max 143.58
 
 Sudoku: examples/sudoku.rs, release build of d069731 (git archive into a
-scratch dir) and of aebff8d, memoised-bdd, minimal encoding, sat only,
+scratch dir) and of aebff8d, memoized-bdd, minimal encoding, sat only,
 three runs each, OLD and NEW alternating; the table takes the minimum.
 4x4 = 1004000000000320, easy = the part 10 easy grid:
-  OLD run1 1004000000000320 --in-turn :: memoised-bdd: 0.002545 s, 32388 applications, 8934 nodes built, largest conjunction 362 nodes
-  OLD run1 1004000000000320 :: memoised-bdd: 1.581976 s, 26443757 applications, 1971971 nodes built, largest conjunction 0 nodes
-  OLD run1 easy --in-turn :: memoised-bdd: 3.716191 s, 35256492 applications, 10459251 nodes built, largest conjunction 50696 nodes
-  NEW run1 1004000000000320 --in-turn :: memoised-bdd: 0.002598 s, 27304 applications, 8866 nodes built, largest conjunction 362 nodes
-  NEW run1 1004000000000320 :: memoised-bdd: 1.171719 s, 21728957 applications, 1971831 nodes built, largest conjunction 0 nodes
-  NEW run1 easy --in-turn :: memoised-bdd: 3.443433 s, 33635562 applications, 10458489 nodes built, largest conjunction 50696 nodes
-  OLD run2 1004000000000320 --in-turn :: memoised-bdd: 0.002471 s, 32388 applications, 8934 nodes built, largest conjunction 362 nodes
-  OLD run2 1004000000000320 :: memoised-bdd: 1.541760 s, 26443757 applications, 1971971 nodes built, largest conjunction 0 nodes
-  OLD run2 easy --in-turn :: memoised-bdd: 3.668306 s, 35256492 applications, 10459251 nodes built, largest conjunction 50696 nodes
-  NEW run2 1004000000000320 --in-turn :: memoised-bdd: 0.002177 s, 27304 applications, 8866 nodes built, largest conjunction 362 nodes
-  NEW run2 1004000000000320 :: memoised-bdd: 1.136027 s, 21728957 applications, 1971831 nodes built, largest conjunction 0 nodes
-  NEW run2 easy --in-turn :: memoised-bdd: 3.446607 s, 33635562 applications, 10458489 nodes built, largest conjunction 50696 nodes
-  OLD run3 1004000000000320 --in-turn :: memoised-bdd: 0.002739 s, 32388 applications, 8934 nodes built, largest conjunction 362 nodes
-  OLD run3 1004000000000320 :: memoised-bdd: 1.587083 s, 26443757 applications, 1971971 nodes built, largest conjunction 0 nodes
-  OLD run3 easy --in-turn :: memoised-bdd: 3.922241 s, 35256492 applications, 10459251 nodes built, largest conjunction 50696 nodes
-  NEW run3 1004000000000320 --in-turn :: memoised-bdd: 0.002327 s, 27304 applications, 8866 nodes built, largest conjunction 362 nodes
-  NEW run3 1004000000000320 :: memoised-bdd: 1.183722 s, 21728957 applications, 1971831 nodes built, largest conjunction 0 nodes
-  NEW run3 easy --in-turn :: memoised-bdd: 3.456104 s, 33635562 applications, 10458489 nodes built, largest conjunction 50696 nodes
+  OLD run1 1004000000000320 --in-turn :: memoized-bdd: 0.002545 s, 32388 applications, 8934 nodes built, largest conjunction 362 nodes
+  OLD run1 1004000000000320 :: memoized-bdd: 1.581976 s, 26443757 applications, 1971971 nodes built, largest conjunction 0 nodes
+  OLD run1 easy --in-turn :: memoized-bdd: 3.716191 s, 35256492 applications, 10459251 nodes built, largest conjunction 50696 nodes
+  NEW run1 1004000000000320 --in-turn :: memoized-bdd: 0.002598 s, 27304 applications, 8866 nodes built, largest conjunction 362 nodes
+  NEW run1 1004000000000320 :: memoized-bdd: 1.171719 s, 21728957 applications, 1971831 nodes built, largest conjunction 0 nodes
+  NEW run1 easy --in-turn :: memoized-bdd: 3.443433 s, 33635562 applications, 10458489 nodes built, largest conjunction 50696 nodes
+  OLD run2 1004000000000320 --in-turn :: memoized-bdd: 0.002471 s, 32388 applications, 8934 nodes built, largest conjunction 362 nodes
+  OLD run2 1004000000000320 :: memoized-bdd: 1.541760 s, 26443757 applications, 1971971 nodes built, largest conjunction 0 nodes
+  OLD run2 easy --in-turn :: memoized-bdd: 3.668306 s, 35256492 applications, 10459251 nodes built, largest conjunction 50696 nodes
+  NEW run2 1004000000000320 --in-turn :: memoized-bdd: 0.002177 s, 27304 applications, 8866 nodes built, largest conjunction 362 nodes
+  NEW run2 1004000000000320 :: memoized-bdd: 1.136027 s, 21728957 applications, 1971831 nodes built, largest conjunction 0 nodes
+  NEW run2 easy --in-turn :: memoized-bdd: 3.446607 s, 33635562 applications, 10458489 nodes built, largest conjunction 50696 nodes
+  OLD run3 1004000000000320 --in-turn :: memoized-bdd: 0.002739 s, 32388 applications, 8934 nodes built, largest conjunction 362 nodes
+  OLD run3 1004000000000320 :: memoized-bdd: 1.587083 s, 26443757 applications, 1971971 nodes built, largest conjunction 0 nodes
+  OLD run3 easy --in-turn :: memoized-bdd: 3.922241 s, 35256492 applications, 10459251 nodes built, largest conjunction 50696 nodes
+  NEW run3 1004000000000320 --in-turn :: memoized-bdd: 0.002327 s, 27304 applications, 8866 nodes built, largest conjunction 362 nodes
+  NEW run3 1004000000000320 :: memoized-bdd: 1.183722 s, 21728957 applications, 1971831 nodes built, largest conjunction 0 nodes
+  NEW run3 easy --in-turn :: memoized-bdd: 3.456104 s, 33635562 applications, 10458489 nodes built, largest conjunction 50696 nodes
 #+end_comment
 
 #+begin_comment
@@ -527,8 +527,8 @@ shortcuts, and complement edges, which include the shortcuts.
 ** Tests
 
 First the claim about size. The table counts the tests both questions
-build, intermediate diagrams included, for the memoised BDD; the last
-column is the size of the formula's final BDD.
+build, intermediate diagrams included, for the memoized BDD; the last
+two columns are the size of the formula's final BDD, before and after.
 
 #+attr_html: :class syntax-table
 | Family            | $n$ |  Part 13 | Complement edges | Factor | Final BDD, part 13 | Final BDD |
@@ -572,24 +572,24 @@ combine, both questions:
 #+attr_html: :class syntax-table
 | Family          | $n$ | Prover       |   Part 13 | Shortcuts | Complement edges |
 |-----------------+-----+--------------+-----------+-----------+------------------|
-| pairs           |  16 | memoised BDD |   861 650 |   557 146 |          559 922 |
-| contradiction   |  16 | memoised BDD |       396 |       140 |              130 |
-| excluded middle |  16 | memoised BDD |       222 |       222 |               62 |
-| equivalences    |  16 | memoised BDD |       798 |       694 |              342 |
-| doubled         |  64 | memoised BDD |       258 |       254 |              254 |
-| pigeonhole      |   7 | memoised BDD |   556 762 |   494 182 |          492 950 |
-| random 3-CNF    |  32 | memoised BDD | 2 109 334 | 1 526 878 |        1 525 938 |
+| pairs           |  16 | memoized BDD |   861 650 |   557 146 |          559 922 |
+| contradiction   |  16 | memoized BDD |       396 |       140 |              130 |
+| excluded middle |  16 | memoized BDD |       222 |       222 |               62 |
+| equivalences    |  16 | memoized BDD |       798 |       694 |              342 |
+| doubled         |  64 | memoized BDD |       258 |       254 |              254 |
+| pigeonhole      |   7 | memoized BDD |   556 762 |   494 182 |          492 950 |
+| random 3-CNF    |  32 | memoized BDD | 2 109 334 | 1 526 878 |        1 525 938 |
 | pairs           |  16 | BDD          | 6 291 638 | 1 327 122 |        1 327 122 |
 | equivalences    |  16 | BDD          |   524 242 |   265 158 |            6 074 |
 | doubled         |  64 | BDD          |       762 |       254 |              254 |
 | pigeonhole      |   5 | BDD          | 4 523 020 |   325 392 |          324 162 |
 | random 3-CNF    |  24 | BDD          | 4 703 430 |   905 802 |          881 950 |
 
-The shortcuts do most of the saving: 35% of the memoised BDD's pairs at
+The shortcuts do most of the saving: 35% of the memoized BDD's pairs at
 16 pairs, 28% for the random 3-CNF at 32, and on the plain BDD, which
 expanded the same trivial pairs again and again, a factor of 14 on the
 pigeons. Complement edges add little to that, and on the pairs, which
-have no negation, the memoised count even grows by half a percent: a
+have no negation, the memoized count even grows by half a percent: a
 disjunction is now a conjunction of negations, its pairs have other keys,
 and presumably collide differently in the lossy cache. Where complement edges count is
 negation. The excluded middle drops from 222 applications to 62, since
@@ -615,7 +615,7 @@ the plain BDD's applications for one question only halve, 262 121 to
 131 053 at 16 atoms, and still double with every atom. A node of the
 chain and its negation are now one node, so each test meets the same
 pair twice where it met two pairs, and without a computed table it
-expands both. Part 7's diagnosis stands: apply forgets. The memoised BDD
+expands both. Part 7's diagnosis stands: apply forgets. The memoized BDD
 goes from 527 applications to 255.
 
 ** Time
@@ -628,33 +628,33 @@ fast; the last column compares part 13 with complement edges.
 #+attr_html: :class syntax-table
 | Family              | $n$ | Prover       | Part 13 | Shortcuts | Complement edges | Shortcuts | Complement | Together |
 |---------------------+-----+--------------+---------+-----------+------------------+-----------+------------+----------|
-| pairs               |  16 | memoised BDD | 56.8 ms |   41.8 ms |          38.6 ms |     1.36× |      1.08× |    1.47× |
-| contradiction       |  16 | memoised BDD | 12.1 µs |   9.45 µs |          9.27 µs |     1.28× |      1.02× |    1.31× |
-| excluded middle     |  16 | memoised BDD | 7.53 µs |   7.06 µs |          4.62 µs |     1.07× |      1.53× |    1.63× |
-| equivalences        |  16 | memoised BDD | 18.4 µs |   17.0 µs |          9.34 µs |     1.08× |      1.81× |    1.97× |
-| doubled             |  64 | memoised BDD | 8.27 µs |   8.29 µs |          8.21 µs |     1.00× |      1.01× |    1.01× |
-| pigeonhole          |   7 | memoised BDD |   16 ms |   15.5 ms |          12.9 ms |     1.03× |      1.20× |    1.24× |
-| random 3-CNF        |  32 | memoised BDD | 80.2 ms |   62.7 ms |          52.3 ms |     1.28× |      1.20× |    1.53× |
-| ordering, separated |  16 | memoised BDD | 47.1 ms |   37.9 ms |          31.5 ms |     1.24× |      1.20× |    1.49× |
+| pairs               |  16 | memoized BDD | 56.8 ms |   41.8 ms |          38.6 ms |     1.36× |      1.08× |    1.47× |
+| contradiction       |  16 | memoized BDD | 12.1 µs |   9.45 µs |          9.27 µs |     1.28× |      1.02× |    1.31× |
+| excluded middle     |  16 | memoized BDD | 7.53 µs |   7.06 µs |          4.62 µs |     1.07× |      1.53× |    1.63× |
+| equivalences        |  16 | memoized BDD | 18.4 µs |   17.0 µs |          9.34 µs |     1.08× |      1.81× |    1.97× |
+| doubled             |  64 | memoized BDD | 8.27 µs |   8.29 µs |          8.21 µs |     1.00× |      1.01× |    1.01× |
+| pigeonhole          |   7 | memoized BDD |   16 ms |   15.5 ms |          12.9 ms |     1.03× |      1.20× |    1.24× |
+| random 3-CNF        |  32 | memoized BDD | 80.2 ms |   62.7 ms |          52.3 ms |     1.28× |      1.20× |    1.53× |
+| ordering, separated |  16 | memoized BDD | 47.1 ms |   37.9 ms |          31.5 ms |     1.24× |      1.20× |    1.49× |
 | pairs               |  16 | BDD          | 91.7 ms |   33.3 ms |          24.9 ms |     2.76× |      1.34× |    3.68× |
 | equivalences        |  16 | BDD          | 5.19 ms |   1.88 ms |          34.8 µs |     2.75× |       54×  |     149× |
 | doubled             |  64 | BDD          |   18 µs |   10.4 µs |          10.4 µs |     1.72× |      1.01× |    1.73× |
 | pigeonhole          |   5 | BDD          | 43.4 ms |   3.44 ms |           1.8 ms |     12.6× |      1.91× |    24.1× |
 | random 3-CNF        |  24 | BDD          | 47.4 ms |   10.9 ms |          6.26 ms |     4.36× |      1.74× |    7.57× |
 
-Over the 30 measurements of the memoised BDD, every family and size, the
+Over the 30 measurements of the memoized BDD, every family and size, the
 two changes together make it 1.47× faster in geometric mean, from 1.01×
 to 2.04×; complement edges alone, on top of the shortcuts, 1.25×, from
 1.00× to 1.81×. The plain BDD gains 3.45× in geometric mean, from 1.30×
 to 149×: 2.00× from the shortcuts, 1.72× from complement edges. The
-=variable ordering= runs, which use the memoised BDD, gain 1.33×
+=variable ordering= runs, which use the memoized BDD, gain 1.33×
 interleaved and 1.47× separated. Measured once more on the code of
-parts 9 to 12 merged in, the factors hold: 1.48× for the memoised BDD,
+parts 9 to 12 merged in, the factors hold: 1.48× for the memoized BDD,
 3.58× for the plain one.
 
 Part of the gain is not in the counts. On the pairs and the ordering
 example, complement edges build the same nodes with the same number of
-applications, and the memoised BDD is still 1.02× to 1.32× faster; the
+applications, and the memoized BDD is still 1.02× to 1.32× faster; the
 plain BDD on the pigeons makes as many applications as with the
 shortcuts alone, and is 1.9× faster. Each application costs less: the
 inner loop matches on two operations instead of four, and finds the
@@ -666,7 +666,7 @@ cannot say which of these matters.
 The largest BDDs of the series are those of the Sudoku grids of
 [[file:sudoku-faster.org][part 10]], with the minimal encoding and the
 atoms ordered by name. The example of part 10 solves a grid with the
-memoised BDD and counts its work; each version ran three times, and the
+memoized BDD and counts its work; each version ran three times, and the
 table gives the fastest run. The comparison is part 13 against
 complement edges, the shortcuts included.
 

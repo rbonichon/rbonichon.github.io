@@ -40,7 +40,7 @@ NAMES = {
     "davis-putnam": "Davis–Putnam",
     "dpll": "DPLL",
     "bdd": "BDD",
-    "memoised bdd": "memoised BDD",
+    "memoised bdd": "memoized BDD",
 }
 # Small-multiple titles, by Criterion group.
 TITLES = {

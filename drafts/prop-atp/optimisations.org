@@ -9,7 +9,7 @@
 #+begin_comment
 NOTE: what went in, and where the numbers come from.
 
-Code: ~/code/prop, branch extras-optimisations (94faeb7), from
+Code: ~/code/prop, branch extras-optimizations (94faeb7), from
 part-8-shootout (21e6d8a). Each change was first a branch of its own from
 part-8-shootout, measured alone, one ticket each (post-extras, blocking
 prop-9zv):
@@ -25,8 +25,8 @@ prop-9zv):
 - 444ad1d extras/dp-occurrences     dpll: count occurrences in one pass to choose the atom
 - e55d63e extras/fx-hash            bdd: FxHash for the unique and computed tables
 - bbc947d extras/bdd-lossy-cache    bdd: the computed table as a lossy cache of slots
-extras-optimisations = fx-hash (fast-forward), then merges of every other
-branch but integer-atoms. Conflicts: memoised.rs takes the lossy cache (Fx
+extras-optimizations = fx-hash (fast-forward), then merges of every other
+branch but integer-atoms. Conflicts: memoized.rs takes the lossy cache (Fx
 stays in the unique table); lazy.rs combines Choice, Parts and the undo
 trail (Parts::len, closes(side, path)). just fmt changed nothing and
 just check passes on it (127 lib tests, all integration suites).
@@ -41,7 +41,7 @@ prover (bit, compiled, beta) used `--save-baseline x-<name>` (Criterion
 panics on ids without the baseline) and are compared with the old prover
 in extras-base. Release profile: full run on extras/release-profile;
 native: same with RUSTFLAGS="-C target-cpu=native", compared with the
-release run. Merged: extras-optimisations with the profile overridden
+release run. Merged: extras-optimizations with the profile overridden
 to the default (CARGO_PROFILE_RELEASE_LTO=false, _CODEGEN_UNITS=16,
 _PANIC=unwind), full run, --save-baseline x-merged. Untouched provers
 in each run: within 0.9x-1.05x of extras-base, mostly within 2%.
@@ -60,9 +60,9 @@ Progress (one line per ticket as it closes):
 - prop-7st closed (extras/tableau-branch-copy 6f15f98): one literal map
   and an undo trail; 0.96x-1.48x (random 3-CNF 8: 598 -> 521 ms).
 - prop-1ug closed (extras/fx-hash e55d63e): FxHash in the BDD tables;
-  memoised BDD 1.24x-3.42x, plain BDD 1.07x-1.66x.
+  memoized BDD 1.24x-3.42x, plain BDD 1.07x-1.66x.
 - prop-8gd closed (extras/bdd-lossy-cache bbc947d): lossy computed table;
-  memoised BDD 1.17x-2.12x, below FxHash alone.
+  memoized BDD 1.17x-2.12x, below FxHash alone.
 - prop-9fh closed (extras/dp-occurrences 444ad1d): occurrences counted in
   one pass; Davis-Putnam 1.09x-2.48x, DPLL 1.02x-1.77x.
 - prop-vv2 closed (extras/resolution-subsumption 7919098): 64-bit
@@ -113,29 +113,29 @@ new, base/new):
     random 3-cnf/tableaux/8                                598 ms     521 ms    1.15x
   fx (logcmp run-fx.txt; id, base, new, base/new):
     pairs/bdd/16                                           116 ms    90.2 ms    1.28x
-    pairs/memoised bdd/16                                 82.4 ms    44.1 ms    1.87x
+    pairs/memoized bdd/16                                 82.4 ms    44.1 ms    1.87x
     contradiction/bdd/16                                  18.1 µs    13.9 µs    1.31x
-    contradiction/memoised bdd/16                         29.8 µs    16.3 µs    1.82x
+    contradiction/memoized bdd/16                         29.8 µs    16.3 µs    1.82x
     excluded-middle/bdd/16                                12.3 µs    8.82 µs    1.39x
-    excluded-middle/memoised bdd/16                       17.9 µs    9.51 µs    1.88x
+    excluded-middle/memoized bdd/16                       17.9 µs    9.51 µs    1.88x
     equivalences/bdd/16                                   7.75 ms     5.2 ms    1.49x
-    equivalences/memoised bdd/16                          54.9 µs    22.5 µs    2.44x
+    equivalences/memoized bdd/16                          54.9 µs    22.5 µs    2.44x
     doubled/bdd/64                                        24.8 µs    23.1 µs    1.07x
-    doubled/memoised bdd/64                               14.1 µs    10.9 µs    1.29x
+    doubled/memoized bdd/64                               14.1 µs    10.9 µs    1.29x
     pigeonhole/bdd/5                                      63.8 ms    42.8 ms    1.49x
-    pigeonhole/memoised bdd/7                             37.8 ms    16.5 ms    2.29x
+    pigeonhole/memoized bdd/7                             37.8 ms    16.5 ms    2.29x
     random 3-cnf/bdd/24                                   66.6 ms    46.9 ms    1.42x
-    random 3-cnf/memoised bdd/32                           191 ms    97.8 ms    1.96x
+    random 3-cnf/memoized bdd/32                           191 ms    97.8 ms    1.96x
     variable ordering/interleaved/16                       103 µs    44.3 µs    2.33x
     variable ordering/separated/16                         109 ms    40.8 ms    2.67x
   lossy (logcmp run-lossy.txt; id, base, new, base/new):
-    pairs/memoised bdd/16                                 82.4 ms    51.2 ms    1.61x
-    contradiction/memoised bdd/16                         29.8 µs    18.9 µs    1.57x
-    excluded-middle/memoised bdd/16                       17.9 µs    12.4 µs    1.45x
-    equivalences/memoised bdd/16                          54.9 µs    34.9 µs    1.57x
-    doubled/memoised bdd/64                               14.1 µs      11 µs    1.28x
-    pigeonhole/memoised bdd/7                             37.8 ms      24 ms    1.58x
-    random 3-cnf/memoised bdd/32                           191 ms    99.9 ms    1.92x
+    pairs/memoized bdd/16                                 82.4 ms    51.2 ms    1.61x
+    contradiction/memoized bdd/16                         29.8 µs    18.9 µs    1.57x
+    excluded-middle/memoized bdd/16                       17.9 µs    12.4 µs    1.45x
+    equivalences/memoized bdd/16                          54.9 µs    34.9 µs    1.57x
+    doubled/memoized bdd/64                               14.1 µs      11 µs    1.28x
+    pigeonhole/memoized bdd/7                             37.8 ms      24 ms    1.58x
+    random 3-cnf/memoized bdd/32                           191 ms    99.9 ms    1.92x
     variable ordering/interleaved/16                       103 µs    65.5 µs    1.57x
     variable ordering/separated/16                         109 ms    65.7 ms    1.66x
   dpocc (logcmp run-dpocc.txt; id, base, new, base/new):
@@ -231,10 +231,10 @@ new, base/new):
 
 Release profile vs extras-base (207): geomean 1.14x, 0.92x-1.56x; medians:
 truth table 1.37, tableaux 1.27, resolution 1.25, ordered 1.19,
-Davis-Putnam 1.15, DPLL 1.11, BDD 1.07, memoised BDD 1.02 (max 1.46).
+Davis-Putnam 1.15, DPLL 1.11, BDD 1.07, memoized BDD 1.02 (max 1.46).
 Native vs release (207): geomean 0.985x, 0.78x-1.14x; medians: truth
 table 1.06, tableaux 1.00, via DNF 1.03, resolution 1.01, BDD 0.93,
-memoised BDD 0.97 (min 0.78).
+memoized BDD 0.97 (min 0.78).
 Lossy+Fx (merged) vs Fx only, 38 BDD measurements: geomean 1.115x,
 0.58x-1.37x (losses: pairs 12 and 16, separated 16).
 
@@ -252,7 +252,7 @@ pairs/ordered resolution/4                            17.3 µs    11.1 µs    1.
 pairs/davis-putnam/4                                  32.7 µs    21.2 µs    1.54x
 pairs/dpll/4                                          25.5 µs    17.7 µs    1.44x
 pairs/bdd/4                                           12.6 µs    7.97 µs    1.58x
-pairs/memoised bdd/4                                  19.9 µs    6.53 µs    3.05x
+pairs/memoized bdd/4                                  19.9 µs    6.53 µs    3.05x
 pairs/truth table/8                                    194 µs     192 µs    1.01x
 pairs/compiled table/8                                      -    15.9 µs        -
 pairs/bit table/8                                           -    4.24 µs        -
@@ -265,7 +265,7 @@ pairs/ordered resolution/8                            51.6 µs    30.1 µs    1.
 pairs/davis-putnam/8                                   146 µs    78.9 µs    1.85x
 pairs/dpll/8                                           101 µs    68.3 µs    1.49x
 pairs/bdd/8                                            225 µs     134 µs    1.68x
-pairs/memoised bdd/8                                   248 µs      66 µs    3.75x
+pairs/memoized bdd/8                                   248 µs      66 µs    3.75x
 pairs/tableaux/12                                     9.83 µs    5.58 µs    1.76x
 pairs/tableaux first/12                                     -    5.61 µs        -
 pairs/tableaux smallest/12                                  -    5.63 µs        -
@@ -275,7 +275,7 @@ pairs/ordered resolution/12                            104 µs    54.8 µs    1.
 pairs/davis-putnam/12                                  378 µs     176 µs    2.15x
 pairs/dpll/12                                          230 µs     148 µs    1.56x
 pairs/bdd/12                                          4.78 ms    3.15 ms    1.52x
-pairs/memoised bdd/12                                 3.72 ms    1.87 ms    1.98x
+pairs/memoized bdd/12                                 3.72 ms    1.87 ms    1.98x
 pairs/tableaux/16                                     15.5 µs    7.37 µs    2.10x
 pairs/tableaux first/16                                     -    7.69 µs        -
 pairs/tableaux smallest/16                                  -    7.54 µs        -
@@ -285,7 +285,7 @@ pairs/ordered resolution/16                            165 µs    82.3 µs    2.
 pairs/davis-putnam/16                                  761 µs     313 µs    2.43x
 pairs/dpll/16                                          414 µs     257 µs    1.62x
 pairs/bdd/16                                           116 ms    79.9 ms    1.45x
-pairs/memoised bdd/16                                 82.4 ms    50.5 ms    1.63x
+pairs/memoized bdd/16                                 82.4 ms    50.5 ms    1.63x
 contradiction/truth table/4                            169 µs     188 µs    0.90x
 contradiction/compiled table/4                              -    17.3 µs        -
 contradiction/bit table/4                                   -    2.86 µs        -
@@ -299,7 +299,7 @@ contradiction/ordered resolution/4                    17.3 µs    11.1 µs    1.
 contradiction/davis-putnam/4                          31.2 µs    20.3 µs    1.54x
 contradiction/dpll/4                                  35.9 µs    24.4 µs    1.47x
 contradiction/bdd/4                                   4.67 µs    3.44 µs    1.36x
-contradiction/memoised bdd/4                          7.89 µs    3.66 µs    2.15x
+contradiction/memoized bdd/4                          7.89 µs    3.66 µs    2.15x
 contradiction/tableaux/8                              2.16 µs     1.8 µs    1.20x
 contradiction/tableaux first/8                              -     1.8 µs        -
 contradiction/tableaux smallest/8                           -    1.81 µs        -
@@ -310,7 +310,7 @@ contradiction/ordered resolution/8                    44.3 µs    25.9 µs    1.
 contradiction/davis-putnam/8                          94.5 µs    56.4 µs    1.68x
 contradiction/dpll/8                                   128 µs    81.7 µs    1.56x
 contradiction/bdd/8                                   8.99 µs    6.56 µs    1.37x
-contradiction/memoised bdd/8                          14.9 µs    6.78 µs    2.19x
+contradiction/memoized bdd/8                          14.9 µs    6.78 µs    2.19x
 contradiction/tableaux/12                             3.12 µs    2.57 µs    1.21x
 contradiction/tableaux first/12                             -    2.55 µs        -
 contradiction/tableaux smallest/12                          -    2.58 µs        -
@@ -321,7 +321,7 @@ contradiction/ordered resolution/12                   79.1 µs    43.9 µs    1.
 contradiction/davis-putnam/12                          192 µs     104 µs    1.86x
 contradiction/dpll/12                                  281 µs     169 µs    1.66x
 contradiction/bdd/12                                  13.9 µs    9.66 µs    1.44x
-contradiction/memoised bdd/12                         23.2 µs    10.1 µs    2.30x
+contradiction/memoized bdd/12                         23.2 µs    10.1 µs    2.30x
 contradiction/tableaux/16                             4.18 µs     3.4 µs    1.23x
 contradiction/tableaux first/16                             -    3.41 µs        -
 contradiction/tableaux smallest/16                          -    3.33 µs        -
@@ -331,7 +331,7 @@ contradiction/ordered resolution/16                    125 µs      65 µs    1.
 contradiction/davis-putnam/16                          338 µs     169 µs    2.00x
 contradiction/dpll/16                                  496 µs     290 µs    1.71x
 contradiction/bdd/16                                  18.1 µs    13.2 µs    1.37x
-contradiction/memoised bdd/16                         29.8 µs    13.9 µs    2.14x
+contradiction/memoized bdd/16                         29.8 µs    13.9 µs    2.14x
 excluded-middle/truth table/4                         3.95 µs    3.85 µs    1.03x
 excluded-middle/compiled table/4                            -    1.24 µs        -
 excluded-middle/bit table/4                                 -     620 ns        -
@@ -345,7 +345,7 @@ excluded-middle/ordered resolution/4                  12.7 µs    8.39 µs    1.
 excluded-middle/davis-putnam/4                        17.9 µs    11.5 µs    1.56x
 excluded-middle/dpll/4                                17.4 µs    12.2 µs    1.43x
 excluded-middle/bdd/4                                 2.98 µs    2.07 µs    1.44x
-excluded-middle/memoised bdd/4                        4.27 µs    2.27 µs    1.89x
+excluded-middle/memoized bdd/4                        4.27 µs    2.27 µs    1.89x
 excluded-middle/truth table/8                          110 µs     120 µs    0.92x
 excluded-middle/compiled table/8                            -    19.2 µs        -
 excluded-middle/bit table/8                                 -    2.22 µs        -
@@ -359,7 +359,7 @@ excluded-middle/ordered resolution/8                  33.8 µs    21.5 µs    1.
 excluded-middle/davis-putnam/8                        69.4 µs    39.7 µs    1.75x
 excluded-middle/dpll/8                                73.1 µs    49.4 µs    1.48x
 excluded-middle/bdd/8                                 6.08 µs     4.2 µs    1.45x
-excluded-middle/memoised bdd/8                        8.96 µs    4.23 µs    2.12x
+excluded-middle/memoized bdd/8                        8.96 µs    4.23 µs    2.12x
 excluded-middle/truth table/12                        2.76 ms    2.73 ms    1.01x
 excluded-middle/compiled table/12                           -     451 µs        -
 excluded-middle/bit table/12                                -    33.6 µs        -
@@ -373,7 +373,7 @@ excluded-middle/ordered resolution/12                 63.7 µs    37.7 µs    1.
 excluded-middle/davis-putnam/12                        166 µs    81.5 µs    2.04x
 excluded-middle/dpll/12                                179 µs     121 µs    1.48x
 excluded-middle/bdd/12                                8.58 µs    6.15 µs    1.39x
-excluded-middle/memoised bdd/12                       12.3 µs    6.02 µs    2.05x
+excluded-middle/memoized bdd/12                       12.3 µs    6.02 µs    2.05x
 excluded-middle/truth table/16                        62.7 ms      62 ms    1.01x
 excluded-middle/compiled table/16                           -    8.48 ms        -
 excluded-middle/bit table/16                                -     690 µs        -
@@ -387,7 +387,7 @@ excluded-middle/ordered resolution/16                 98.9 µs    57.2 µs    1.
 excluded-middle/davis-putnam/16                        321 µs     141 µs    2.28x
 excluded-middle/dpll/16                                349 µs     228 µs    1.53x
 excluded-middle/bdd/16                                12.3 µs    8.58 µs    1.43x
-excluded-middle/memoised bdd/16                       17.9 µs    8.39 µs    2.13x
+excluded-middle/memoized bdd/16                       17.9 µs    8.39 µs    2.13x
 equivalences/truth table/4                             952 ns     944 ns    1.01x
 equivalences/compiled table/4                               -     939 ns        -
 equivalences/bit table/4                                    -     786 ns        -
@@ -401,7 +401,7 @@ equivalences/ordered resolution/4                     9.81 µs    6.33 µs    1.
 equivalences/davis-putnam/4                             16 µs    10.3 µs    1.56x
 equivalences/dpll/4                                   13.2 µs    9.48 µs    1.39x
 equivalences/bdd/4                                    4.81 µs    2.99 µs    1.61x
-equivalences/memoised bdd/4                           6.62 µs    2.77 µs    2.39x
+equivalences/memoized bdd/4                           6.62 µs    2.77 µs    2.39x
 equivalences/truth table/8                            1.72 µs    1.72 µs    1.00x
 equivalences/compiled table/8                               -    1.68 µs        -
 equivalences/bit table/8                                    -    1.68 µs        -
@@ -414,7 +414,7 @@ equivalences/ordered resolution/8                     31.1 µs    16.8 µs    1.
 equivalences/davis-putnam/8                             68 µs    35.4 µs    1.92x
 equivalences/dpll/8                                   59.9 µs    39.1 µs    1.53x
 equivalences/bdd/8                                    39.4 µs    22.9 µs    1.72x
-equivalences/memoised bdd/8                           22.6 µs    7.56 µs    2.99x
+equivalences/memoized bdd/8                           22.6 µs    7.56 µs    2.99x
 equivalences/truth table/12                           2.57 µs    2.55 µs    1.01x
 equivalences/compiled table/12                              -    2.56 µs        -
 equivalences/bit table/12                                   -    2.48 µs        -
@@ -427,7 +427,7 @@ equivalences/ordered resolution/12                    60.7 µs    31.7 µs    1.
 equivalences/davis-putnam/12                           164 µs    75.5 µs    2.18x
 equivalences/dpll/12                                   155 µs    98.5 µs    1.57x
 equivalences/bdd/12                                    508 µs     304 µs    1.67x
-equivalences/memoised bdd/12                          44.3 µs    14.1 µs    3.15x
+equivalences/memoized bdd/12                          44.3 µs    14.1 µs    3.15x
 equivalences/truth table/16                           3.45 µs    3.44 µs    1.00x
 equivalences/compiled table/16                              -    3.32 µs        -
 equivalences/bit table/16                                   -    3.23 µs        -
@@ -440,7 +440,7 @@ equivalences/ordered resolution/16                     103 µs    49.1 µs    2.
 equivalences/davis-putnam/16                           311 µs     129 µs    2.41x
 equivalences/dpll/16                                   293 µs     170 µs    1.72x
 equivalences/bdd/16                                   7.75 ms    4.74 ms    1.64x
-equivalences/memoised bdd/16                          54.9 µs    19.2 µs    2.87x
+equivalences/memoized bdd/16                          54.9 µs    19.2 µs    2.87x
 doubled/truth table/16                                 321 µs     322 µs    1.00x
 doubled/compiled table/16                                   -    2.05 µs        -
 doubled/bit table/16                                        -     306 µs        -
@@ -454,7 +454,7 @@ doubled/ordered resolution/16                          303 µs     139 µs    2.
 doubled/davis-putnam/16                                435 µs     183 µs    2.38x
 doubled/dpll/16                                        186 µs     121 µs    1.53x
 doubled/bdd/16                                        5.96 µs    5.35 µs    1.11x
-doubled/memoised bdd/16                               3.62 µs    2.94 µs    1.23x
+doubled/memoized bdd/16                               3.62 µs    2.94 µs    1.23x
 doubled/compiled table/32                                   -    3.86 µs        -
 doubled/tableaux/32                                   3.72 µs    3.48 µs    1.07x
 doubled/tableaux first/32                                   -    3.46 µs        -
@@ -464,7 +464,7 @@ doubled/ordered resolution/32                         1.04 ms     444 µs    2.3
 doubled/davis-putnam/32                               2.34 ms     743 µs    3.15x
 doubled/dpll/32                                        698 µs     430 µs    1.62x
 doubled/bdd/32                                        11.8 µs    11.4 µs    1.04x
-doubled/memoised bdd/32                               6.72 µs    5.51 µs    1.22x
+doubled/memoized bdd/32                               6.72 µs    5.51 µs    1.22x
 doubled/compiled table/48                                   -    5.56 µs        -
 doubled/tableaux/48                                   5.76 µs    5.18 µs    1.11x
 doubled/tableaux first/48                                   -    5.16 µs        -
@@ -474,7 +474,7 @@ doubled/ordered resolution/48                          2.2 ms     904 µs    2.4
 doubled/davis-putnam/48                                6.5 ms    1.74 ms    3.73x
 doubled/dpll/48                                       1.43 ms     932 µs    1.54x
 doubled/bdd/48                                        18.3 µs    17.2 µs    1.07x
-doubled/memoised bdd/48                               10.5 µs    8.18 µs    1.29x
+doubled/memoized bdd/48                               10.5 µs    8.18 µs    1.29x
 doubled/compiled table/64                                   -    7.64 µs        -
 doubled/tableaux/64                                   7.99 µs    6.94 µs    1.15x
 doubled/tableaux first/64                                   -    6.94 µs        -
@@ -484,7 +484,7 @@ doubled/ordered resolution/64                         3.79 ms    1.53 ms    2.47
 doubled/davis-putnam/64                               13.7 ms    3.15 ms    4.34x
 doubled/dpll/64                                       2.37 ms    1.56 ms    1.53x
 doubled/bdd/64                                        24.8 µs    23.4 µs    1.06x
-doubled/memoised bdd/64                               14.1 µs    11.1 µs    1.28x
+doubled/memoized bdd/64                               14.1 µs    11.1 µs    1.28x
 pigeonhole/truth table/2                              17.8 µs      18 µs    0.99x
 pigeonhole/compiled table/2                                 -    5.36 µs        -
 pigeonhole/bit table/2                                      -    1.35 µs        -
@@ -497,7 +497,7 @@ pigeonhole/ordered resolution/2                        974 µs     328 µs    2.
 pigeonhole/davis-putnam/2                              164 µs    79.5 µs    2.06x
 pigeonhole/dpll/2                                     84.9 µs    53.3 µs    1.59x
 pigeonhole/bdd/2                                      15.5 µs      10 µs    1.55x
-pigeonhole/memoised bdd/2                             24.2 µs    7.54 µs    3.21x
+pigeonhole/memoized bdd/2                             24.2 µs    7.54 µs    3.21x
 pigeonhole/truth table/3                              2.42 ms    2.38 ms    1.02x
 pigeonhole/compiled table/3                                 -     681 µs        -
 pigeonhole/bit table/3                                      -    66.7 µs        -
@@ -508,22 +508,22 @@ pigeonhole/tableaux closing/3                               -    16.8 µs       
 pigeonhole/davis-putnam/3                             2.04 ms     741 µs    2.75x
 pigeonhole/dpll/3                                      542 µs     311 µs    1.74x
 pigeonhole/bdd/3                                       163 µs     101 µs    1.61x
-pigeonhole/memoised bdd/3                              130 µs    33.9 µs    3.83x
+pigeonhole/memoized bdd/3                              130 µs    33.9 µs    3.83x
 pigeonhole/tableaux closing/4                               -     190 µs        -
 pigeonhole/davis-putnam/4                             32.5 ms      13 ms    2.51x
 pigeonhole/dpll/4                                     2.39 ms    1.45 ms    1.65x
 pigeonhole/bdd/4                                      2.77 ms    1.77 ms    1.56x
-pigeonhole/memoised bdd/4                              555 µs     150 µs    3.69x
+pigeonhole/memoized bdd/4                              555 µs     150 µs    3.69x
 pigeonhole/tableaux closing/5                               -    2.68 ms        -
 pigeonhole/dpll/5                                      9.2 ms    5.31 ms    1.73x
 pigeonhole/bdd/5                                      63.8 ms    40.8 ms    1.56x
-pigeonhole/memoised bdd/5                             2.29 ms     752 µs    3.05x
+pigeonhole/memoized bdd/5                             2.29 ms     752 µs    3.05x
 pigeonhole/tableaux closing/6                               -    35.9 ms        -
 pigeonhole/dpll/6                                     40.4 ms    22.9 ms    1.76x
-pigeonhole/memoised bdd/6                                9 ms    3.45 ms    2.61x
+pigeonhole/memoized bdd/6                                9 ms    3.45 ms    2.61x
 pigeonhole/tableaux closing/7                               -     479 ms        -
 pigeonhole/dpll/7                                      240 ms     142 ms    1.69x
-pigeonhole/memoised bdd/7                             37.8 ms    15.8 ms    2.40x
+pigeonhole/memoized bdd/7                             37.8 ms    15.8 ms    2.40x
 random 3-cnf/truth table/8                            15.4 µs    15.4 µs    1.00x
 random 3-cnf/compiled table/8                               -      14 µs        -
 random 3-cnf/bit table/8                                    -    5.16 µs        -
@@ -533,18 +533,18 @@ random 3-cnf/tableaux closing/8                             -    27.5 µs       
 random 3-cnf/davis-putnam/8                           28.7 ms    12.1 ms    2.36x
 random 3-cnf/dpll/8                                   1.73 ms    1.07 ms    1.62x
 random 3-cnf/bdd/8                                     120 µs    75.9 µs    1.58x
-random 3-cnf/memoised bdd/8                            141 µs    38.6 µs    3.65x
+random 3-cnf/memoized bdd/8                            141 µs    38.6 µs    3.65x
 random 3-cnf/truth table/16                           36.1 ms    36.2 ms    1.00x
 random 3-cnf/compiled table/16                              -    26.7 ms        -
 random 3-cnf/bit table/16                                   -    2.34 ms        -
 random 3-cnf/dpll/16                                  7.31 ms     3.9 ms    1.88x
 random 3-cnf/bdd/16                                   2.45 ms    1.58 ms    1.55x
-random 3-cnf/memoised bdd/16                           1.2 ms     319 µs    3.75x
+random 3-cnf/memoized bdd/16                           1.2 ms     319 µs    3.75x
 random 3-cnf/dpll/24                                  20.9 ms    9.78 ms    2.14x
 random 3-cnf/bdd/24                                   66.6 ms    44.8 ms    1.49x
-random 3-cnf/memoised bdd/24                          12.6 ms    5.39 ms    2.34x
+random 3-cnf/memoized bdd/24                          12.6 ms    5.39 ms    2.34x
 random 3-cnf/dpll/32                                  36.6 ms    14.7 ms    2.50x
-random 3-cnf/memoised bdd/32                           191 ms    76.7 ms    2.49x
+random 3-cnf/memoized bdd/32                           191 ms    76.7 ms    2.49x
 variable ordering/interleaved/4                       12.7 µs    5.48 µs    2.31x
 variable ordering/separated/4                           20 µs    7.03 µs    2.84x
 variable ordering/interleaved/8                       33.7 µs    13.7 µs    2.45x
@@ -608,15 +608,15 @@ decided. The machine is the one of part 8, otherwise idle.
 * The build profile
 
 Cargo's release profile is tuned for build time as much as for speed. It
-splits each crate into sixteen codegen units, optimised in parallel and so
-blind to each other's functions; its default link-time optimisation is a
+splits each crate into sixteen codegen units, optimized in parallel and so
+blind to each other's functions; its default link-time optimization is a
 "thin" one, across the units of the crate itself. Three settings trade
 build time for speed:
 
 #+SNIPPET: :file Cargo.toml :title "Release profile"
 
-=lto = "fat"= optimises the whole program, dependencies included, as one
-unit at link time; =codegen-units = 1= gives the optimiser the whole crate
+=lto = "fat"= optimizes the whole program, dependencies included, as one
+unit at link time; =codegen-units = 1= gives the optimizer the whole crate
 at once; =panic = "abort"= drops the unwinding tables and landing pads. The
 last one does not reach the benchmark: Cargo ignores =panic= for tests and
 benchmarks, whose harness unwinds.
@@ -625,7 +625,7 @@ On the whole shootout, 207 measurements, the three settings make the
 provers 14% faster in geometric mean, from 0.92× to 1.56×. The truth table
 gains most, 1.37× in median (=excluded-middle= at 16 atoms: 62.7 ms to
 46.9 ms), then the lazy tableau, 1.27×, and resolution, 1.19× to 1.25×.
-The memoised BDD does not move: its median is 1.02×, and the
+The memoized BDD does not move: its median is 1.02×, and the
 =variable ordering= runs lose up to 8%. A BDD spends its time in hash
 tables, whose code the standard library has already inlined; a prover
 that walks formulas and calls small functions across modules gains more
@@ -635,9 +635,9 @@ from seeing the whole crate at once.
 instruction of the machine it runs on, here an AMD Ryzen AI 9 HX 370, at
 the price of a binary that may not run on another. On top of the release
 profile it did not pay: 1.5% slower in geometric mean, from 0.78× to
-1.14×. The truth table gains 6% in median, the memoised BDD loses 3%, and
-the rest stays within noise. Nothing here is vectorisable as written; the
-64-row words below are vectorisation done by hand, and need no flag.
+1.14×. The truth table gains 6% in median, the memoized BDD loses 3%, and
+the rest stays within noise. Nothing here is vectorizable as written; the
+64-row words below are vectorization done by hand, and need no flag.
 
 The price is the build: after a change to the library, rebuilding the
 benchmark takes 18 s with the profile, against 3 s without. For a library,
@@ -647,7 +647,7 @@ profile of the package being built, and ignores those of its dependencies.
 * Truth tables
 
 The truth table of [[file:truth-tables.org][part 2]] reads its rows one at a time. Each row is a
-=Valuation=, a =BTreeMap= from atom names to booleans, built by cloning
+=Valuation=, a =BTreeMap= from atom names to Booleans, built by cloning
 every name; =eval= then walks the formula's tree and looks each atom up by
 name. The formula is the same on every row, and so is the map's shape:
 only the bits change.
@@ -674,7 +674,7 @@ running the program is a loop over a vector:
 #+begin_rust
 =values.get(index)= cannot fail, since the compiler emits every operand
 before the instruction that reads it, but the crate denies indexing that
-can panic, so the code says what a missing value would be. The optimiser
+can panic, so the code says what a missing value would be. The optimizer
 keeps the bounds check; it costs little next to what went.
 #+end_rust
 
@@ -919,7 +919,7 @@ the subset test still runs when the signatures allow it, and only then.
 
 The kept clauses carry their signatures, computed once. Theorem provers
 have used the idea in more elaborate forms: feature vector indexing, in
-Schulz's E prover, generalises it.
+Schulz's E prover, generalizes it.
 
 #+attr_html: :class syntax-table
 | Family          | Size | Prover     | Before  | After   | Factor |
@@ -935,7 +935,7 @@ Unrestricted resolution keeps more clauses, so it tests more pairs, and
 gains more: five times on the doubled formula. The smallest gains, 5% to
 8%, are on the smallest formulas, where few clauses are kept.
 
-The other half of the ticket, choosing the given clause by length, was
+The other half of the idea, choosing the given clause by length, was
 done already: the queue of part 5 is ordered by length, shortest first.
 
 ** Clauses as vectors
@@ -999,7 +999,7 @@ The more atoms are left when the choice is made, the more the scan per
 atom cost. DPLL on the doubled formulas never reaches the choice: the
 unit and pure-literal rules do the work.
 
-The ticket asked for occurrence lists, kept up to date as clauses come and
+The plan was occurrence lists, kept up to date as clauses come and
 go. Counting afresh at each step was enough to remove the scan per atom,
 and keeping lists up to date through =assign=, which rebuilds the clause
 set, is part 10's business.
@@ -1026,14 +1026,14 @@ known: FxHashMap<(Operation, NodeId, NodeId), NodeId>,    // lib/bdd/memoised.rs
 #+attr_html: :class syntax-table
 | Family       | Size | Prover       | Before  | After   | Factor |
 |--------------+------+--------------+---------+---------+--------|
-| pairs        |   12 | memoised BDD | 3.72 ms | 1.09 ms | 3.42×  |
-| pigeonhole   |    7 | memoised BDD | 37.8 ms | 16.5 ms | 2.29×  |
-| random 3-CNF |   32 | memoised BDD | 191 ms  | 97.8 ms | 1.96×  |
-| ordering, separated |   16 | memoised BDD | 109 ms  | 40.8 ms | 2.67×  |
+| pairs        |   12 | memoized BDD | 3.72 ms | 1.09 ms | 3.42×  |
+| pigeonhole   |    7 | memoized BDD | 37.8 ms | 16.5 ms | 2.29×  |
+| random 3-CNF |   32 | memoized BDD | 191 ms  | 97.8 ms | 1.96×  |
+| ordering, separated |   16 | memoized BDD | 109 ms  | 40.8 ms | 2.67×  |
 | pigeonhole   |    5 | BDD          | 63.8 ms | 42.8 ms | 1.49×  |
-| doubled      |   64 | memoised BDD | 14.1 µs | 10.9 µs | 1.29×  |
+| doubled      |   64 | memoized BDD | 14.1 µs | 10.9 µs | 1.29×  |
 
-The memoised BDD gains 1.24× to 3.42×, the plain one 1.07× to 1.66×: it
+The memoized BDD gains 1.24× to 3.42×, the plain one 1.07× to 1.66×: it
 looks up only the unique table, and spends the rest of its time expanding
 pairs again. The release profile did nothing for the BDD; the hash did.
 
@@ -1050,7 +1050,7 @@ table makes sure it comes out as the same node.
 
 #+SNIPPET: :file lib/bdd/memoised.rs :title "The computed table"
 
-Measured alone, against SipHash maps, the cache makes the memoised BDD
+Measured alone, against SipHash maps, the cache makes the memoized BDD
 1.17× to 2.12× faster: pigeonhole at 7 from 37.8 ms to 24 ms, random 3-CNF
 at 32 from 191 ms to 99.9 ms. That is less than FxHash alone, on almost
 every family. A cache saves the hash map's growth and its probing, and
@@ -1066,7 +1066,7 @@ it wins everywhere else. We kept both.
 Complement edges, the other classic of BDD packages, store a negation as a
 bit on an edge, so that $f$ and $\lnot f$ share their nodes. They change
 the canonical form and every operation on it, which is more than a local
-change; we leave them out.
+change; we leave them to [[file:complement-edges.org][part 14]].
 
 * Testing in Rust
 
@@ -1108,7 +1108,7 @@ Each change was measured alone, against part 8:
 | Clauses as vectors            | clause provers   | 1.06× to 3.43×  | yes  |
 | Occurrences in one pass       | DP, DPLL         | 1.02× to 2.48×  | yes  |
 | FxHash                        | BDDs             | 1.07× to 3.42×  | yes  |
-| Lossy computed table          | memoised BDD     | 1.17× to 2.12×  | yes  |
+| Lossy computed table          | memoized BDD     | 1.17× to 2.12×  | yes  |
 
 The =extras-optimisations= branch merges every change we kept. Measured
 as a whole, against part 8, on the default profile so that the code
@@ -1126,7 +1126,7 @@ changes stand alone:
 | Davis–Putnam           | 2.1×   | 1.54× to 4.35×  | doubled, 64: 13.7 ms to 3.15 ms     |
 | DPLL                   | 1.58×  | 1.39× to 2.49×  | random 3-CNF, 32: 36.6 ms to 14.7 ms |
 | BDD                    | 1.49×  | 1.04× to 1.72×  | equivalences, 8: 39.4 µs to 22.9 µs |
-| memoised BDD           | 2.36×  | 1.22× to 3.83×  | pigeonhole, 7: 37.8 ms to 15.8 ms   |
+| memoized BDD           | 2.36×  | 1.22× to 3.83×  | pigeonhole, 7: 37.8 ms to 15.8 ms   |
 
 The two provers nothing touched, the truth table of part 2 and the tableau
 through the DNF, come out at 0.99× and 1.00× in geometric mean, which is
@@ -1134,7 +1134,7 @@ the noise of the measurement. The release profile multiplies most of
 these by another 1.1 to 1.3.
 
 None of this changes the ranking of part 8 where it matters: DPLL and the
-memoised BDD remain the provers that scale. The truth table now answers
+memoized BDD remain the provers that scale. The truth table now answers
 in microseconds what took milliseconds, but its rows still double with
 each atom; the tableau with closing sides runs the pigeons to seven holes,
 but it has become, on clauses, a slow DPLL.

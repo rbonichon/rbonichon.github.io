@@ -162,7 +162,7 @@ skips the checks of the constructors.
 
 *** Lexer 
 
-  The lexer cuts the input into words and categorises
+  The lexer cuts the input into words and categorizes
   each one as a /token/. It skips whitespace, then reads the longest token[fn:5]
   that starts at the current position: an operator such as =<=>= or =/\=, a
   parenthesis, or an identifier (a letter or =_=, followed by letters, digits
