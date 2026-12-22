@@ -108,15 +108,29 @@ TODO: the branch is local until part 6 is pushed.
 
 * Davis–Putnam
 
-Davis–Putnam works on the [[file:resolution.org][clause form]] of part 5, as a set of clauses. Three
-rules shrink the set without changing whether it is satisfiable. The
-procedure applies them until no clause is left, and the clauses are
-satisfiable, or until the empty clause appears, and they are not.
+Davis–Putnam answers one question: does a set of clauses, the
+[[file:resolution.org][clause form]] of part 5, have a model? That question is about every atom at
+once. The idea of the procedure is to take the atoms away one by one, each
+time replacing the set by a smaller one, over one atom less, that has a
+model exactly when the old one has.
+
+Taking an atom $p$ away means forgetting it. The clauses that hold $p$ say
+something about $p$ and something about the other atoms; once $p$ is gone,
+only the second part should be left: what the clauses still demand of the
+other atoms, if $p$ is free to take whichever value suits them. Resolution
+computes exactly that. Sometimes, though, the value that suits is plain to
+see, and the clauses about $p$ can go without resolving anything: those are
+the first two rules below. The third rule does the general case.
+
+Each rule removes at least one atom, so the procedure always ends. It stops
+when no clause is left, and the clauses are satisfiable, or when the empty
+clause appears, and they are not.
 
 ** Unit clauses
 
-A clause of one literal, a /unit/ clause, must hold, so its literal must be
-true. Every clause that holds the literal is then true and goes, and its
+A clause of one literal, a /unit/ clause, must hold, and that literal is
+the only way to make it hold, so it must be true: the value of its atom is
+forced. Every clause that holds the literal is then true and goes, and its
 opposite goes from every other clause. A clause that loses its last literal
 this way is the empty clause.
 
@@ -127,6 +141,12 @@ nothing: no clause needs it false. Every clause that holds it goes. The
 rule keeps satisfiability, not equivalence: a model of the original set may
 give the literal the other value, but the set without those clauses has a
 model if and only if the original has one.
+
+In $p \lor q$, $p \lor \neg q$ and $\neg q \lor r$, the literals $p$ and $r$
+are pure. Making $p$ true removes the first two clauses, and $r$ the last:
+nothing is left, and the clauses are satisfiable, with $q$ free to take
+either value. Where the unit rule finds a value forced, this one finds a
+value free; DPLL will reuse both between its guesses.
 
 ** Eliminating an atom
 
@@ -178,6 +198,28 @@ than kept, $D$ holds the opposite of a literal of $C$, which is true.
 An atom no step sets is false. Restricted to the atoms of the formula, the
 model is a model of the formula, or, from the clause form of the negation,
 a counterexample.
+
+** A run
+
+The five clauses below come back in the DPLL section, so that the two
+procedures can be compared on them. None is a unit and no literal is pure.
+By the count of [[*Which atom][which atom]] to eliminate, eliminating $p$ would
+add no clause, and eliminating $q$, $r$ or $s$ would even remove one. Those
+three tie, and the procedure takes the smallest, $q$. Each line shows the clauses after a
+step:
+
+#+begin_src text
+~p \/ q,  ~p \/ ~q,  p \/ r,  p \/ ~r \/ s,  ~s \/ r
+eliminate q:  ~p,  p \/ r,  p \/ ~r \/ s,  ~s \/ r
+~p unit:      r,  ~r \/ s,  ~s \/ r
+r unit:       s
+s unit:       no clause left, satisfiable
+#+end_src
+
+The only resolvent is $\neg p$, from $\neg p \lor q$ and $\neg p \lor \neg q$:
+whatever $q$ is, $p$ must be false. From there the units do the rest. Read
+backwards, the trail makes $s$, $r$ true and $p$ false, and $q$ false, since
+the clause $\neg p \lor q$ it was eliminated from holds already.
 
 ** Davis–Putnam in the code
 
@@ -341,7 +383,9 @@ With $p$ true, $q$ and $\neg q$ are both units, and making either true
 empties the other. The eight rows of the truth table where $p$ is true go
 after one unit. With $p$ false, two units in a row leave no clause. One
 split decides the clauses, and the model is $p$ false, $r$ and $s$ true.
-$q$ is in no clause left, and can take either value.
+$q$ is in no clause left, and can take either value. Davis–Putnam got
+there without a guess: its one elimination, of $q$, produced the unit
+$\neg p$ that DPLL had to find by trying $p$ true and failing.
 
 ** Partial valuations
 
