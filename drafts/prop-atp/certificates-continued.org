@@ -16,14 +16,13 @@ NOTE: outline, 2026-12-22. Branch part-15-smaller-certificates (worktree
   lean 0.68 -> 0.44 s (n=6), 3.44 -> 2.01 s (n=8). Before the layout
   printer of part 12 (f552bf8): rerun with `just lean-sizes` once part 12
   is merged in.
-- DPLL certificates: prop-dzk, in progress (FastDpll, tree resolution into
-  the existing Refutation and Cert.lean).
+- DPLL certificates: bbc88f4 (prop-dzk, closed). `cargo run --example lean
+  -- dpll '~((p \/ q) /\ (~p \/ q) /\ (p \/ ~q) /\ (~p \/ ~q))'`: 9 steps,
+  the hand three first (r0..r2), then six through the root's definitions.
 - LRAT: Std.Tactic.BVDecide.LRAT ships with lean 4.35 and imports without
   Lake; decide +kernel gets stuck at the first RUP step (check.go), only
   native_decide works, with its extra axiom.
-TODO: snippets once the code settles; the size table from lean-sizes; the
-DPLL run of the example printed by the code (`just`/example), checked
-against the hand version below.
+TODO: snippets for the tableau section; the size table from lean-sizes.
 #+end_comment
 
 This part goes back to the certificates of part 12. They work, but the
@@ -105,8 +104,46 @@ $q$. DPLL's removes $q$ first, deriving $\neg p$ and $p$, then $p$: it
 undoes its propagations before its decisions. Both are refutations of the
 same size, and DPLL found its own without looking for one.
 
-TODO: the code, once prop-dzk lands: reasons on the trail, the conflict
-clause from propagation, the refutation of a branch, the split.
+The code prints this run once more, on the formula the four clauses come
+from. Lean sees that formula's clause form, which has an atom for each
+subformula, so each clause above also holds the atoms of the clauses
+used to derive it: the left branch ends on $\neg p \lor \neg c_2 \lor
+\neg c_4$, where $c_2$ and $c_4$ stand for the second and fourth clauses.
+The same three steps come first. Six more follow, which undo what
+propagation set at the root, from the formula's own unit down through its
+definitions, before the empty clause.
+
+** The code
+
+For each atom with a value, the search now keeps its position on the
+trail and its reason: the input clause that propagation found to be a unit,
+or none for a split. On a conflict, propagation also says which clause it
+found false. The steps go into a =Proof=, which the search fills only when
+it is asked for a certificate:
+
+#+SNIPPET: :file lib/dpll/fast.rs :title "Certificates"
+
+A conflict makes the false clause the clause of its branch. When
+backtracking undoes a split, that clause first loses the literals that
+propagation set since the split, the newest first:
+
+#+SNIPPET: :file lib/dpll/fast.rs :title "Closing a branch"
+
+Each step removes the literal of the clause set last after the split. Its
+reason holds the opposite literal and literals set before it, so the
+resolvent mentions nothing newer, and the loop ends. Then comes the split.
+If the search has tried it one way only, the clause waits on a stack for
+the second branch. Otherwise the clauses of the two branches resolve:
+
+#+SNIPPET: :file lib/dpll/fast.rs :title "Joining the branches"
+
+When no split is left to retry, one last call to =explain=, from the
+start of the trail, removes what propagation set before any split, the
+input units included, and the clause left is the empty one. A conflict
+before the first split goes through the same call. The steps go into
+part 5's =Refutation=, which drops the steps that only a side left out of
+a split needed, and part 12's printer does the rest. =FastDpll= implements
+=Certifying= in a dozen lines, and the Lean side does not change.
 
 ** Pure literals
 
@@ -117,7 +154,7 @@ anyway.
 
 ** Why not LRAT
 
-SAT solvers certify their answers in LRAT, a list of clauses each of which
+SAT solvers certify their answers in LRAT [cite:@cruzfilipe2017], a list of clauses each of which
 unit propagation checks, with hints. Lean ships an LRAT checker, used by
 its =bv_decide= tactic, and plain =lean= can load it. Its kernel cannot run
 it, though: the check gets stuck at the first step that needs propagation,
@@ -128,8 +165,7 @@ be a part in itself. LRAT also shines with clause learning, which turns
 conflicts into new clauses; without learning, DPLL's LRAT proof would
 carry about what its tree of resolutions does.
 
-TODO: cite the LRAT paper (Cruz-Filipe, Heule et al., 2017) through the bib; confirm the
-=bv_decide= behaviour on the final toolchain.
+TODO: confirm the =bv_decide= behaviour on the final toolchain.
 
 * Running the checker
 
@@ -140,3 +176,5 @@ part 12's table.
 
 - [cite/r:@dagostino1992] Why a tableau without cut can take longer than a
   truth table, and the analytic cut that fixes it.
+- [cite/r:@cruzfilipe2017] LRAT, the clausal proofs with hints that SAT
+  solvers emit and that a verified checker can check.
