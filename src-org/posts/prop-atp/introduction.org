@@ -87,12 +87,12 @@ The processor mixes two kinds of cores: four Zen 5, up to 5.1 GHz, and
 eight of the compact Zen 5c, up to 3.3 GHz, with the same instruction
 set.
 Left to itself, the scheduler can run a single-threaded benchmark on
-either kind, and the times then wander. So from part 5 on, every
+either kind, and the times then could wander. So from part 5 on, every
 benchmark is pinned to one of the fast cores, with
 =taskset -c 2 cargo bench=, after compiling on all of them. Parts 1 to 4
 were measured before I pinned anything.
 
-- Benchmarks run with [[https://github.com/bheisler/criterion.rs][Criterion]] in an optimised build, on one thread,
+- Benchmarks run with [[https://github.com/bheisler/criterion.rs][Criterion]] in an optimized build, on one thread,
   and the posts quote medians. Programs timed outside Criterion say how
   many runs they took.
 - The laptop runs on mains power, with the balanced power profile and the
