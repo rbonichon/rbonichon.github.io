@@ -217,6 +217,9 @@ $q_0, \dots, q_{19}$ on its leftmost branch after 21 expansions. The first
 is the root; the others are the left sides of the 20 splits.
 
 ** Signed formulas and rules in the code
+:PROPERTIES:
+:CUSTOM_ID: rules-in-code
+:END:
 
 The signs that build [[file:normal-forms.org::#literals][literals]], =Sign::Positive= and
 =Sign::Negative=, are the $\mathsf{T}$ and $\mathsf{F}$ of the tableau.
@@ -274,9 +277,12 @@ gives them false.
 A signed formula, =Signed<&PropFormula>=, holds a reference rather than a
 copy. The rules hand out subformulas of the input, and no formula is ever
 cloned or negated. A literal, =Signed<&str>=, borrows its atom's name the same
-way, and a branch keeps its literals as a map from those names to their
-signs, so meeting an atom allocates no name. The branch closes when an atom
-comes back with the other sign. =Sign= implements [[https://doc.rust-lang.org/std/ops/trait.Not.html][=Not=]], so =!sign= flips
+way. A branch keeps its literals as an =Assignment=, a map from those names
+to their signs, rather than a set of part 3's [[file:normal-forms.org::#literals][=Literal=]]s. A =Literal= owns
+its name, as an =Rc<str>=, where the map borrows it, so meeting an atom
+allocates no name. A set could also hold $p$ and $\neg p$ together, while
+the map has room for one sign per atom: when an atom comes back with the
+other sign, the branch closes. =Sign= implements [[https://doc.rust-lang.org/std/ops/trait.Not.html][=Not=]], so =!sign= flips
 it. The lifetime ='formula=
 ties every branch to the formula being decided.
 
