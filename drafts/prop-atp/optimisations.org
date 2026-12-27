@@ -54,6 +54,16 @@ _PANIC=unwind), full run, --save-baseline x-merged. Untouched provers
 in each run: within 0.9x-1.05x of extras-base, mostly within 2%.
 Build time: touch lib/lib.rs; cargo bench --no-run: 18.1 s with the
 profile, 2.8-3.0 s without.
+Rule parts in place, redone 2026-12-27 (blog-lhn) after part 4 deferred
+β-formulas as Beta (prop 0c476f9): Before = part-8-shootout dfc357c
+(Beta, Vec parts), After = the same with f266026's Parts ported
+(scratch worktree, not committed: Rule::Holds for the empty α, Beta::sides
+-> (Parts, Parts)); both `taskset -c 2 cargo bench --bench provers --
+/tableaux/`, default profile, --save-baseline beta-before then --baseline.
+The old table (Before 15.5 µs / 598 ms vs After 8.87 µs / 149 ms on pairs
+16 / random 8) measured Beta's gain and Parts' together. The other tableau
+rows of this post (Choice, branch copy, All together) still have the old
+part 8 as their baseline: rerun under prop-j4c.
 Tableau expansions (the table in the Choice section): a scratch example
 (examples/zz_choice.rs, deleted, not committed) printing
 Tableaux::with_choice(...) expansion counts for sat + prove, release.
@@ -804,28 +814,32 @@ is 46 times slower on the pigeons.
 
 ** Rule parts in place
 
-=rule= returned the parts of an α-rule, and both sides of a β-rule, as
-vectors: one allocation per vector, every time a formula was expanded. A
-rule has one or two parts, never more, so an enum holds them in place:
+=rule= returned the parts of an α-rule as a vector, one allocation each
+time a formula was expanded, and a branch that split on a β-formula got its
+two sides as two more vectors. A rule has one or two parts, never more, so
+an enum holds them in place:
 
 #+SNIPPET: :file lib/tableaux/lazy.rs :title "Parts"
 
-The deferred β-rules become plain data. A split clones the branch, and
-cloning the list of deferred rules is now one copy of a vector, not one
-allocation per side of every rule on it.
+When we first measured this change, the tableau deferred its β-rules as
+pairs of vectors, and a split copied them all; it was up to four times
+faster. Part 4 now defers a [[file:tableaux.org::#rules-in-code][=Beta=]], two references and a tag, and
+takes that gain for itself. What is left for =Parts= is the vectors of the
+α-rules and of the two sides of a split:
 
 #+attr_html: :class syntax-table
 | Family          | Size | Before   | After    | Factor |
 |-----------------+------+----------+----------+--------|
-| pairs           |   16 | 15.5 µs  | 8.87 µs  | 1.75×  |
-| excluded-middle |   16 | 14 µs    | 6.22 µs  | 2.25×  |
-| equivalences    |   16 | 7.85 µs  | 7.81 µs  | 1.01×  |
-| pigeonhole      |    3 | 11.6 ms  | 5.54 ms  | 2.09×  |
-| random 3-CNF    |    8 | 598 ms   | 149 ms   | 4.01×  |
+| pairs           |   16 | 8.75 µs  | 8.37 µs  | 1.05×  |
+| excluded-middle |   16 | 6.59 µs  | 5.71 µs  | 1.15×  |
+| equivalences    |   16 | 7.36 µs  | 7.34 µs  | 1.00×  |
+| pigeonhole      |    3 | 4.21 ms  | 5.22 ms  | 0.81×  |
+| random 3-CNF    |    8 | 135 ms   | 138 ms   | 0.98×  |
 
-The more a tableau splits, the more it gains, since each split copied
-every deferred rule's vectors. The chain of equivalences splits little
-and does not move.
+The formulas made mostly of α-rules gain up to 15%: excluded middle here,
+and the doubled formulas, 15% at 64. The chain of equivalences does not
+move, and the pigeons, the family that splits most, lose 21%. On its own,
+this change no longer pays.
 
 We looked for other allocations to remove: =Vec::with_capacity= where a
 size is known, =Rc= clones of formulas in the loops. We found none in a
