@@ -7,7 +7,7 @@ Software engineer, formal methods and functional programming. [[file:about.org][
 * Latest posts
 
 - @@html:<span class="post-date">@@ 2026-12-21 @@html:</span>@@ [[file:posts/prop-atp/tableaux.org][Tableaux]] \\
-  @@html:<span class="post-tags">@@ /Propositional theorem proving in Rust/, part 4 · last updated 2026-12-22 · [[file:posts/tags.org::#rust][rust]] · [[file:posts/tags.org::#logic][logic]] @@html:</span>@@
+  @@html:<span class="post-tags">@@ /Propositional theorem proving in Rust/, part 4 · last updated 2026-12-27 · [[file:posts/tags.org::#rust][rust]] · [[file:posts/tags.org::#logic][logic]] @@html:</span>@@
 - @@html:<span class="post-date">@@ 2026-12-21 @@html:</span>@@ [[file:posts/prop-atp/normal-forms.org][Normal forms]] \\
   @@html:<span class="post-tags">@@ /Propositional theorem proving in Rust/, part 3 · last updated 2026-12-22 · [[file:posts/tags.org::#rust][rust]] · [[file:posts/tags.org::#logic][logic]] @@html:</span>@@
 - @@html:<span class="post-date">@@ 2026-12-21 @@html:</span>@@ [[file:posts/prop-atp/truth-tables.org][Truth tables and SAT]] \\
@@ -15,6 +15,6 @@ Software engineer, formal methods and functional programming. [[file:about.org][
 - @@html:<span class="post-date">@@ 2026-12-21 @@html:</span>@@ [[file:posts/prop-atp/syntax.org][Syntax, parsing and pretty-printing]] \\
   @@html:<span class="post-tags">@@ /Propositional theorem proving in Rust/, part 1 · last updated 2026-12-22 · [[file:posts/tags.org::#rust][rust]] · [[file:posts/tags.org::#logic][logic]] @@html:</span>@@
 - @@html:<span class="post-date">@@ 2026-12-21 @@html:</span>@@ [[file:posts/prop-atp/introduction.org][Introduction]] \\
-  @@html:<span class="post-tags">@@ /Propositional theorem proving in Rust/, part 0 · last updated 2026-12-22 · [[file:posts/tags.org::#rust][rust]] · [[file:posts/tags.org::#logic][logic]] @@html:</span>@@
+  @@html:<span class="post-tags">@@ /Propositional theorem proving in Rust/, part 0 · last updated 2026-12-25 · [[file:posts/tags.org::#rust][rust]] · [[file:posts/tags.org::#logic][logic]] @@html:</span>@@
 
 [[file:posts/index.org][All posts]]
