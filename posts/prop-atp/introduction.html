@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-22 Tue 16:48 -->
+<!-- 2026-12-27 Sun 17:02 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Introduction</title>
@@ -32,7 +32,7 @@
 <header>
 <h1 class="title">Introduction</h1>
 <p class="subtitle" role="doc-subtitle">Propositional theorem proving in Rust, part 0</p>
-</header><p class="post-dates"><time datetime="2026-12-22">2026-12-22</time></p>
+</header><p class="post-dates"><time datetime="2026-12-21">2026-12-21</time> · last updated <time datetime="2026-12-25">2026-12-25</time></p>
 <p>
 Welcome! In this series we build, in <a href="https://www.rust-lang.org/">Rust</a>, the classic ways a program
 can decide whether a formula of propositional logic is valid or
@@ -43,9 +43,9 @@ place to play. This post tells you what I am after, where we are going,
 and how the posts are put together, so that you can pick your own way
 through them.
 </p>
-<div id="outline-container-org1e7b928" class="outline-2">
-<h2 id="org1e7b928">Goals</h2>
-<div class="outline-text-2" id="text-org1e7b928">
+<div id="outline-container-org5ebce11" class="outline-2">
+<h2 id="org5ebce11">Goals</h2>
+<div class="outline-text-2" id="text-org5ebce11">
 <p>
 I would like the series to be a foundational and practical guide to
 automated theorem proving for propositional logic, one you can follow at
@@ -82,9 +82,9 @@ trade-offs. After that, we go off on our own.
 </p>
 </div>
 </div>
-<div id="outline-container-org2298c50" class="outline-2">
-<h2 id="org2298c50">The plan</h2>
-<div class="outline-text-2" id="text-org2298c50">
+<div id="outline-container-org206e515" class="outline-2">
+<h2 id="org206e515">The plan</h2>
+<div class="outline-text-2" id="text-org206e515">
 <ol class="org-ol">
 <li><a href="syntax.html">Syntax, parsing and pretty-printing</a>: formulas as data, read and written back.</li>
 <li><a href="truth-tables.html">Truth tables and SAT</a>: the semantics, and the first decision procedure.</li>
@@ -101,6 +101,8 @@ grew from.</li>
 <li>Proof certificates for Lean: answers another program can check.</li>
 <li>Easy speed-ups: data structures and compiler settings left on the table.</li>
 <li>Faster BDDs: a better hash, a lossy cache, and negation for free.</li>
+<li>Shorter certificates, and DPLL's: lemmas read off the tableau, and a
+DPLL run as a resolution proof.</li>
 </ol>
 
 <p>
@@ -109,9 +111,9 @@ ones, but feel free to jump to whatever catches your eye.
 </p>
 </div>
 </div>
-<div id="outline-container-orgbcff957" class="outline-2">
-<h2 id="orgbcff957">How the posts work</h2>
-<div class="outline-text-2" id="text-orgbcff957">
+<div id="outline-container-org79fe131" class="outline-2">
+<h2 id="org79fe131">How the posts work</h2>
+<div class="outline-text-2" id="text-org79fe131">
 <ul class="org-ul">
 <li>All the code lives in the <a href="https://github.com/rbonichon/prop"><code>prop</code></a> repository. Each part has a branch
 of its own, named and linked at its start, and the code you see in a
@@ -202,9 +204,9 @@ it.
 </p>
 </div>
 </div>
-<div id="outline-container-org34dbed5" class="outline-2">
-<h2 id="org34dbed5">References</h2>
-<div class="outline-text-2" id="text-org34dbed5">
+<div id="outline-container-orgac14ab4" class="outline-2">
+<h2 id="orgac14ab4">References</h2>
+<div class="outline-text-2" id="text-orgac14ab4">
 <ul class="org-ul">
 <li><span id="ref-harrison2009"></span>John Harrison, <a href="https://doi.org/10.1017/CBO9780511576430"><i>Handbook of Practical Logic and Automated Reasoning</i></a>, Cambridge University Press, 2009. The guide of the series; its <a href="https://assets.cambridge.org/97805218/99574/excerpt/9780521899574_excerpt.pdf">introduction</a> is free to read.</li>
 <li><span id="ref-smullyan1968"></span>Raymond M. Smullyan, <a href="https://doi.org/10.1007/978-3-642-86718-7"><i>First-Order Logic</i></a>, Springer, 1968; Dover reprint, 1995. Its first part treats propositional logic, through tableaux. Reviewed by Jeremy Avigad, <i>Journal of Symbolic Logic</i> 61(1), 1996, p. 351: <a href="https://www.andrew.cmu.edu/user/avigad/Reviews/smullyan.pdf">PDF</a>, <a href="http://web.archive.org/web/20250815162845/https://www.andrew.cmu.edu/user/avigad/Reviews/smullyan.pdf">archived copy</a>.</li>

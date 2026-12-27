@@ -4,23 +4,14 @@
   <link href="https://rbonichon.github.io/posts/"/>
   <link rel="self" href="https://rbonichon.github.io/feed.xml"/>
   <id>https://rbonichon.github.io/posts/</id>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-27T00:00:00Z</updated>
   <author><name>Richard Bonichon</name></author>
-  <entry>
-    <title>Propositional theorem proving in Rust, part 0: Introduction</title>
-    <link href="https://rbonichon.github.io/posts/prop-atp/introduction.html"/>
-    <id>https://rbonichon.github.io/posts/prop-atp/introduction.html</id>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <category term="rust"/>
-    <category term="logic"/>
-  </entry>
   <entry>
     <title>Propositional theorem proving in Rust, part 4: Tableaux</title>
     <link href="https://rbonichon.github.io/posts/prop-atp/tableaux.html"/>
     <id>https://rbonichon.github.io/posts/prop-atp/tableaux.html</id>
     <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
+    <updated>2026-12-27T00:00:00Z</updated>
     <category term="rust"/>
     <category term="logic"/>
   </entry>
@@ -48,6 +39,15 @@
     <id>https://rbonichon.github.io/posts/prop-atp/syntax.html</id>
     <published>2026-12-21T00:00:00Z</published>
     <updated>2026-12-22T00:00:00Z</updated>
+    <category term="rust"/>
+    <category term="logic"/>
+  </entry>
+  <entry>
+    <title>Propositional theorem proving in Rust, part 0: Introduction</title>
+    <link href="https://rbonichon.github.io/posts/prop-atp/introduction.html"/>
+    <id>https://rbonichon.github.io/posts/prop-atp/introduction.html</id>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-25T00:00:00Z</updated>
     <category term="rust"/>
     <category term="logic"/>
   </entry>

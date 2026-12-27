@@ -383,6 +383,11 @@ abbr {
   white-space: nowrap;
 }
 
+/* The fastest time of a row (rb-website--best-times). */
+#content td.best {
+  font-weight: 700;
+}
+
 /* #+attr_html: :class rule-table — rewriting rules, premise → result:
  * as wide as their content, cells never wrap, the arrow and the branch
  * separator centred. */
